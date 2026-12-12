@@ -1,0 +1,12 @@
+# Large local media & archives
+*.zip
+*.mp4
+*.wav
+*.pdf
+
+# Generated standalone HTML & dist bundle (dist/ is built in GitHub Actions)
+/Whalesong*.html
+/dist/
+node_modules/
+.DS_Store
+Thumbs.db

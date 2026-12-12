@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050e21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Whalesong">
+<meta name="description" content="Draw a melody in the sky. A whale answers, and a calf stays to keep singing it.">
+<title>Whalesong · The pod</title>
+<meta name="claude:search" content="A musical toy in a painted night sky. Draw a melody in the stars and a giant whale sings its own answer. Each melody leaves a calf that loops it, and every calf opens as a small step sequencer with sixteen instruments and six effects, always in the same key. Choose any key and one of six painted places. Also known as a loop station, music box or song maker.">
+<meta name="whalesong-home" content="%HOME%">
+<!-- PWA_HEAD -->
+<style>
+:root{color-scheme:dark;--ivory:#fff5db;--gold:#ffdc95;--pad:clamp(18px,3.2vw,60px);--vpad:clamp(16px,3.9vh,54px)}
+*{box-sizing:border-box}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;overflow:hidden;background:#02091b;color:var(--ivory);font:14px/1.4 "Segoe UI",Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#water{width:100%;height:100%;position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+#water:focus{outline:none}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right));pointer-events:none;transition:opacity .7s}
+header{top:0;padding-top:max(var(--vpad),env(safe-area-inset-top));padding-bottom:55px;background:linear-gradient(#010715a1,transparent)}
+footer{bottom:0;align-items:center;padding-bottom:max(var(--vpad),env(safe-area-inset-bottom));padding-top:78px;background:linear-gradient(transparent,#010817d9)}
+h1{font:400 clamp(15px,1.36vw,24px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:.36em;margin:0;text-shadow:0 1px 16px #010712}
+.brand,nav,button,.left,.right,.legend{display:flex;align-items:center}
+.brand{gap:16px}
+.brand>svg{width:40px;height:40px;color:var(--gold)}
+nav,.left,.right{gap:7px}
+button{cursor:pointer;pointer-events:auto;justify-content:center;gap:10px;color:var(--ivory);appearance:none;margin:0;min-width:44px;height:44px;border:1px solid transparent;border-radius:26px;background:transparent;font:500 14px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.02em;transition:background .25s,color .25s,border .25s;position:relative}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button:hover,button:focus-visible{background:#ffd89620;color:#fff2bd;border-color:#fff6d551}
+button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.58;stroke-linejoin:round;stroke-linecap:round;fill:none}
+button:disabled{opacity:.48;cursor:wait}
+.hollow{padding:0 21px 0 18px;border-color:#ffefc585;background:#03102480;backdrop-filter:blur(8px)}
+.hollow svg{width:16px;height:16px;stroke-width:1.75}
+.legend{position:absolute;left:50%;transform:translateX(-50%);min-height:44px;justify-content:center;text-shadow:0 1px 8px #050d25;white-space:nowrap;gap:18px}
+#hint{font:italic clamp(17px,1.32vw,23px)/1.3 Georgia,"Times New Roman",serif;letter-spacing:.015em}
+.glint{width:9px;height:9px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+body.active header,body.active footer{opacity:.11}
+body.active button{pointer-events:none}
+body.rest header,body.rest footer{opacity:0}
+body.rest:focus-within header:focus-within,body.rest:focus-within footer:focus-within{opacity:.6}
+body.rest button{pointer-events:none}
+body.rest #water{cursor:none}
+button[data-tip]::after{content:attr(data-tip);position:absolute;display:block;padding:7px 11px;white-space:nowrap;font-size:12px;background:#060f21e8;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .18s .15s;color:#fff5db}
+header button[data-tip]::after{top:calc(100% + 9px);right:0}
+footer button[data-tip]::after{bottom:calc(100% + 9px);right:0}
+button[data-tip]:focus-visible::after{opacity:1}
+@media(hover:hover){button[data-tip]:hover::after{opacity:1}}
+[hidden],.alt{display:none}
+.on .alt{display:block}
+.on .normal{display:none}
+@media(max-width:940px){
+ .legend{gap:9px;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+ #hint{font-size:16px}
+ nav,.left{gap:4px}
+ footer{gap:8px}
+ .left{flex:none}
+ .right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px;padding:2px 18px 2px 2px;pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%)}
+ .right::-webkit-scrollbar{display:none}
+ .right button{flex:none}
+ body.active .right,body.rest .right{pointer-events:none}
+}
+@media(max-width:790px){
+ .legend{bottom:calc(var(--vpad) + 41px)}
+ .left{gap:6px}
+ .brand{gap:9px}
+ .brand>svg{width:32px;height:32px}
+ h1{letter-spacing:.25em}
+ footer{padding-top:97px}
+ header{padding-top:max(10px,env(safe-area-inset-top))}
+}
+@media(max-width:460px){
+ .brand>svg{display:none}
+ h1{letter-spacing:.22em;font-size:14px}
+ .hollow{padding:0 15px}
+ .glint{display:none}
+ .legend{max-width:99%}
+ nav{gap:0}
+}
+@media(max-width:360px){:root{--pad:9px}#hint{font-size:14px}h1{font-size:13px}}
+@media(max-height:530px) and (orientation:landscape){
+ :root{--vpad:8px;--pad:16px}
+ header{padding-top:5px}
+ .legend{bottom:auto}
+ .glint{display:none}
+ #hint{font-size:14px}
+}
+@media(max-height:530px) and (max-width:710px) and (orientation:landscape){.legend{display:none}}
+.legend{gap:12px}
+.legend button{height:40px;color:var(--gold);padding-inline:11px}
+.legend button:hover{color:var(--ivory)}
+.legend .note-count{font-variant-numeric:tabular-nums}
+.left{gap:10px}
+.hollow{white-space:nowrap}
+#beat{background:var(--ivory);border-color:var(--ivory);color:#0d233b}
+#beat:hover{background:#ffe3aa}
+#beat.on{background:#03102480;color:var(--ivory);border-color:#ffefc585}
+#phrase{background:var(--gold);border-color:var(--gold);color:#092139}
+#phrase:hover{background:var(--ivory)}
+#editing:not([hidden]){display:flex;align-items:center;gap:3px}
+#editing .note-count{font:italic 18px Georgia,serif;margin-right:10px}
+body.active footer,body.active header{opacity:.18}
+footer{padding-top:66px}
+footer .left button[data-tip]::after{left:0;right:auto}
+@media(max-width:1030px){
+ .legend{bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 54px)}
+ .glint{display:block}
+ footer{padding-top:103px}
+ .left,.right{gap:5px}
+}
+@media(max-width:625px){
+ :root{--pad:14px;--vpad:16px}
+ .left,.right{gap:3px}
+ .hollow{padding-inline:12px;gap:6px;font-size:13px}
+ footer{background:linear-gradient(transparent,#010817e0 78%)}
+ #play,#phrase{padding-inline:11px}
+ #play svg,#phrase svg{display:none}
+ .legend{display:flex;gap:8px}
+ .legend button{height:44px}
+}
+@media(max-width:409px){
+ :root{--pad:8px}
+ .left,.right{gap:0}
+ .left{gap:4px}
+ .hollow{padding-inline:10px;font-size:13px}
+ .glint{display:none}
+ #beat svg{display:none}
+}
+@media(max-width:345px){
+ .hollow,#play,#phrase{padding-inline:8px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:760px){
+ .legend{display:flex;bottom:auto;gap:5px}
+ .glint{display:none}
+ .hollow{padding-inline:12px;font-size:13px}
+ footer{padding-top:52px}
+}
+@media(orientation:landscape) and (max-height:530px) and (max-width:759px){
+ .legend{display:flex;bottom:calc(var(--vpad) + 39px)}
+ #idleHint{display:none}
+}
+#loop[aria-pressed=true],#whaleHarm[aria-pressed=true],#penSnap[aria-pressed=true],#soloOct[aria-pressed=true],#orbitBtn[aria-pressed=true]{color:#8fe9ff;background:#58d8ff1f;border-color:#8fe9ff66}
+#loop[aria-pressed=false],#whaleHarm[aria-pressed=false],#penSnap[aria-pressed=false],#soloOct[aria-pressed=false],#orbitBtn[aria-pressed=false],#pinHookBtn[aria-pressed=false]{opacity:.72}
+#pinHookBtn[aria-pressed=true]{color:#f5c8ff;background:rgba(236,158,255,.19);border-color:rgba(236,158,255,.72)}
+#soloVoiceBtn{gap:7px}
+#soloDot{width:9px;height:9px;border-radius:50%;background:rgb(var(--solo,109,236,255));box-shadow:0 0 8px rgb(var(--solo,109,236,255));flex:none}
+#studio{--voice:109,236,255;position:fixed;left:0;right:0;bottom:0;padding:34px max(var(--pad),env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));background:linear-gradient(transparent,#010817f2 34px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center}
+#studio[hidden]{display:none}
+#studio .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;width:100%}
+#studio .set{display:flex;align-items:center;gap:4px}
+#studio .name{font-size:13px;color:#c9d6e8;margin-right:5px}
+#studio button{padding:0 13px}
+#studio .small{width:44px;padding:0}
+#panes{width:100%;min-height:98px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center}
+#panes>[hidden]{display:none!important}
+#voices{display:grid;grid-template-columns:repeat(8,auto);gap:4px;max-width:100%;padding:3px}
+#voices button{gap:8px;justify-content:flex-start}
+#effects{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+#effects .set{flex-wrap:wrap;justify-content:center}
+#effects output{min-width:0}
+#drumBar{gap:6px 14px}
+#studio #drumBar button{height:34px;font-size:12.5px;padding:0 10px}
+#studio #fxPresets button{height:34px;font-size:12.5px;padding:0 11px}
+#tabs{display:flex;gap:2px;padding:3px;border-radius:26px;background:#ffffff0d}
+#studio #tabs button{height:38px}
+#tabs b{font-weight:600;color:rgb(var(--voice))}
+#voices i{flex:none;width:10px;height:10px;border-radius:50%;background:rgb(var(--tint));box-shadow:0 0 9px rgb(var(--tint))}
+#studio [aria-pressed=true]{background:rgba(var(--voice),.17);border-color:rgba(var(--voice),.75);color:#fff}
+#octave{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#tone,#amount{width:130px;height:44px;margin:0 6px;accent-color:rgb(var(--voice));cursor:pointer}
+#tone:focus-visible,#amount:focus-visible{outline:2px solid var(--gold);outline-offset:-6px;border-radius:12px}
+#studioHint{font:italic 17px/1.3 Georgia,"Times New Roman",serif;margin:0;text-align:center;text-shadow:0 1px 8px #050d25;min-height:22px}
+#studio #done{background:var(--gold);border-color:var(--gold);color:#092139;padding:0 20px}
+#studio #done:hover{background:var(--ivory)}
+body.writing footer{display:none}
+body.writing #pod{display:none}
+@media(max-width:700px){
+ #studio{gap:8px;padding-top:26px}
+ #studio .row{gap:4px 10px}
+ #studio button{padding:0 11px;font-size:13px}
+ #studio .name{display:none}
+ #panes{min-height:94px}
+ #voices{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;width:100%;overflow-x:auto;scrollbar-width:none}
+ #voices::-webkit-scrollbar{display:none}
+ #studio #voices button{width:100px}
+ #voices{scroll-padding:0 24px;-webkit-mask:linear-gradient(90deg,#000 88%,#0004);mask:linear-gradient(90deg,#000 88%,#0004)}
+ #effects .set{flex-wrap:nowrap}
+ #fxPresets,#fxList{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 4px}
+ #fxPresets::-webkit-scrollbar,#fxList::-webkit-scrollbar{display:none}
+ #fxPresets button,#fxList button{flex:none}
+ #drumBar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%;padding:0 4px}
+ #drumBar::-webkit-scrollbar{display:none}
+ #drumBar .set{flex:none}
+ #studio #effects button{flex:none;padding:0 8px;font-size:12.5px}
+ #effects .set{gap:2px}
+ #tabs{flex:1 0 100%;justify-content:center}
+ #tabs button{flex:1}
+ #tone,#amount{width:110px;margin:0 2px}
+ #studioHint{font-size:15px;min-height:20px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #studio{gap:2px;padding:20px 16px 6px}
+ #studio .row{flex-wrap:nowrap;gap:8px}
+ #studio .name,#studioHint{display:none}
+ #studio button{padding:0 9px;font-size:13px;height:36px}
+ #studio .small{width:40px}
+ #tone,#amount{width:80px;height:36px}
+ #panes{min-height:38px}
+ #voices{grid-template-columns:none;grid-template-rows:auto;grid-auto-flow:column;grid-auto-columns:max-content;width:100%;overflow-x:auto;scrollbar-width:none;padding:0}
+ #voices::-webkit-scrollbar{display:none}
+ #effects{flex-direction:row}
+ #effects .set{flex-wrap:nowrap}
+ #tabs{flex:0 0 auto;padding:0}
+ #studio #tabs button{height:36px}
+ body.writing header{display:none}
+}
+@media(max-width:350px){#snap{display:none}}
+dialog{width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:26px 28px 24px;border:1px solid #ffefc53d;border-radius:20px;background:#071630f5;color:var(--ivory);box-shadow:0 24px 90px #000a;user-select:text;-webkit-user-select:text}
+dialog::backdrop{background:#010817a8}
+dialog h2{font:400 25px/1.2 Georgia,"Times New Roman",serif;margin:0 44px 8px 0}
+dialog h3{font:600 14px/1.3 "Segoe UI",Arial,sans-serif;margin:24px 0 8px}
+dialog p{margin:0 0 14px;color:#d3ddec;font-size:15px;line-height:1.5}
+dialog p:empty{display:none}
+dialog .line{display:flex;gap:8px}
+dialog input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid #ffefc545;border-radius:12px;background:#020b1d;color:var(--ivory);font:16px "Segoe UI",Arial,sans-serif}
+dialog input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+dialog button{border-color:#ffefc56b;padding:0 18px;white-space:nowrap}
+dialog .main{background:var(--gold);border-color:var(--gold);color:#092139}
+dialog .main:hover,dialog .main:focus-visible{background:var(--ivory);color:#092139}
+dialog .close{position:absolute;right:14px;top:14px;padding:0;border-color:transparent}
+dialog .foot{margin-top:24px;padding-top:18px;border-top:1px solid #ffefc526;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+dialog .foot p{margin:0;flex:1 1 170px;font-size:14px}
+#shareNote{min-height:22px;margin:10px 0 0;color:var(--gold)}
+#visit{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(var(--vpad),env(safe-area-inset-top)) + 54px);display:flex;align-items:center;gap:6px;padding:4px 6px 4px 20px;border:1px solid #ffefc54d;border-radius:28px;background:#071630e6;max-width:calc(100vw - 20px);font-size:14px}
+#visit[hidden]{display:none}
+#visit button{padding:0 14px;white-space:nowrap}
+#visit .main{background:var(--gold);color:#092139}
+body.writing #visit,body.active #visit{display:none}
+@media(max-width:560px){#visit{width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center;padding:9px 8px 6px;border-radius:18px}#visit span{flex-basis:100%;text-align:center}}
+#pod button{position:fixed;left:0;top:0;min-width:0;height:auto;padding:0;margin:0;border:0;background:none;border-radius:50%;pointer-events:none;transition:none}
+#pod button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#world,#penPanel,#libPanel{position:fixed;z-index:5;right:max(var(--pad),env(safe-area-inset-right));top:calc(max(var(--vpad),env(safe-area-inset-top)) + 52px);width:392px;max-height:calc(100dvh - max(var(--vpad),env(safe-area-inset-top)) - 70px);overflow:auto;padding:18px 20px 20px;border:1px solid #ffefc53d;border-radius:20px;background:#071630f2;box-shadow:0 24px 80px #000a}
+#penPanel{width:420px}
+#libPanel{width:430px}
+#world[hidden],#penPanel[hidden],#libPanel[hidden]{display:none}
+#world h2,#penPanel h2,#libPanel h2{font:600 14px/1.3 "Segoe UI",Arial,sans-serif;margin:18px 0 8px}
+#world h2:first-of-type,#penPanel h2:first-of-type,#libPanel h2:first-of-type{margin-top:0;padding-right:40px}
+#world .close,#penPanel .close,#libPanel .close{position:absolute;right:10px;top:7px;padding:0}
+#podBtn .badge,#libBtn .badge{position:absolute;top:5px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--gold);color:#092139;font:700 10.5px/16px "Segoe UI",Arial,sans-serif;text-align:center}
+#podBtn .badge[hidden],#libBtn .badge[hidden]{display:none}
+.lib-form{display:flex;gap:6px;margin:10px 0 8px}
+.lib-form input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid #ffefc540;border-radius:12px;background:#020b1d;color:var(--ivory);font:14px "Segoe UI",Arial,sans-serif}
+.lib-form input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lib-form button{height:38px;padding:0 14px;border-color:#ffefc552;font-size:13px;white-space:nowrap}
+.lib-form .main{background:var(--gold);border-color:var(--gold);color:#092139}
+.lib-form .main:hover,.lib-form .main:focus-visible{background:var(--ivory);color:#092139}
+.lib-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.lib-filter{display:flex;gap:4px}
+.lib-filter button,#newBlankPod{min-width:0;height:30px;padding:0 11px;font-size:12px;border-color:#ffefc52e;border-radius:16px}
+.lib-filter [aria-pressed=true]{color:#8fe9ff;background:#58d8ff1f;border-color:#8fe9ff66}
+.lib-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffdc9524;color:var(--gold);font-size:10.5px;font-weight:500;vertical-align:middle}
+#worldPods{margin-top:14px;padding-top:12px;border-top:1px solid #ffefc522}
+#worldPodsHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#worldPodsHead span{font-size:12.5px;color:#c9d6e8;font-weight:600}
+#worldOpenLib{min-width:0;height:28px;padding:0 10px;font-size:12px;border-color:#ffefc538;border-radius:14px}
+#worldPodPills{display:flex;flex-wrap:wrap;gap:6px}
+#worldPodPills button{min-width:0;height:30px;padding:0 11px;font-size:12px;border-color:#ffefc533;border-radius:15px;background:#030d20a6}
+.world-note{margin:8px 0 0;font-size:11.5px;color:#8ea4c2}
+.pen-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.pen-actions button{flex:1 1 auto;height:38px;border-color:#ffefc552;font-size:13px;padding:0 11px;white-space:nowrap}
+.pen-actions .main{background:var(--gold);border-color:var(--gold);color:#092139}
+.pen-actions .main:hover,.pen-actions .main:focus-visible{background:var(--ivory);color:#092139}
+.whale-row{display:flex;flex-direction:column;gap:8px;margin:12px 0 2px;padding:8px 10px;border:1px solid #ffefc522;border-radius:14px;background:#030d2085}
+.whale-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.whale-label{font-size:12.5px;color:#c9d6e8;white-space:nowrap}
+#whaleSeg{display:flex;gap:4px}
+#whaleSeg button{min-width:0;height:28px;padding:0 10px;font-size:12px;border-color:#ffefc52e;border-radius:16px}
+#whaleSeg [aria-pressed=true]{color:#8fe9ff;background:#58d8ff1f;border-color:#8fe9ff66}
+#soloVoices{display:flex;flex-wrap:wrap;gap:4px}
+#soloVoices button{min-width:0;height:28px;padding:0 9px;gap:6px;font-size:12px;border-color:#ffefc529;border-radius:16px}
+#soloVoices i{flex:none;width:8px;height:8px;border-radius:50%;background:rgb(var(--tint));box-shadow:0 0 7px rgb(var(--tint))}
+#soloVoices [aria-pressed=true]{background:rgba(var(--tint),.2);border-color:rgba(var(--tint),.8);color:#fff}
+.pen-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.pen-head h3{font:600 13px/1.2 "Segoe UI",Arial,sans-serif;margin:0;color:#d3ddec;letter-spacing:.03em;text-transform:uppercase}
+.pen-head span{font-size:12.5px;color:#9fb4cf;font-variant-numeric:tabular-nums}
+.calf-list{display:flex;flex-direction:column;gap:6px}
+.pen-empty{margin:2px 0 4px;font-size:13px;color:#8ea4c2;font-style:italic}
+.calf-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid #ffefc522;border-radius:12px;background:#030d20a6}
+.calf-row i{flex:none;width:10px;height:10px;border-radius:50%;background:rgb(var(--tint));box-shadow:0 0 9px rgb(var(--tint))}
+.calf-info{flex:1;min-width:0}
+.calf-name{font-size:13.5px;font-weight:600;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calf-meta{font-size:12px;color:#9fb4cf}
+.calf-btns{display:flex;align-items:center;gap:4px;flex:none}
+.calf-btns button{min-width:0;height:32px;padding:0 9px;font-size:12px;border-color:#ffefc533;border-radius:16px}
+.calf-btns button.danger:hover,.calf-btns button.danger:focus-visible{background:#ff6b7826;border-color:#ff8f9988;color:#ffd0d4}
+#places{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#places button{display:block;height:auto;padding:0 0 7px;border-radius:12px;border:1px solid #ffefc52e;overflow:hidden;font-size:12.5px;letter-spacing:0}
+#places button small{display:block;font-size:10.5px;color:#9fb4cf;margin-top:2px;font-weight:400}
+#places img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;margin-bottom:7px}
+#places [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#roots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#moods{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:8px}
+#roots button,#moods button{border-color:#ffefc52e;padding:0 6px}
+#roots button{font-size:15px}
+#world #roots [aria-pressed=true],#world #moods [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#092139}
+#scaleNotes{margin:12px 0 0;color:#d3ddec;font-size:14px;min-height:20px}
+body.active #world,body.active #penPanel,body.active #libPanel{display:none}
+@media(max-width:560px){
+ #world,#penPanel,#libPanel{left:8px;right:8px;width:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom));max-height:70dvh;padding:16px 16px 18px}
+ .whale-top{flex-wrap:wrap}
+ #whaleSeg{flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .calf-row{flex-wrap:wrap}
+ .calf-btns{width:100%;justify-content:flex-end}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #world,#penPanel,#libPanel{top:8px;bottom:auto;right:max(8px,env(safe-area-inset-right));left:auto;width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:12px 16px}
+ #world h2{margin:10px 0 6px}
+ #places{grid-template-columns:repeat(6,1fr);gap:6px}
+ #places button{font-size:11px;padding-bottom:5px}
+ #places img{margin-bottom:4px}
+ #roots{grid-template-columns:repeat(12,1fr);gap:3px}
+ #roots button{padding:0}
+ #scaleNotes{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="water" role="img" aria-label="A celestial humpback swims over a sailboat. Click to place notes, then choose Play phrase. Drag to draw and hear the whale echo your melody. Higher stars sound higher notes. Add calves to your pod or park them in your holding pen."></canvas>
+<div id="pod" role="group" aria-label="Your pod"></div>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="23" ry="7" transform="rotate(-31 24 24)"/><path d="M24 1Q25 21 35 24Q25 25 24 47Q23 26 13 24Q23 21 24 1" fill="currentColor" stroke-width=".5"/><circle cx="10" cy="15" r="1.8" fill="currentColor"/></svg>
+  <h1>WHALESONG</h1>
+ </div>
+ <nav aria-label="Playback and display">
+  <button id="libBtn" aria-label="Saved pods" aria-expanded="false" aria-controls="libPanel" data-tip="Saved pods · O">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4Z"/><path d="M8.5 4v5.5h7V4M8.5 15.5h7"/></svg>
+   <span id="libBadge" class="badge" hidden></span>
+  </button>
+  <button id="podBtn" aria-label="Pod and holding pen" aria-expanded="false" aria-controls="penPanel" data-tip="Pod and pen · P">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.3"/><circle cx="16.5" cy="7" r="1.9"/><circle cx="12" cy="16.5" r="2.4"/><path d="M9 9.2 14.7 7.6M8.2 10l2.7 4.4M15.4 8.6l-2.3 5.8"/></svg>
+   <span id="podBadge" class="badge" hidden></span>
+  </button>
+  <button id="scene" aria-label="Place and key" aria-expanded="false" aria-controls="world" data-tip="Place and key">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 19 9 8.500l4.200 6.700L16 11l5.500 8Z"/><circle cx="17.500" cy="5.800" r="2.300"/></svg>
+  </button>
+  <button id="share" aria-label="Save and share your pod" data-tip="Save and share" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.500 4.500M5 12v7.500h14V12"/></svg>
+  </button>
+  <button id="sound" aria-label="Mute" data-tip="Mute · M">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="normal" d="M15.6 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="alt" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <button id="full" aria-label="Full screen" data-tip="Full screen · Shift+F">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="normal" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/><path class="alt" d="M4 9h5V4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+  </button>
+ </nav>
+</header>
+<footer>
+ <div class="left">
+  <button id="beat" class="hollow">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="normal" d="M6 4v16l13-8Z" fill="currentColor"/><path class="alt" d="M8 4.8v14.4M16 4.8v14.4" stroke-width="3"/></svg>
+   <span id="beatname">Start beat</span>
+  </button>
+  <button id="play" class="hollow">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="normal" d="M6 4v16l13-8Z" fill="currentColor"/><rect class="alt" x="6" y="6" width="12" height="12" fill="currentColor" rx="1"/></svg>
+   <span id="playname">Play duet</span>
+  </button>
+  <button id="phrase" class="hollow" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg>
+   Play phrase
+  </button>
+ </div>
+ <div class="legend">
+  <span class="glint"></span><span id="idleHint" role="status"><span id="hint">Click to add notes or drag to draw.</span></span>
+  <div id="editing" hidden>
+   <span id="count" class="note-count" role="status"></span>
+   <button id="undo" aria-label="Undo last note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M4 10h11a5 5 0 0 1 0 10h-5"/></svg> Undo</button>
+   <button id="clear">Clear</button>
+  </div>
+  <span class="glint"></span>
+ </div>
+ <div class="right">
+  <button id="keepMelody" class="hollow" hidden>+ Keep as calf</button>
+  <button id="soloVoiceBtn" class="hollow" aria-label="Solo voice" data-tip="Solo voice · 1–7 or Q/E"><i id="soloDot"></i><span id="soloVoiceName">Whale</span></button>
+  <button id="hookSetBtn" class="hollow" data-tip="Switch sky hooks · N">Hooks · Drift</button>
+  <button id="feelBtn" class="hollow" data-tip="Rhythm feel · T">1/16</button>
+  <button id="orbitBtn" class="hollow" aria-pressed="false" data-tip="Launch comet orbit · C or Alt+drag">Orbit</button>
+  <button id="pinHookBtn" class="hollow" aria-pressed="false" data-tip="Pin custom sky hook · B">Pin</button>
+  <button id="soloOct" class="hollow" aria-pressed="false" data-tip="Octave jump · Hold X / Z">+Oct</button>
+  <button id="whaleHarm" class="hollow" aria-pressed="false" data-tip="Harmony · W or Shift">Harm</button>
+  <button id="repeat" aria-label="Replay phrase" data-tip="Replay phrase" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg>
+  </button>
+  <button id="loop" aria-label="Loop the whale's song" aria-pressed="true" data-tip="Loop the whale's song · R" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-5.4 0-5.4 8 0 8 4 0 6-8 10-8 5.4 0 5.4 8 0 8-4 0-6-8-10-8Z"/></svg>
+  </button>
+  <button id="snap" aria-label="Save this view" data-tip="Save this view · PNG">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2.6h6.8L17 7h3a1.7 1.7 0 0 1 1.7 1.7V18a1.7 1.7 0 0 1-1.7 1.7H4A1.7 1.7 0 0 1 2.3 18V8.7A1.7 1.7 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+  <button id="music" aria-label="Save the duet as a WAV" data-tip="Save the duet · WAV">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>
+  </button>
+ </div>
+</footer>
+<section id="studio" aria-label="Calf's song" hidden>
+ <p id="studioHint" role="status"></p>
+ <div class="row" id="drumBar" hidden>
+  <div class="set" role="group" aria-label="Step grid" id="drumGrid">
+   <span class="name">Grid</span>
+   <button data-grid="2" aria-label="Eighth notes">1/8</button>
+   <button data-grid="1" aria-pressed="true" aria-label="Sixteenth notes">1/16</button>
+   <button data-grid="0.5" aria-label="Thirty-second notes">1/32</button>
+  </div>
+  <div class="set" role="group" aria-label="Bar range" id="drumPages" hidden>
+   <button data-page="0" aria-pressed="true">Bars 1–2</button>
+   <button data-page="1">Bars 3–4</button>
+  </div>
+  <div class="set" role="group" aria-label="Drum beat presets" id="drumBeats"><span class="name">Beats</span></div>
+ </div>
+ <div id="panes">
+ <div id="voices" role="group" aria-label="Instrument"></div>
+ <div id="effects" hidden>
+  <div class="set" role="group" aria-label="Effect presets" id="fxPresets"><span class="name">Presets</span></div>
+  <div class="set" role="group" aria-label="Effects" id="fxList"></div>
+  <label class="set"><span>Subtle</span><input id="amount" type="range" min="0" max="1" step=".05" value=".5" aria-label="Amount of effect"><span>Strong</span></label>
+ </div>
+ <div class="row" id="shape" hidden>
+  <div class="set" role="group" aria-label="Length in bars"><span class="name">Bars</span>
+   <button class="small" data-bars="1" aria-label="1 bar">1</button><button class="small" data-bars="2" aria-label="2 bars">2</button><button class="small" data-bars="4" aria-label="4 bars">4</button>
+  </div>
+  <div class="set" role="group" aria-label="Octave"><span class="name">Octave</span>
+   <button id="lower" class="small" aria-label="Octave down">−</button><span id="octave">Mid</span><button id="higher" class="small" aria-label="Octave up">+</button>
+  </div>
+  <label class="set"><span>Mellow</span><input id="tone" type="range" min="0" max="1" step=".02" value=".5" aria-label="Tone, from mellow to bright"><span>Bright</span></label>
+ </div>
+ </div>
+ <div class="row">
+  <div id="tabs" role="group" aria-label="What to change">
+   <button data-pane="voices">Instrument</button><button data-pane="effects">Effects<b id="fxCount"></b></button><button data-pane="shape">Shape</button>
+  </div>
+  <div class="set">
+   <button id="songPause">Pause</button>
+   <button id="songUndo">Undo</button>
+   <button id="songClear">Clear</button>
+   <button id="songHush">Hush</button>
+   <button id="songPen">To pen</button>
+   <button id="songHome" aria-label="Remove calf">Remove</button>
+  </div>
+  <button id="done">Back to the pod</button>
+ </div>
+</section>
+<section id="world" aria-label="Place and key" hidden>
+ <button class="close" id="worldClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2>Place</h2>
+ <div id="places" role="group" aria-label="Place"></div>
+ <h2>Key</h2>
+ <div id="roots" role="group" aria-label="Key"></div>
+ <div id="moods" role="group" aria-label="Mood"></div>
+ <p id="scaleNotes" role="status"></p>
+ <div id="worldPods">
+  <div id="worldPodsHead"><span id="worldPodsTitle">Saved in this world</span><button id="worldOpenLib">Saved pods</button></div>
+  <div id="worldPodPills"></div>
+  <p class="world-note">Switching places starts a blank sky (unsaved pods auto-save).</p>
+ </div>
+</section>
+<section id="penPanel" aria-label="Pod and holding pen" hidden>
+ <button class="close" id="penClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2>Pod &amp; holding pen</h2>
+ <div class="pen-actions">
+  <button id="penNew" class="main">+ New calf</button>
+  <button id="penDrums">+ Drums</button>
+  <button id="penKeep">+ Keep melody</button>
+  <button id="penSavePod">Save pod</button>
+ </div>
+ <div class="whale-row">
+  <div class="whale-top">
+   <span class="whale-label">Soloist</span>
+   <div id="whaleSeg" role="group" aria-label="Soloist modifiers">
+    <button id="penHarm" aria-pressed="false">Harm</button>
+    <button id="penSnap" aria-pressed="true">Beat snap</button>
+    <button id="penFeel">Feel: 1/16</button>
+    <button id="penHooks">Hooks: Drift</button>
+    <button id="penOct" aria-pressed="false">+Oct</button>
+   </div>
+  </div>
+  <div id="soloVoices" role="group" aria-label="Soloist voice"></div>
+ </div>
+ <div class="pen-head"><h3>Active pod</h3><span id="podCount"></span></div>
+ <div id="activeList" class="calf-list"></div>
+ <div class="pen-head"><h3>Holding pen</h3><span id="penCount"></span></div>
+ <div id="penList" class="calf-list"></div>
+</section>
+<section id="libPanel" aria-label="Saved pods" hidden>
+ <button class="close" id="libClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2>Saved pods</h2>
+ <form class="lib-form" id="savePodForm">
+  <input id="podName" maxlength="48" placeholder="Name this pod…" autocomplete="off" spellcheck="false" aria-label="Name for saved pod">
+  <button id="savePodBtn" class="main">Save pod</button>
+ </form>
+ <div class="lib-actions">
+  <div id="libFilter" role="group" aria-label="Filter saved pods">
+   <button data-lib="all" aria-pressed="true" type="button">All</button>
+   <button data-lib="world" aria-pressed="false" type="button">This world</button>
+  </div>
+  <span id="libCount" style="font-size:12px;color:#9fb4cf;font-variant-numeric:tabular-nums"></span>
+  <button id="newBlankPod" type="button">New blank pod</button>
+ </div>
+ <div id="libList" class="calf-list"></div>
+</section>
+<div id="visit" role="status" hidden><span id="visitText">You're visiting a shared pod.</span><button id="visitBack">Back to mine</button><button id="visitKeep" class="main">Keep this one</button></div>
+<dialog id="sharing" aria-labelledby="shareTitle">
+ <button class="close" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2 id="shareTitle">Share your pod</h2>
+ <p id="shareIntro"></p>
+ <div id="shareOut">
+  <div class="line"><input id="shareLink" readonly aria-label="Link to your pod"><button id="shareNative" class="main" hidden>Share</button><button id="copy" class="main">Copy link</button></div>
+ </div>
+ <div id="shareFile"><h3 id="fileTitle">Or send it as a file</h3>
+  <p>One page with your pod inside. It plays in any browser, even offline.</p>
+  <button id="saveCopy">Save a copy</button>
+ </div>
+ <p id="shareNote" role="status"></p>
+ <h3><label for="shareIn">Open a pod someone sent you</label></h3>
+ <form class="line" id="openForm"><input id="shareIn" placeholder="Paste a link" autocomplete="off" spellcheck="false"><button>Open</button></form>
+ <div class="foot"><p id="savedNote"></p><button id="fresh">Start a new pod</button></div>
+</dialog>
+<noscript>Whalesong needs JavaScript to play.</noscript>
+<script>
+/* ENGINE */
+</script>
+<script>
+'use strict'
+// The page as it arrived, for saving a copy with a pod inside.
+const pristine='<!doctype html>\n'+document.documentElement.outerHTML
+const el=id=>document.getElementById(id)
+let busy=false,engine
+const body=document.body
+function toggle(id,enabled,title,shortcut=''){
+ const b=el(id);b.classList.toggle('on',enabled);b.setAttribute('aria-label',title);b.dataset.tip=title+shortcut
+}
+let audioError=false
+const isTouch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
+function message(s){el('hint').textContent=s}
+function sync(){
+ if(!engine)return
+ const n=engine.count,s=engine.status(),active=engine.playing
+ body.classList.toggle('active',engine.drawing)
+ el('beat').classList.toggle('on',engine.started&&!engine.paused)
+ el('beatname').textContent=!engine.started?'Start beat':engine.paused?'Resume':'Pause'
+ el('play').classList.toggle('on',active);el('playname').textContent=active?'Stop melody':'Play duet'
+ el('play').hidden=!!n;el('phrase').hidden=!n
+ el('editing').hidden=!n;el('idleHint').hidden=!!n
+ el('repeat').hidden=!!n||!engine.last.length||active
+ el('keepMelody').hidden=!engine.canKeep||!!n||active
+ el('count').textContent=busy?'Rendering…':s==='Full'?'32 / 32 notes':n===1?'1 note':n+' notes'
+ toggle('music',false,engine.choir?"Save your pod's song":n||engine.last.length?'Save your melody and its answer':'Save the duet',' · WAV')
+ toggle('sound',engine.muted,engine.muted?'Enable sound':'Mute',' · M')
+ el('loop').hidden=!engine.song||!!n
+ el('loop').setAttribute('aria-pressed',engine.looping)
+ toggle('loop',engine.looping,"Loop the whale's song",' · R')
+ const sv=engine.soloVoices[engine.soloVoice]
+ el('soloVoiceBtn').hidden=!!n;el('soloVoiceBtn').style.setProperty('--solo',sv.tint);el('soloVoiceName').textContent=sv.name
+ el('hookSetBtn').hidden=!!n;el('hookSetBtn').textContent='Hooks · '+engine.hookSets[engine.hookSet]
+ el('feelBtn').hidden=!!n;el('feelBtn').textContent=engine.rhythmFeels[engine.soloFeel].name
+ el('orbitBtn').hidden=!!n;el('orbitBtn').setAttribute('aria-pressed',engine.orbiting)
+ el('pinHookBtn').hidden=!!n;el('pinHookBtn').setAttribute('aria-pressed',engine.hasPinnedHook);el('pinHookBtn').textContent=engine.hasPinnedHook?'Unpin':'Pin'
+ el('soloOct').hidden=!!n;el('soloOct').setAttribute('aria-pressed',engine.soloOct!==0);el('soloOct').textContent=engine.soloOct<0?'−Oct':'+Oct'
+ el('whaleHarm').hidden=!!n;el('whaleHarm').setAttribute('aria-pressed',engine.whaleHarm)
+ syncPod();syncPen();syncLib();syncStudio();syncWorld();syncKeep()
+ message(busy?'Rendering music…':audioError?'Audio unavailable':engine.hint||({
+   Ready:visiting?'A shared pod. Press Start beat to hear it.':engine.pod.length||engine.song?'Your pod is here. Press Start beat to hear it.':(isTouch?'Tap Start beat, then trace the sky hooks.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.'),
+   Groove:isTouch?'Trace sky hooks · swipe bottom bar for Orbit & Pin.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.',
+   Paused:'Paused',Calling:'The call',Answering:'The echo',Duet:'Tideline',Drawing:isTouch?'Trace across glowing hooks to solo.':'Trace across hooks · Alt+drag to orbit · Shift for harmony.'
+ })[s]||'')
+}
+const calves=new Map()
+function placePod(list=engine.pod){
+ for(const c of list){
+  const b=calves.get(c.id)
+  if(b)Object.assign(b.style,{width:c.w+'px',height:c.h+'px',transform:`translate(${c.x-c.w/2}px,${c.y-c.h/2}px)`})
+ }
+}
+function syncPod(){
+ const list=engine.pod,ids=new Set(list.map(c=>c.id))
+ for(const [id,b] of calves)if(!ids.has(id)){
+  if(b===document.activeElement)(b.nextElementSibling??b.previousElementSibling??el('beat')).focus()
+  b.remove();calves.delete(id)
+ }
+ list.forEach((c,i)=>{
+  let b=calves.get(c.id)
+  if(!b){
+   b=document.createElement('button');b.onclick=()=>{opener=c.id;engine.write(c.id)};b.onfocus=()=>placePod()
+   b.onkeydown=e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopPropagation();engine.sendHome(c.id)}}
+   calves.set(c.id,b);el('pod').append(b)
+  }
+  b.setAttribute('aria-label',`Calf ${i+1}, ${c.voice}, ${c.notes} ${c.notes===1?'note':'notes'}${c.hushed?', hushed':''}. Opens its song. Delete sends it home.`)
+ })
+}
+// Saving and sharing. Your own pod is saved as you play. A pod from someone else is only
+// visited until you choose to keep it, so opening a link can never cost you your own.
+const shelf='whalesong-pod-1',metaHome=document.querySelector('[name=whalesong-home]').content,home=(!window.claude?.use&&/^https?:$/.test(location.protocol))?location.href.split('#')[0]:(metaHome||'')
+let visiting=null,saving=0,canSave=true,ready=false,lastSaved=''
+function readShelf(){
+ try{const v=JSON.parse(localStorage.getItem(shelf));return v&&typeof v.code==='string'?v:null}catch{return null}
+}
+function save(){
+ clearTimeout(saving);saving=0
+ if(!ready||!engine||visiting)return
+ const code=engine.code,{root,mood,place}=engine.world,record=code||root!==2||mood||place||engine.soloVoice||engine.whaleHarm||engine.soloOct||engine.hookSet||!engine.soloSnap||engine.soloFeel||engine.hasPinnedHook?JSON.stringify({code,...engine.extras}):''
+ if(record===lastSaved)return
+ try{
+  if(record)localStorage.setItem(shelf,record);else localStorage.removeItem(shelf)
+  lastSaved=record;canSave=true
+ }catch{canSave=false}
+}
+function syncKeep(){
+ if(!ready)return
+ el('share').hidden=false
+ el('visit').hidden=!visiting
+ if(!visiting&&!saving)saving=setTimeout(save,500)
+}
+addEventListener('pagehide',save)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
+function forgetLink(){
+ if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{try{location.hash=''}catch{}}
+}
+function openShared(code){
+ save()
+ const own=visiting?.own??readShelf()
+ if(own?.code===code){visiting=null;engine.load(own.code,own);forgetLink();return true}
+ if(!engine.load(code))return false
+ const inUse=!!own?.code
+ visiting=inUse?{own,code}:null
+ if(!inUse){forgetLink();save()}
+ asking=false;showVisit()
+ engine.say(engine.started?'A shared pod joins the beat.':'A shared pod. Press Start beat to hear it.',6)
+ sync()
+ return true
+}
+let asking=false
+function showVisit(){
+ el('visitText').textContent=asking?'This replaces your own saved pod.':"You're visiting a shared pod."
+ el('visitKeep').textContent=asking?'Replace mine':'Keep this one'
+ el('visitBack').textContent=asking?'Cancel':'Back to mine'
+}
+el('visitKeep').onclick=()=>{
+ if(!asking){asking=true;showVisit();return}
+ asking=false;visiting=null;forgetLink();save();engine.say('This pod is yours now.',4);sync()
+}
+el('visitBack').onclick=()=>{
+ if(asking){asking=false;showVisit();return}
+ const {own}=visiting
+ visiting=null;forgetLink();engine.load(own.code,own);engine.say('Welcome back to your pod.',4);sync()
+}
+let sure=false
+function showSharing(){
+ const code=engine.code,link=home&&code?home+'#pod-'+code:''
+ if(engine.studio)engine.done()
+ save()
+ el('shareTitle').textContent=code?'Share your pod':'Open a pod'
+ el('shareIntro').textContent=!code?'Draw a melody first, and you can share your pod from here.':link?'The whole song is inside this link, with its key and its place. Whoever opens it gets their own copy to play with.':''
+ const hasNativeShare=typeof navigator.share==='function'&&!!link
+ el('shareOut').hidden=!link;el('shareLink').value=link
+ el('shareNative').hidden=!hasNativeShare
+ el('shareNative').classList.toggle('main',hasNativeShare)
+ el('copy').classList.toggle('main',!hasNativeShare)
+ el('fileTitle').textContent=link?'Or send it as a file':'Send it as a file';el('shareFile').hidden=!code||hosted
+ el('shareNote').textContent='';el('shareIn').value=''
+ el('savedNote').textContent=visiting?'Your own pod is still saved.':canSave?'Your pod saves itself in this browser.':"This browser can't save your pod. Copy the link to keep it."
+ sure=false;el('fresh').textContent='Start a new pod';el('fresh').hidden=!code||!!visiting
+ if(!el('sharing').open)el('sharing').showModal()
+}
+el('share').onclick=showSharing
+el('shareClose').onclick=()=>el('sharing').close()
+el('sharing').onclick=e=>{if(e.target===el('sharing')&&e.detail){const r=el('sharing').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el('sharing').close()}}
+el('shareLink').onfocus=()=>el('shareLink').select()
+el('shareNative').onclick=async()=>{
+ const url=el('shareLink').value,pm=engine.placeMeta[engine.place]
+ try{await navigator.share({title:'Whalesong · '+pm.name,text:'Listen to my Whalesong pod:',url});el('shareNote').textContent='Shared.'}
+ catch(err){if(err?.name!=='AbortError')el('copy').click()}
+}
+el('copy').onclick=async()=>{
+ const field=el('shareLink');let copied=false
+ try{await navigator.clipboard.writeText(field.value);copied=true}
+ catch{field.focus();field.select();try{copied=document.execCommand('copy')}catch{}}
+ el('shareNote').textContent=copied?'Copied. Paste it anywhere.':'Press Ctrl+C or ⌘C to copy the selected link.'
+}
+el('saveCopy').onclick=()=>{
+ const code=engine.code
+ if(!code)return
+ // Only the head changes. The script below it mentions the same tag, and must stay whole.
+ const cut=pristine.indexOf('</head>'),head=pristine.slice(0,cut).replace(/<meta name="whalesong-pod"[^>]*>\s*/,'')
+ download(new Blob([head,'<meta name="whalesong-pod" content="',code,'">\n',pristine.slice(cut)],{type:'text/html'}),'My Whalesong pod.html')
+ el('shareNote').textContent='Saved. Send the file to anyone.'
+}
+el('openForm').onsubmit=e=>{
+ e.preventDefault()
+ const code=engine.findCode(el('shareIn').value)
+ if(code&&openShared(code))el('sharing').close()
+ else el('shareNote').textContent=el('shareIn').value.trim()?"That link doesn't hold a whole pod. Ask for it again, and copy all of it.":'Paste the link you were sent.'
+}
+el('fresh').onclick=()=>{
+ if(!sure){sure=true;el('fresh').textContent='Send everyone home?';return}
+ engine.clear();save();el('sharing').close();engine.say('A quiet sky. Draw a new melody.',5)
+}
+function openFromLink(){
+ const code=engine.findCode(location.hash)
+ if(!code)return false
+ if(openShared(code))return true
+ engine.say("That link doesn't hold a whole pod.",8)
+ return false
+}
+function wakeUp(){
+ const own=readShelf(),baked=document.querySelector('[name=whalesong-pod]')?.content
+ ready=true
+ if(own?.code?engine.load(own.code,own):own){engine.setWorld(own.world);if(!own.code){if(Number.isInteger(own.soloVoice))engine.setSoloVoice(own.soloVoice);if(typeof own.whaleHarm==='boolean')engine.setWhaleHarm(own.whaleHarm);if(Number.isInteger(own.soloOct))engine.setSoloOct(own.soloOct);if(Number.isInteger(own.hookSet))engine.setHookSet(own.hookSet);if(typeof own.soloSnap==='boolean')engine.setSoloSnap(own.soloSnap);if(Number.isInteger(own.soloFeel))engine.setSoloFeel(own.soloFeel);if(own.pinnedHook)engine.restorePinnedHook(own.pinnedHook)}lastSaved=JSON.stringify({code:engine.code,...engine.extras})}
+ if(!openFromLink()&&baked&&baked!==own?.code)openShared(baked)
+ showVisit();sync()
+}
+addEventListener('hashchange',openFromLink)
+
+// The place, the key, the mood, and the saved pods library
+const pictures=/* THUMBS */[]
+const libShelf='whalesong-library-1',libMax=40
+let libFilterMode='all',lastLibSig='',lastWorldPodsSig='',confirmDeleteId=null,confirmBlank=false
+function readLibrary(){
+ try{
+  const a=JSON.parse(localStorage.getItem(libShelf))
+  return Array.isArray(a)?a.filter(x=>x&&typeof x.code==='string'&&x.code&&x.meta&&typeof x.meta==='object'):[]
+ }catch{return []}
+}
+function writeLibrary(list){
+ try{localStorage.setItem(libShelf,JSON.stringify(list.slice(0,libMax)))}catch{}
+}
+function uniquePodName(base,list){
+ const clean=(base||'').trim()||'Untitled pod'
+ const used=new Set(list.map(x=>x.name))
+ if(!used.has(clean))return clean
+ for(let n=2;;n++)if(!used.has(clean+' '+n))return clean+' '+n
+}
+function snapshotCurrentPod(name,auto=false){
+ const code=engine.code
+ if(!code)return null
+ let list=readLibrary()
+ if(auto&&list.some(x=>x.code===code))return null
+ const pm=engine.placeMeta[engine.place],id=auto?'auto-'+engine.place:'pod-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6)
+ if(auto)list=list.filter(x=>x.id!==id)
+ else list=list.filter(x=>!(x.id==='auto-'+engine.place&&x.code===code))
+ const entry={
+  id,auto:!!auto,
+  name:auto?(pm.name+' (unsaved)'):uniquePodName(name||(pm.name+' · '+engine.tuning.name),list.filter(x=>!x.auto)),
+  code,extras:engine.extras,
+  meta:{place:engine.place,placeName:pm.name,bpm:pm.bpm,groove:pm.groove,keyName:engine.tuning.name,activeCount:engine.pod.length,penCount:engine.pen.length,savedAt:Date.now()}
+ }
+ list=[entry,...list].slice(0,libMax)
+ writeLibrary(list)
+ lastLibSig='';lastWorldPodsSig=''
+ return entry
+}
+function stashUnsavedIfNeeded(){
+ return !!engine.code&&!!snapshotCurrentPod('',true)
+}
+function loadSavedPod(item,keepPlace=false){
+ if(!item)return
+ if(!visiting)stashUnsavedIfNeeded()
+ visiting=null;forgetLink()
+ if(!engine.load(item.code,item.extras,keepPlace?{keepPlace:true}:{})){engine.say("Couldn't open that saved pod.",4);return}
+ save();lastLibSig='';lastWorldPodsSig=''
+ showLib(false);showWorld(false);showPen(false)
+ const pm=engine.placeMeta[engine.place]
+ engine.say(keepPlace?`Loaded ${item.name} into ${pm.name} (${pm.bpm} BPM).`:`Loaded ${item.name}.`,5)
+ sync()
+}
+function switchWorld(i){
+ if(i===engine.place)return
+ const stashed=!visiting&&stashUnsavedIfNeeded()
+ engine.setPlace(i,{fresh:true,silent:true})
+ save()
+ const pm=engine.placeMeta[i]
+ engine.say(`${pm.name} · ${pm.bpm} BPM ${pm.groove} — fresh sky.${stashed?' Previous pod auto-saved.':''}`,5)
+ lastLibSig='';lastWorldPodsSig='';sync()
+}
+function pressed(box,i){[...el(box).children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+function syncWorld(){
+ if(el('world').hidden)return
+ const {root,mood,notes,name}=engine.tuning,names=engine.roots(mood)
+ ;[...el('roots').children].forEach((b,i)=>{b.textContent=names[i]})
+ pressed('places',engine.place);pressed('roots',root);pressed('moods',mood)
+ const pm=engine.placeMeta[engine.place],text=engine.painting?'Painting the new place…':`${name} · ${pm.bpm} BPM ${pm.groove}: ${notes.join('  ')}`
+ if(el('scaleNotes').textContent!==text)el('scaleNotes').textContent=text
+ const list=readLibrary().filter(x=>x.meta.place===engine.place)
+ const sig=JSON.stringify([engine.place,list.map(x=>[x.id,x.name,x.code])])
+ if(sig===lastWorldPodsSig)return
+ lastWorldPodsSig=sig
+ const box=el('worldPodPills')
+ if(!list.length){
+  box.replaceChildren(Object.assign(document.createElement('p'),{className:'pen-empty',textContent:'No saved pods for this world yet.'}))
+  return
+ }
+ box.replaceChildren(...list.slice(0,6).map(item=>{
+  const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>loadSavedPod(item,false);return b
+ }))
+}
+function showWorld(open){
+ if(el('world').hidden===!open)return
+ if(open){showPen(false);showLib(false)}
+ const inside=el('world').contains(document.activeElement)
+ el('world').hidden=!open;el('scene').setAttribute('aria-expanded',open)
+ if(open)lastWorldPodsSig=''
+ syncWorld()
+ if(open)el('places').children[engine.place].focus({preventScroll:true})
+ else if(inside)el('scene').focus()
+}
+let lastPenSig=''
+function syncPen(){
+ const active=engine.pod,parked=engine.pen,total=active.length+parked.length
+ el('podBadge').hidden=!total
+ if(total)el('podBadge').textContent=total
+ if(el('penPanel').hidden)return
+ el('penHarm').setAttribute('aria-pressed',engine.whaleHarm)
+ el('penSnap').setAttribute('aria-pressed',engine.soloSnap)
+ el('penFeel').textContent='Feel: '+engine.rhythmFeels[engine.soloFeel].name
+ el('penHooks').textContent='Hooks: '+engine.hookSets[engine.hookSet]
+ el('penOct').setAttribute('aria-pressed',engine.soloOct!==0)
+ ;[...el('soloVoices').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===engine.soloVoice))
+ const podFull=active.length>=engine.podMax,penFull=parked.length>=engine.penMax
+ el('penNew').disabled=podFull&&penFull
+ el('penKeep').disabled=!engine.canKeep||(podFull&&penFull)
+ el('podCount').textContent=active.length+' / '+engine.podMax
+ el('penCount').textContent=parked.length+' / '+engine.penMax
+ const sig=JSON.stringify([active.map(c=>[c.id,c.voice,c.notes,c.bars,c.hushed]),parked.map(c=>[c.id,c.voice,c.notes,c.bars]),podFull,penFull])
+ if(sig===lastPenSig)return
+ lastPenSig=sig
+ const row=(c,btns)=>{
+  const d=document.createElement('div');d.className='calf-row'
+  const dot=document.createElement('i');dot.style.setProperty('--tint',c.tint)
+  const info=document.createElement('div');info.className='calf-info'
+  const nm=document.createElement('div');nm.className='calf-name';nm.textContent=c.voice
+  const meta=document.createElement('div');meta.className='calf-meta'
+  meta.textContent=(c.notes?c.notes+(c.notes===1?' note':' notes'):'Empty')+' · '+c.bars+(c.bars===1?' bar':' bars')+(c.hushed?' · hushed':'')
+  info.append(nm,meta)
+  const box=document.createElement('div');box.className='calf-btns';box.append(...btns)
+  d.append(dot,info,box)
+  return d
+ }
+ const btn=(label,run,opts={})=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=run
+  if(opts.disabled)b.disabled=true
+  if(opts.label)b.setAttribute('aria-label',opts.label)
+  if(opts.tip)b.dataset.tip=opts.tip
+  if(opts.cls)b.className=opts.cls
+  return b
+ }
+ const aBox=el('activeList'),pBox=el('penList')
+ aBox.replaceChildren(...(active.length?active.map(c=>row(c,[
+  btn('Edit',()=>{showPen(false);opener=c.id;engine.write(c.id)}),
+  btn(c.hushed?'Wake':'Hush',()=>engine.hush(c.id)),
+  btn('Pen',()=>engine.park(c.id),{disabled:penFull,label:'Move to holding pen'}),
+  btn('×',()=>engine.sendHome(c.id),{cls:'danger',label:'Remove calf'})
+ ])):[Object.assign(document.createElement('p'),{className:'pen-empty',textContent:'No calves in the pod yet. Draw a melody or add a blank calf.'})]))
+ pBox.replaceChildren(...(parked.length?parked.map(c=>row(c,[
+  btn('Bring out',()=>engine.unpark(c.id),{disabled:podFull,label:'Bring out into pod'}),
+  btn('×',()=>engine.removePen(c.id),{cls:'danger',label:'Remove from holding pen'})
+ ])):[Object.assign(document.createElement('p'),{className:'pen-empty',textContent:'Holding pen is empty. Move calves here to save them for later.'})]))
+}
+function showPen(open){
+ if(el('penPanel').hidden===!open)return
+ if(open){showWorld(false);showLib(false)}
+ const inside=el('penPanel').contains(document.activeElement)
+ el('penPanel').hidden=!open;el('podBtn').setAttribute('aria-expanded',open)
+ if(open){lastPenSig='';syncPen();el('penNew').focus({preventScroll:true})}
+ else if(inside)el('podBtn').focus()
+}
+function syncLib(){
+ const all=readLibrary(),permCount=all.filter(x=>!x.auto).length,totalCount=all.length
+ el('libBadge').hidden=!totalCount
+ if(totalCount)el('libBadge').textContent=permCount||totalCount
+ if(el('libPanel').hidden)return
+ const hasCode=!!engine.code,pm=engine.placeMeta[engine.place]
+ el('savePodBtn').disabled=!hasCode
+ el('podName').placeholder=hasCode?(pm.name+' · '+engine.tuning.name):'Draw or add a calf first…'
+ el('newBlankPod').textContent=confirmBlank?'Start blank?':'New blank pod'
+ ;[...el('libFilter').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lib===libFilterMode))
+ const shown=libFilterMode==='world'?all.filter(x=>x.meta.place===engine.place):all
+ el('libCount').textContent=shown.length+(shown.length===1?' pod':' pods')
+ const sig=JSON.stringify([libFilterMode,engine.place,hasCode,confirmDeleteId,confirmBlank,shown.map(x=>[x.id,x.name,x.auto,x.code])])
+ if(sig===lastLibSig)return
+ lastLibSig=sig
+ const listEl=el('libList')
+ if(!shown.length){
+  listEl.replaceChildren(Object.assign(document.createElement('p'),{className:'pen-empty',textContent:libFilterMode==='world'?'No saved pods in this world yet.':'No saved pods yet. Build a pod and name it above.'}))
+  return
+ }
+ const btn=(label,run,opts={})=>{
+  const b=document.createElement('button');b.textContent=label;b.type='button';b.onclick=run
+  if(opts.label)b.setAttribute('aria-label',opts.label)
+  if(opts.cls)b.className=opts.cls
+  return b
+ }
+ listEl.replaceChildren(...shown.map(item=>{
+  const d=document.createElement('div');d.className='calf-row'
+  const info=document.createElement('div');info.className='calf-info'
+  const nm=document.createElement('div');nm.className='calf-name';nm.textContent=item.name
+  if(item.auto){const tag=document.createElement('span');tag.className='lib-tag';tag.textContent='Auto';nm.append(tag)}
+  const m=item.meta,meta=document.createElement('div');meta.className='calf-meta'
+  meta.textContent=`${m.placeName} · ${m.bpm} BPM · ${m.keyName} · ${m.activeCount} active`+(m.penCount?` · ${m.penCount} pen`:'')
+  info.append(nm,meta)
+  const actions=[
+   btn('Load',()=>loadSavedPod(item,false),{label:'Load pod in '+m.placeName})
+  ]
+  if(m.place!==engine.place)actions.push(btn('Here',()=>loadSavedPod(item,true),{label:'Load pod into current world'}))
+  actions.push(btn('Link',async e=>{
+   const b=e.currentTarget,url=home?home+'#pod-'+item.code:'pod-'+item.code
+   if(isTouch&&typeof navigator.share==='function'){
+    try{await navigator.share({title:item.name+' · Whalesong',url});engine.say('Pod link shared.',3);return}
+    catch(err){if(err?.name==='AbortError')return}
+   }
+   try{await navigator.clipboard.writeText(url);b.textContent='Copied';engine.say('Pod link copied.',3)}
+   catch{engine.say('Open Share to copy this link manually.',4)}
+   setTimeout(()=>{if(b.isConnected)b.textContent='Link'},1400)
+  },{label:'Copy share link'}))
+  actions.push(btn(confirmDeleteId===item.id?'Delete?':'×',()=>{
+   if(confirmDeleteId!==item.id){confirmDeleteId=item.id;syncLib();return}
+   confirmDeleteId=null
+   writeLibrary(readLibrary().filter(x=>x.id!==item.id))
+   lastLibSig='';lastWorldPodsSig='';syncWorld();syncLib()
+  },{cls:'danger',label:'Delete saved pod'}))
+  const box=document.createElement('div');box.className='calf-btns';box.append(...actions)
+  d.append(info,box)
+  return d
+ }))
+}
+function showLib(open){
+ if(el('libPanel').hidden===!open)return
+ if(open){showWorld(false);showPen(false);confirmDeleteId=null;confirmBlank=false}
+ const inside=el('libPanel').contains(document.activeElement)
+ el('libPanel').hidden=!open;el('libBtn').setAttribute('aria-expanded',open)
+ if(open){lastLibSig='';syncLib();el('podName').focus({preventScroll:true})}
+ else if(inside)el('libBtn').focus()
+}
+el('scene').onclick=()=>showWorld(el('world').hidden)
+el('worldClose').onclick=()=>showWorld(false)
+el('worldOpenLib').onclick=()=>{libFilterMode='world';showLib(true)}
+el('podBtn').onclick=()=>showPen(el('penPanel').hidden)
+el('penClose').onclick=()=>showPen(false)
+el('penSavePod').onclick=()=>{showLib(true)}
+el('libBtn').onclick=()=>showLib(el('libPanel').hidden)
+el('libClose').onclick=()=>showLib(false)
+el('savePodForm').onsubmit=e=>{
+ e.preventDefault()
+ if(!engine.code)return
+ const saved=snapshotCurrentPod(el('podName').value,false)
+ if(saved){el('podName').value='';confirmBlank=false;engine.say('Saved pod: '+saved.name,4);syncWorld();syncLib()}
+}
+for(const b of el('libFilter').children)b.onclick=()=>{libFilterMode=b.dataset.lib;confirmDeleteId=null;lastLibSig='';syncLib()}
+el('newBlankPod').onclick=()=>{
+ const code=engine.code
+ if(!code){showLib(false);engine.say('Sky is already blank.',3);return}
+ const alreadySaved=readLibrary().some(x=>x.code===code)
+ if(!alreadySaved&&!confirmBlank){confirmBlank=true;syncLib();return}
+ confirmBlank=false;visiting=null;forgetLink()
+ engine.clear();save();lastLibSig='';lastWorldPodsSig=''
+ showLib(false);engine.say('A quiet sky. Draw a new melody.',4);sync()
+}
+el('penNew').onclick=()=>{if(engine.pod.length<engine.podMax)showPen(false);engine.addCalf()}
+el('penDrums').onclick=()=>{if(engine.pod.length<engine.podMax)showPen(false);engine.addDrumCalf()}
+el('penKeep').onclick=()=>engine.keepMelody()
+el('keepMelody').onclick=()=>engine.keepMelody()
+el('soloVoiceBtn').onclick=()=>engine.setSoloVoice((engine.soloVoice+1)%engine.soloVoices.length)
+el('hookSetBtn').onclick=()=>engine.setHookSet((engine.hookSet+1)%engine.hookSets.length)
+el('feelBtn').onclick=()=>engine.setSoloFeel((engine.soloFeel+1)%engine.rhythmFeels.length)
+el('orbitBtn').onclick=()=>engine.orbiting?engine.stopOrbit():engine.toggleOrbit()
+el('pinHookBtn').onclick=()=>engine.hasPinnedHook?engine.unpinHook():engine.togglePinHook()
+el('soloOct').onclick=()=>engine.setSoloOct(engine.soloOct?0:1)
+el('whaleHarm').onclick=()=>engine.setWhaleHarm(!engine.whaleHarm)
+el('penHarm').onclick=()=>engine.setWhaleHarm(!engine.whaleHarm)
+el('penSnap').onclick=()=>engine.setSoloSnap(!engine.soloSnap)
+el('penFeel').onclick=()=>engine.setSoloFeel((engine.soloFeel+1)%engine.rhythmFeels.length)
+el('penHooks').onclick=()=>engine.setHookSet((engine.hookSet+1)%engine.hookSets.length)
+el('penOct').onclick=()=>engine.setSoloOct(engine.soloOct?0:1)
+// A touch on the sky puts the panel away without leaving a star there.
+el('water').addEventListener('pointerdown',e=>{if(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden){showWorld(false);showPen(false);showLib(false);e.stopImmediatePropagation();e.preventDefault()}},true)
+
+// The calf's song page
+let opener=null,writing=null
+function setStage(){
+ const h=innerHeight||1,top=Math.max(h<560?12:74,document.querySelector('header .brand').getBoundingClientRect().bottom+14)
+ engine.stage(top/h,Math.max(top+120,el('studio').getBoundingClientRect().top+6)/h)
+}
+function syncStudio(){
+ const q=engine.studio,id=q?.id??null
+ if(id!==writing){
+  const was=writing;writing=id
+  body.classList.toggle('writing',!!q);el('studio').hidden=!q
+  el('water').tabIndex=q?0:-1
+  if(q){showWorld(false);showPen(false);showLib(false);setStage();el('water').focus({preventScroll:true});el('voices').children[q.voice]?.scrollIntoView({block:'nearest',inline:'center'})}
+  else{const b=calves.get(opener);if(b&&opener===was){placePod();b.focus()}else el('water').blur();opener=null}
+ }
+ if(!q)return
+ el('studio').style.setProperty('--voice',engine.voices[q.voice].tint)
+ el('drumBar').hidden=!q.isKit
+ ;[...el('drumGrid').querySelectorAll('[data-grid]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grid===q.grid))
+ el('drumPages').hidden=!(q.bars===4&&q.grid===.5)
+ ;[...el('drumPages').querySelectorAll('[data-page]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===q.page))
+ ;[...el('voices').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.voice))
+ document.querySelectorAll('[data-bars]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bars===q.bars))
+ el('octave').textContent=['Low','Mid','High'][q.octave+1]
+ el('lower').disabled=q.octave<0;el('higher').disabled=q.octave>0
+ el('tone').value=q.tone;el('amount').value=q.amount
+ const on=[...el('fxList').children].filter((b,i)=>{const v=!!(q.fx>>i&1);b.setAttribute('aria-pressed',v);return v}).length
+ const presetVals=[0,(1<<6)|(1<<4),(1<<7)|(1<<3)|(1<<5),(1<<1)|(1<<4),(1<<0)|(1<<2)|(1<<7),(1<<6)|(1<<7)|(1<<5)]
+ ;[...el('fxPresets').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',q.fx===presetVals[i]))
+ el('amount').disabled=!on;el('fxCount').textContent=on||''
+ el('songUndo').disabled=!q.undo;el('songClear').disabled=!q.notes
+ el('songHush').textContent=q.hushed?'Wake':'Hush'
+ el('songPen').disabled=engine.pen.length>=engine.penMax
+ el('songPause').textContent=engine.paused?'Resume':'Pause'
+ const text=q.cursor||(q.isKit?'Tap or drag rows to program drums · switch to 1/32 for snare & hat rolls.':q.notes?'Tap or drag to add stars. Tap one to remove it.':'Tap or drag in the sky to write its song.')
+ if(el('studioHint').textContent!==text)el('studioHint').textContent=text
+}
+setInterval(()=>{if(el('pod').contains(document.activeElement))placePod()},120)
+engine=nightSea(el('water'),{change:sync,first:[location.hash,readShelf()?.code,readShelf()?.world,document.querySelector('[name=whalesong-pod]')?.content].filter(Boolean),status:()=>{audioError=true;sync()}})
+engine.voices.forEach((v,i)=>{
+ const b=document.createElement('button'),dot=document.createElement('i')
+ dot.style.setProperty('--tint',v.tint);b.append(dot,v.name);b.onclick=()=>engine.setVoice(i);el('voices').append(b)
+})
+engine.soloVoices.forEach((v,i)=>{
+ const b=document.createElement('button'),dot=document.createElement('i')
+ b.style.setProperty('--tint',v.tint);b.append(dot,v.name);b.onclick=()=>engine.setSoloVoice(i);el('soloVoices').append(b)
+})
+document.querySelectorAll('[data-bars]').forEach(b=>b.onclick=()=>engine.setBars(+b.dataset.bars))
+const choice=(box,label,run)=>{const b=document.createElement('button');b.append(label);b.onclick=run;el(box).append(b);return b}
+engine.places.forEach((name,i)=>{
+ const b=choice('places',name,()=>switchWorld(i)),img=new Image(),sub=document.createElement('small')
+ sub.textContent=engine.placeMeta[i].bpm+' BPM'
+ b.append(sub)
+ if(pictures[i]){img.src=pictures[i];img.alt='';b.prepend(img)}
+})
+engine.roots(0).forEach((_,i)=>choice('roots','',()=>engine.setKey(i,engine.tuning.mood)))
+engine.moods.forEach((name,i)=>choice('moods',name,()=>engine.setKey(engine.tuning.root,i)))
+el('lower').onclick=()=>engine.setOctave(engine.studio.octave-1)
+el('higher').onclick=()=>engine.setOctave(engine.studio.octave+1)
+el('tone').oninput=e=>engine.setTone(+e.target.value)
+engine.effects.forEach((f,i)=>{
+ const b=document.createElement('button');b.textContent=f.name;b.dataset.tip=f.note;b.onclick=()=>engine.setFx(i);el('fxList').append(b)
+})
+engine.fxPresets.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>engine.applyFxPreset(i);el('fxPresets').append(b)
+})
+engine.drumPresets.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>engine.applyDrumPreset(i);el('drumBeats').append(b)
+})
+document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>engine.setStudioGrid(+b.dataset.grid))
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>engine.setStudioPage(+b.dataset.page))
+el('amount').oninput=e=>engine.setAmount(+e.target.value)
+function showPane(name){
+ for(const b of el('tabs').children){const on=b.dataset.pane===name;b.setAttribute('aria-pressed',on);el(b.dataset.pane).hidden=!on}
+}
+for(const b of el('tabs').children)b.onclick=()=>showPane(b.dataset.pane)
+showPane('voices')
+el('songPause').onclick=()=>engine.transport()
+el('songUndo').onclick=()=>engine.undoSong()
+el('songClear').onclick=()=>engine.clearSong()
+el('songHush').onclick=()=>engine.hush(engine.studio.id)
+el('songPen').onclick=()=>engine.park(engine.studio.id)
+el('songHome').onclick=()=>engine.sendHome(engine.studio.id)
+el('done').onclick=()=>engine.done()
+el('loop').onclick=()=>engine.loop(!engine.looping)
+wakeUp()
+new ResizeObserver(()=>{if(engine.studio)setStage()}).observe(el('studio'))
+addEventListener('resize',()=>{if(engine.studio)setStage()})
+sync()
+el('play').onclick=()=>engine.playing?engine.silenceShow():engine.play()
+el('phrase').onclick=()=>engine.submit()
+el('undo').onclick=()=>engine.undo()
+el('clear').onclick=()=>engine.undo(true)
+el('repeat').onclick=()=>engine.play(true)
+el('beat').onclick=()=>engine.transport()
+el('sound').onclick=()=>{
+ engine.mute(!engine.muted);toggle('sound',engine.muted,engine.muted?'Enable sound':'Mute',' · M')
+}
+el('full').hidden=!document.fullscreenEnabled
+el('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Full screen unavailable.')}
+}
+document.addEventListener('fullscreenchange',()=>toggle('full',!!document.fullscreenElement,document.fullscreenElement?'Exit full screen':'Full screen',' · Shift+F'))
+function studioKey(e){
+ const onPage=!el('studio').contains(e.target),move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+ if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();engine.done();return true}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();engine.undoSong();return true}
+ if(move&&onPage){e.preventDefault();engine.cursor(...move);return true}
+ if(e.key==='Enter'&&onPage&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)engine.toggle();return true}
+ return false
+}
+window.addEventListener('keydown',e=>{
+ if(e.altKey||el('sharing').open)return
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement){
+  if(e.key==='Escape'){e.preventDefault();e.target.blur();showWorld(false);showPen(false);showLib(false)}
+  return
+ }
+ if(e.key==='Shift'&&!engine.studio)engine.setShift(true)
+ if(e.key==='Escape'&&(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden)){e.preventDefault();showWorld(false);showPen(false);showLib(false);return}
+ if(engine.studio&&studioKey(e))return
+ if(e.repeat)return
+ if(engine.count&&(e.key==='Backspace'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'))){e.preventDefault();engine.undo();return}
+ if(e.metaKey||e.ctrlKey)return
+ if(e.key==='Enter'&&engine.count&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();engine.submit();return}
+ let key=e.key.toLowerCase(),k='asdfghjkl'.indexOf(key)
+ if(k>=0&&key!=='f'){engine.key(k);return}
+ if(key==='f'&&!e.shiftKey){engine.key(3);return}
+ if(key>='1'&&key<='7'&&!engine.studio){engine.setSoloVoice(+key-1);return}
+ if(key==='q'&&!engine.studio){engine.setSoloVoice((engine.soloVoice+engine.soloVoices.length-1)%engine.soloVoices.length);return}
+ if(key==='e'&&!engine.studio){engine.setSoloVoice((engine.soloVoice+1)%engine.soloVoices.length);return}
+ if(key==='n'&&!engine.studio){engine.setHookSet((engine.hookSet+1)%engine.hookSets.length);return}
+ if(key==='t'&&!engine.studio){engine.setSoloFeel((engine.soloFeel+1)%engine.rhythmFeels.length);return}
+ if(key==='c'&&!engine.studio){engine.toggleOrbit();return}
+ if(key==='b'&&!engine.studio){engine.togglePinHook();return}
+ if(key==='x'&&!engine.studio){engine.setOctKey(1,true);return}
+ if(key==='z'&&!engine.studio){engine.setOctKey(-1,true);return}
+ if(key===' '&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();engine.transport()}
+ if(key==='o'&&!engine.studio)el('libBtn').click()
+ if(key==='p'&&!engine.studio)el('podBtn').click()
+ if(key==='w'&&!engine.studio)el('whaleHarm').click()
+ if(key==='r'&&engine.song&&!engine.studio)el('loop').click()
+ if(key==='m')el('sound').click()
+ if(key==='f'&&e.shiftKey)el('full').click()
+})
+window.addEventListener('keyup',e=>{
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
+ if(e.key==='Shift')engine.setShift(false)
+ if(engine.studio||e.metaKey||e.ctrlKey||e.altKey)return
+ let key=e.key.toLowerCase(),k='asdfghjkl'.indexOf(key)
+ if(k>=0&&key!=='f'){engine.keyUp(k);return}
+ if(key==='f'&&!e.shiftKey)engine.keyUp(3)
+ if(key==='x')engine.setOctKey(1,false)
+ if(key==='z')engine.setOctKey(-1,false)
+})
+window.addEventListener('blur',()=>{engine.setShift(false);engine.setOctKey(1,false);engine.setOctKey(-1,false)})
+// Hosted on claude.ai, files are saved through the viewer. Anywhere else the browser does it.
+const hosted=!!window.claude?.use
+let saver=null
+if(hosted){
+ for(const id of ['snap','music'])el(id).style.display='none'
+ window.claude.use('downloads').then(d=>{
+  saver=d
+  if(d)for(const id of ['snap','music'])el(id).style.display=''
+ }).catch(()=>{})
+}
+async function download(blob,name){
+ if(hosted){saver?.save({filename:name,data:blob}).catch(()=>{});return}
+ if(isTouch&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
+  try{
+   const file=new File([blob],name,{type:blob.type||'application/octet-stream'})
+   if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Whalesong'});return}
+  }catch(err){if(err?.name==='AbortError')return}
+ }
+ const a=document.createElement('a'),src=URL.createObjectURL(blob)
+ a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(src),30000)
+}
+el('snap').onclick=()=>el('water').toBlob(b=>{if(b)download(b,'Whalesong.png')})
+function wav(buffer){
+ const n=buffer.length,raw=new ArrayBuffer(44+4*n),v=new DataView(raw)
+ const set16=(i,a)=>v.setUint16(i,a,true),set32=(i,a)=>v.setUint32(i,a,true)
+ const text=(i,a)=>{for(let k=0;k<a.length;k++)v.setUint8(i+k,a.charCodeAt(k))}
+ text(0,'RIFF');set32(4,36+n*4);text(8,'WAVEfmt ');set32(16,16);set16(20,1);set16(22,2)
+ set32(24,buffer.sampleRate);set32(28,buffer.sampleRate*4);set16(32,4);set16(34,16);text(36,'data');set32(40,n*4)
+ const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
+ let peak=.23
+ for(let j=0;j<n;j++)peak=Math.max(peak,Math.abs(left[j]),Math.abs(right[j]))
+ for(let j=0;j<n;j++){
+  v.setInt16(44+j*4,Math.round(left[j]*29800/peak),true)
+  v.setInt16(46+j*4,Math.round(right[j]*29800/peak),true)
+ }
+ return new Blob([raw],{type:'audio/wav'})
+}
+el('music').onclick=async()=>{
+ const name=engine.choir?'My pod.wav':engine.last.length||engine.count?'My constellation.wav':'Whalesong-Tideline.wav'
+ busy=true;el('music').disabled=true;sync()
+ try{await download(wav(await engine.offline()),name)}
+ catch{audioError=true}
+ finally{busy=false;el('music').disabled=false;sync()}
+}
+/* PWA_SW */
+</script>
+</body>
+</html>
