@@ -351,7 +351,11 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  #roots button{padding:0}
  #scaleNotes{margin-top:8px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+#recPill:not([hidden]){position:fixed;top:calc(max(var(--vpad),env(safe-area-inset-top)) + 4px);left:50%;transform:translateX(-50%);z-index:9;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:20px;border:1px solid #ff7b8888;background:#2a0a16e8;color:#ffe5e8;backdrop-filter:blur(8px);font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 8px 28px #0008}
+#recPill .rec-dot{width:8px;height:8px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:recPulse 1.2s ease-in-out infinite}
+#recBtn.recording{color:#ff9aa5;border-color:#ff6b7888;background:#ff4d5e26}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#recPill .rec-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -385,6 +389,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   </button>
  </nav>
 </header>
+<button id="recPill" hidden aria-label="Stop video recording"><i class="rec-dot"></i><span id="recTime">0:00</span><span>Stop</span></button>
 <footer>
  <div class="left">
   <button id="beat" class="hollow">
@@ -445,6 +450,9 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
      </button>
      <button id="music" aria-label="Save the duet as a WAV" data-tip="Save the duet · WAV">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>
+     </button>
+     <button id="recBtn" aria-label="Record video clip" data-tip="Record video clip · V">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/></svg>
      </button>
     </div>
    </div>
@@ -1238,6 +1246,7 @@ window.addEventListener('keydown',e=>{
  if(key==='p'&&!engine.studio)el('podBtn').click()
  if(key==='w'&&!engine.studio)el('whaleHarm').click()
  if(key==='r'&&engine.song&&!engine.studio)el('loop').click()
+ if(key==='v'&&!engine.studio&&!el('recBtn').hidden)el('recBtn').click()
  if(key==='m')el('sound').click()
  if(key==='f'&&e.shiftKey)el('full').click()
 })
@@ -1296,6 +1305,61 @@ el('music').onclick=async()=>{
  catch{audioError=true}
  finally{busy=false;el('music').disabled=false;sync()}
 }
+function pickVideoMime(){
+ if(typeof MediaRecorder!=='function'||typeof MediaRecorder.isTypeSupported!=='function')return ''
+ for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m
+ return ''
+}
+let clipRec=null,clipStream=null,clipTick=0,clipStart=0
+el('recBtn').hidden=typeof MediaRecorder!=='function'||typeof el('water').captureStream!=='function'
+function stopClipRec(){
+ if(clipRec&&clipRec.state!=='inactive')try{clipRec.stop()}catch{}
+}
+function startClipRec(){
+ if(clipRec)return
+ if(typeof MediaRecorder!=='function'||typeof el('water').captureStream!=='function'){
+  engine.say('Video recording is not supported in this browser.',4);return
+ }
+ showSoloDrawer(false);showWorld(false);showPen(false);showLib(false)
+ if(!engine.started)engine.transport()
+ else if(engine.paused)engine.pause(false)
+ const vStream=el('water').captureStream(30),aStream=engine.audioStream()
+ const combined=new MediaStream([...vStream.getVideoTracks(),...(aStream?aStream.getAudioTracks():[])])
+ const mime=pickVideoMime(),chunks=[]
+ try{
+  const opts={videoBitsPerSecond:6000000};if(mime)opts.mimeType=mime
+  clipRec=new MediaRecorder(combined,opts)
+ }catch{
+  try{clipRec=mime?new MediaRecorder(combined,{mimeType:mime}):new MediaRecorder(combined)}
+  catch{
+   for(const tr of vStream.getVideoTracks())tr.stop()
+   engine.say('Could not start video recorder.',4);return
+  }
+ }
+ clipStream=vStream;clipStart=performance.now()
+ el('recTime').textContent='0:00';el('recPill').hidden=false;el('recBtn').classList.add('recording')
+ engine.setWatermark('WHALESONG')
+ clipRec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)}
+ clipRec.onstop=async()=>{
+  clearInterval(clipTick);clipTick=0
+  if(clipStream)for(const tr of clipStream.getVideoTracks())tr.stop()
+  clipStream=null;engine.setWatermark('');el('recPill').hidden=true;el('recBtn').classList.remove('recording')
+  const usedType=clipRec?.mimeType||mime||'video/webm'
+  clipRec=null
+  const blob=new Blob(chunks,{type:usedType}),ext=usedType.includes('mp4')?'mp4':'webm'
+  if(blob.size){await download(blob,'Whalesong-clip.'+ext);engine.say('Video clip saved.',4)}
+ }
+ clipTick=setInterval(()=>{
+  const sec=Math.floor((performance.now()-clipStart)/1000)
+  el('recTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+  if(sec>=60)stopClipRec()
+ },250)
+ clipRec.start(250)
+ engine.say('Recording clip… tap Stop when done.',3)
+}
+function toggleClipRec(){if(clipRec)stopClipRec();else startClipRec()}
+el('recBtn').onclick=toggleClipRec
+el('recPill').onclick=stopClipRec
 /* PWA_SW */
 </script>
 </body>

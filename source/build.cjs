@@ -28,6 +28,16 @@ function assemble({homeUrl='',pwaHead='',pwaSw=''}){
 const target=path.resolve(__dirname,'../Whalesong-Pod.html')
 fs.writeFileSync(target,assemble({homeUrl:home}))
 
+// 1b) Choreographed Feature Showcase Trailer Recorder
+const trailerSrc=path.join(__dirname,'trailer/trailer.html')
+const trailerOut=path.resolve(__dirname,'../Whalesong-Trailer.html')
+if(fs.existsSync(trailerSrc)){
+ const trailerPage=fs.readFileSync(trailerSrc,'utf8')
+ if(trailerPage.split('/* ENGINE */').length!==2)throw new Error('trailer.html needs exactly one engine insertion point')
+ fs.writeFileSync(trailerOut,trailerPage.replace('/* ENGINE */',()=>engine))
+ console.log('Built',trailerOut)
+}
+
 // 2) Ready-to-host static web / PWA / Capacitor bundle in dist/
 const distDir=path.resolve(__dirname,'../dist')
 const iconsDir=path.join(distDir,'icons')

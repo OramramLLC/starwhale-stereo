@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whalesong · Feature Showcase Trailer Recorder</title>
+<style>
+:root{color-scheme:dark;--ivory:#fff5db;--gold:#ffdc95;--ice:#6decff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#020816;color:var(--ivory);font:14px/1.45 "Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;gap:14px}
+.bar{width:min(1080px,100%);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 16px;border:1px solid #ffefc52b;border-radius:18px;background:#07152fe8;box-shadow:0 12px 40px #0008}
+.title{display:flex;align-items:center;gap:10px}
+.title h1{margin:0;font:400 17px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.22em;color:var(--gold)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.seg{display:flex;gap:4px;padding:3px;border-radius:20px;background:#ffffff0d}
+button{cursor:pointer;appearance:none;border:1px solid #ffefc545;border-radius:20px;background:#031024b8;color:var(--ivory);height:36px;padding:0 14px;font:500 13px "Segoe UI",Arial,sans-serif;transition:background .2s,border-color .2s,color .2s}
+button:hover:not(:disabled){background:#ffd89624;border-color:#ffefc585}
+button:disabled{opacity:.45;cursor:default}
+.seg button{border-color:transparent;background:transparent;height:30px;padding:0 12px}
+.seg button[aria-pressed=true]{background:#58d8ff24;border-color:#8fe9ff77;color:#8fe9ff}
+.main{background:var(--gold);border-color:var(--gold);color:#092139;font-weight:600}
+.main:hover:not(:disabled){background:var(--ivory);color:#092139}
+.rec{border-color:#ff7b8888;background:#3a0e1ce8;color:#ffd8dd}
+.prog{width:min(1080px,100%);display:flex;align-items:center;gap:12px;font-size:13px;color:#b8cbe3}
+.track{flex:1;height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}
+.fill{width:0%;height:100%;background:linear-gradient(90deg,var(--ice),var(--gold));transition:width .12s linear}
+.stage-wrap{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#out{display:block;max-width:100%;max-height:calc(100vh - 155px);border-radius:16px;border:1px solid #ffefc529;box-shadow:0 24px 80px #000c;background:#02091b}
+#stage{position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1}
+.note{font-size:12.5px;color:#8ea4c2;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<div class="bar">
+ <div class="title">
+  <h1>WHALESONG · TRAILER</h1>
+ </div>
+ <div class="controls">
+  <div class="seg" role="group" aria-label="Aspect ratio">
+   <button id="arVert" aria-pressed="true">9:16 Vertical (1080×1920)</button>
+   <button id="arWide" aria-pressed="false">16:9 Wide (1920×1080)</button>
+  </div>
+  <button id="btnPreview">Preview</button>
+  <button id="btnRecord" class="main">Record &amp; Save (~43s)</button>
+  <button id="btnStop" disabled>Stop</button>
+ </div>
+</div>
+<div class="prog">
+ <span id="statusText">Ready — choose 9:16 for Reels/TikTok or 16:9 for YouTube, then press Record &amp; Save.</span>
+ <div class="track"><div class="fill" id="progFill"></div></div>
+ <span id="timeLabel">0:00 / 0:43</span>
+</div>
+<div class="stage-wrap">
+ <canvas id="out"></canvas>
+</div>
+<canvas id="stage"></canvas>
+<p class="note">Plays real-time Web Audio + rendered sky directly to video — keep this tab in focus while recording.</p>
+<script>
+/* ENGINE */
+</script>
+<script>
+'use strict'
+const stage=document.getElementById('stage')
+const out=document.getElementById('out')
+const outCtx=out.getContext('2d')
+// Synthetic pointer events must not throw on setPointerCapture.
+stage.setPointerCapture=()=>{}
+stage.releasePointerCapture=()=>{}
+
+let ratio='9:16'
+let engine=null
+const DURATION_S=43.0
+
+const state={
+ playing:false,
+ recording:false,
+ startMs:0,
+ cursor:{visible:false,x:.5,y:.5,down:false,ring:0},
+ caption:{title:'',sub:'',alpha:0,yFrac:.18},
+ worldBadge:{text:'',alpha:0},
+ endCard:{alpha:0}
+}
+
+const el=id=>document.getElementById(id)
+function applyRatio(next){
+ if(state.playing||state.recording)return
+ ratio=next
+ el('arVert').setAttribute('aria-pressed',ratio==='9:16')
+ el('arWide').setAttribute('aria-pressed',ratio==='16:9')
+ const vert=ratio==='9:16'
+ out.width=vert?1080:1920
+ out.height=vert?1920:1080
+ stage.style.width=(vert?540:960)+'px'
+ stage.style.height=(vert?960:540)+'px'
+ if(engine)engine.render(0)
+ drawComposite(performance.now())
+}
+
+function makePointer(type,xNorm,yNorm,extra={}){
+ const r=stage.getBoundingClientRect()
+ return new PointerEvent(type,{
+  pointerId:77,isPrimary:true,pointerType:'touch',
+  button:0,buttons:type==='pointerup'?0:1,
+  clientX:r.left+xNorm*r.width,
+  clientY:r.top+yNorm*r.height,
+  bubbles:true,cancelable:true,...extra
+ })
+}
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+
+async function fadeCaption(title,sub,ms,yFrac=.18){
+ state.caption.title=title;state.caption.sub=sub;state.caption.yFrac=yFrac
+ const steps=18,stepMs=24
+ for(let i=1;i<=steps;i++){if(!state.playing)return;state.caption.alpha=i/steps;await wait(stepMs)}
+ await wait(Math.max(100,ms-steps*stepMs*2))
+ for(let i=steps-1;i>=0;i--){if(!state.playing)return;state.caption.alpha=i/steps;await wait(stepMs)}
+ state.caption.alpha=0
+}
+
+async function sweepHook(hookIdx,totalMs=2400,runToken=0){
+ const hooks=engine.hookCoords()
+ const hook=hooks[hookIdx]??hooks[0]
+ if(!hook?.stars?.length)return
+ const pts=hook.stars
+ state.cursor.x=pts[0].x;state.cursor.y=pts[0].y;state.cursor.visible=true;state.cursor.down=true;state.cursor.ring=1
+ stage.dispatchEvent(makePointer('pointerdown',pts[0].x,pts[0].y))
+ const t0=performance.now()
+ return new Promise(resolve=>{
+  function step(){
+   if(!state.playing||runToken!==activeToken){
+    stage.dispatchEvent(makePointer('pointerup',state.cursor.x,state.cursor.y))
+    state.cursor.down=false;state.cursor.visible=false;resolve();return
+   }
+   const u=Math.min(1,(performance.now()-t0)/totalMs)
+   const f=u*(pts.length-1),idx=Math.min(pts.length-2,Math.floor(f)),local=f-idx
+   const s=local*local*(3-2*local)
+   const x=pts[idx].x+(pts[idx+1].x-pts[idx].x)*s
+   const y=pts[idx].y+(pts[idx+1].y-pts[idx].y)*s
+   state.cursor.x=x;state.cursor.y=y;state.cursor.ring=Math.max(.2,1-u*.4)
+   stage.dispatchEvent(makePointer('pointermove',x,y))
+   if(u<1)requestAnimationFrame(step)
+   else{
+    stage.dispatchEvent(makePointer('pointerup',x,y))
+    state.cursor.down=false
+    setTimeout(()=>{state.cursor.visible=false},260)
+    resolve()
+   }
+  }
+  requestAnimationFrame(step)
+ })
+}
+
+let activeToken=0
+let recorder=null,recChunks=[],recVideoStream=null
+
+function pickMime(){
+ if(typeof MediaRecorder!=='function'||typeof MediaRecorder.isTypeSupported!=='function')return ''
+ for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m
+ return ''
+}
+
+function drawRoundedRect(c,x,y,w,h,r){
+ c.beginPath()
+ c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r)
+ c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
+ c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r)
+ c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()
+}
+
+function drawComposite(nowMs){
+ const W=out.width,H=out.height,vert=W<H
+ if(stage.width&&stage.height)outCtx.drawImage(stage,0,0,W,H)
+ else{outCtx.fillStyle='#02091b';outCtx.fillRect(0,0,W,H)}
+
+ // Subtle top badge showing active world & tempo
+ if(state.worldBadge.alpha>0.01&&state.worldBadge.text){
+  outCtx.save()
+  outCtx.globalAlpha=state.worldBadge.alpha
+  const fs=vert?26:22
+  outCtx.font=`600 ${fs}px "Segoe UI",Arial,sans-serif`
+  const tw=outCtx.measureText(state.worldBadge.text).width
+  const bx=vert?56:54,by=vert?130:44,bw=tw+38,bh=fs+24
+  drawRoundedRect(outCtx,bx,by,bw,bh,bh/2)
+  outCtx.fillStyle='rgba(4,14,34,.68)';outCtx.fill()
+  outCtx.strokeStyle='rgba(255,220,149,.42)';outCtx.lineWidth=1.5;outCtx.stroke()
+  outCtx.fillStyle='#ffdc95';outCtx.textBaseline='middle';outCtx.textAlign='left'
+  outCtx.fillText(state.worldBadge.text,bx+19,by+bh/2+1)
+  outCtx.restore()
+ }
+
+ // Simulated finger / touch glow while tracing Constellation Hooks
+ if(state.cursor.visible){
+  const cx=state.cursor.x*W,cy=state.cursor.y*H,sc=vert?1.2:1.05
+  outCtx.save()
+  const g=outCtx.createRadialGradient(cx,cy,0,cx,cy,56*sc)
+  g.addColorStop(0,'rgba(255,245,219,.88)');g.addColorStop(.32,'rgba(109,236,255,.45)');g.addColorStop(1,'rgba(109,236,255,0)')
+  outCtx.fillStyle=g;outCtx.beginPath();outCtx.arc(cx,cy,56*sc,0,Math.PI*2);outCtx.fill()
+  outCtx.beginPath();outCtx.arc(cx,cy,18*sc,0,Math.PI*2)
+  outCtx.fillStyle='rgba(255,249,224,.92)';outCtx.fill()
+  outCtx.strokeStyle='rgba(255,220,149,.95)';outCtx.lineWidth=3*sc;outCtx.stroke()
+  outCtx.restore()
+ }
+
+ // Feature caption card
+ if(state.caption.alpha>0.01&&state.caption.title){
+  outCtx.save()
+  outCtx.globalAlpha=state.caption.alpha
+  outCtx.textAlign='center';outCtx.textBaseline='middle'
+  const cx=W/2,cy=H*(vert?state.caption.yFrac:.14)
+  const titleSize=vert?48:46,subSize=vert?29:26
+  outCtx.shadowColor='rgba(1,6,18,.9)';outCtx.shadowBlur=22
+  outCtx.font=`600 ${titleSize}px Georgia,"Times New Roman",serif`
+  outCtx.fillStyle='#fff5db'
+  outCtx.fillText(state.caption.title,cx,cy)
+  if(state.caption.sub){
+   outCtx.font=`italic 400 ${subSize}px Georgia,"Times New Roman",serif`
+   outCtx.fillStyle='#ffdc95'
+   outCtx.fillText(state.caption.sub,cx,cy+(vert?52:48))
+  }
+  outCtx.restore()
+ }
+
+ // End card in Finale chapter
+ if(state.endCard.alpha>0.01){
+  outCtx.save()
+  outCtx.globalAlpha=state.endCard.alpha
+  const cw=vert?W*.82:W*.48,ch=vert?330:270,cx=(W-cw)/2,cy=H*(vert?.36:.34)
+  drawRoundedRect(outCtx,cx,cy,cw,ch,28)
+  outCtx.fillStyle='rgba(4,14,34,.82)';outCtx.fill()
+  outCtx.strokeStyle='rgba(255,220,149,.55)';outCtx.lineWidth=2.2;outCtx.stroke()
+  outCtx.textAlign='center';outCtx.textBaseline='middle'
+  outCtx.fillStyle='#ffdc95'
+  outCtx.font=`400 ${vert?54:50}px Georgia,"Times New Roman",serif`
+  outCtx.fillText('WHALESONG',W/2,cy+ch*.28)
+  outCtx.fillStyle='#fff5db'
+  outCtx.font=`italic 400 ${vert?30:26}px Georgia,"Times New Roman",serif`
+  outCtx.fillText('Draw melodies in the stars.',W/2,cy+ch*.54)
+  outCtx.fillStyle='#8fe9ff'
+  outCtx.font=`600 ${vert?27:23}px "Segoe UI",Arial,sans-serif`
+  outCtx.fillText('oramramllc.github.io/whalesong',W/2,cy+ch*.77)
+  outCtx.restore()
+ }
+
+ // Permanent subtle corner watermark during playback
+ if(state.playing){
+  outCtx.save();outCtx.globalAlpha=.5;outCtx.textAlign='right';outCtx.textBaseline='bottom'
+  outCtx.font=`400 ${vert?24:20}px Georgia,"Times New Roman",serif`
+  outCtx.fillStyle='#fff5db';outCtx.shadowColor='rgba(1,6,18,.9)';outCtx.shadowBlur=10
+  outCtx.fillText('WHALESONG',W-(vert?44:38),H-(vert?120:32))
+  outCtx.restore()
+ }
+}
+
+function compositeLoop(nowMs){
+ drawComposite(nowMs)
+ if(state.playing){
+  const elapsed=(nowMs-state.startMs)/1000
+  const sec=Math.min(Math.floor(elapsed),Math.floor(DURATION_S))
+  el('timeLabel').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} / 0:43`
+  el('progFill').style.width=Math.min(100,(elapsed/DURATION_S)*100)+'%'
+ }
+ requestAnimationFrame(compositeLoop)
+}
+
+function updateBadge(){
+ const pm=engine.placeMeta[engine.place]
+ state.worldBadge.text=`${pm.name} · ${pm.bpm} BPM`
+ state.worldBadge.alpha=1
+}
+
+async function runChoreography(token){
+ const check=()=>state.playing&&token===activeToken
+ try{
+  // Clean reset
+  engine.mute(false);engine.clear();engine.setPlace(0);engine.setKey(4,1)
+  engine.setSoloVoice(0);engine.setHookSet(0);engine.setSoloFeel(0)
+  engine.setSoloOct(0);engine.setWhaleHarm(false);engine.setSoloSnap(true)
+  state.endCard.alpha=0;state.caption.alpha=0;updateBadge()
+  if(!engine.started)engine.transport();else if(engine.paused)engine.pause(false)
+
+  // Chapter 1 (0 - 6.5s): Constellation Hooks in key
+  el('statusText').textContent='Chapter 1/6 · Tracing Constellation Hooks in key…'
+  const cap1=fadeCaption('No music theory required.','Every star stays locked in key.',5800,.17)
+  await wait(900);if(!check())return
+  await sweepHook(1,2300,token);if(!check())return
+  await cap1;if(!check())return
+
+  // Chapter 2 (6.5 - 13.5s): Keep melody as calf + layer with Harp & Harmony
+  el('statusText').textContent='Chapter 2/6 · Keeping melody as a looping calf + layering Harp…'
+  engine.keepMelody()
+  engine.setSoloVoice(5) // Harp
+  engine.setHookSet(7)   // Aurora
+  engine.setWhaleHarm(true)
+  const cap2=fadeCaption('Build a living pod.','Keep any melody as a looping calf.',6200,.17)
+  await wait(800);if(!check())return
+  await sweepHook(2,2400,token);if(!check())return
+  await wait(1100);if(!check())return
+  engine.keepMelody()
+  await cap2;if(!check())return
+
+  // Chapter 3 (13.5 - 20.5s): Orbiting Comet ostinato
+  el('statusText').textContent='Chapter 3/6 · Launching Orbiting Comet ostinato…'
+  engine.setSoloVoice(1) // Synth
+  engine.setSoloFeel(2)  // Triplet
+  engine.setSoloOct(1)
+  const cap3=fadeCaption('Orbiting comets.','Beat-synced melodies spinning through the sky.',6200,.17)
+  await wait(600);if(!check())return
+  await sweepHook(1,2200,token);if(!check())return
+  engine.toggleOrbit()
+  await wait(3200);if(!check())return
+  await cap3;if(!check())return
+
+  // Chapter 4 (20.5 - 28.5s): 1/32 Drum Kit & Gated Pulse FX in Studio
+  el('statusText').textContent='Chapter 4/6 · 1/32 Drum Studio & Gate FX…'
+  engine.addDrumCalf()
+  engine.applyDrumPreset(2) // Trap 32nd
+  engine.applyFxPreset(1)   // Gated Pulse
+  await fadeCaption('1/32 drums & studio effects.','16 instruments · Gate & Modulate FX.',6600,.15)
+  if(!check())return
+  engine.done()
+  await wait(500);if(!check())return
+
+  // Chapter 5 (28.5 - 37.0s): World Hopping (Harbor city 92 BPM -> Ringed world 122 BPM)
+  el('statusText').textContent='Chapter 5/6 · Switching worlds & tempos…'
+  engine.setPlace(3);updateBadge() // Harbor city 92 BPM
+  const cap5a=fadeCaption('6 painted worlds. 6 grooves.','Harbor city · 92 BPM midnight swing',3400,.17)
+  await wait(500);if(!check())return
+  await sweepHook(0,1800,token);if(!check())return
+  await cap5a;if(!check())return
+
+  engine.setPlace(5);updateBadge() // Ringed world 122 BPM
+  engine.setHookSet(5) // Orbit hooks
+  engine.setSoloFeel(0)
+  const cap5b=fadeCaption('6 painted worlds. 6 grooves.','Ringed world · 122 BPM orbital pulse',4200,.17)
+  await wait(500);if(!check())return
+  await sweepHook(2,2100,token);if(!check())return
+  await cap5b;if(!check())return
+
+  // Chapter 6 (37.0 - 43.0s): Finale End Card
+  el('statusText').textContent='Chapter 6/6 · Finale end card & fade out…'
+  engine.keepMelody()
+  for(let i=1;i<=20;i++){if(!check())return;state.endCard.alpha=i/20;await wait(30)}
+  await wait(4400);if(!check())return
+  engine.mute(true)
+  await wait(900)
+ }finally{
+  if(token===activeToken)stopAll(true)
+ }
+}
+
+function setUiBusy(busy){
+ el('arVert').disabled=busy
+ el('arWide').disabled=busy
+ el('btnPreview').disabled=busy
+ el('btnRecord').disabled=busy
+ el('btnStop').disabled=!busy
+}
+
+function startShow(withRecord){
+ activeToken++
+ const token=activeToken
+ state.playing=true
+ state.recording=!!withRecord
+ state.startMs=performance.now()
+ setUiBusy(true)
+ if(!engine)engine=nightSea(stage,{})
+ if(withRecord){
+  const aStream=engine.audioStream()
+  recVideoStream=out.captureStream(30)
+  const combined=new MediaStream([...recVideoStream.getVideoTracks(),...(aStream?aStream.getAudioTracks():[])])
+  const mime=pickMime()
+  recChunks=[]
+  try{
+   const opts={videoBitsPerSecond:8000000};if(mime)opts.mimeType=mime
+   recorder=new MediaRecorder(combined,opts)
+  }catch{
+   recorder=mime?new MediaRecorder(combined,{mimeType:mime}):new MediaRecorder(combined)
+  }
+  recorder.ondataavailable=e=>{if(e.data?.size)recChunks.push(e.data)}
+  recorder.onstop=()=>{
+   if(recVideoStream)for(const t of recVideoStream.getVideoTracks())t.stop()
+   recVideoStream=null
+   const used=recorder?.mimeType||mime||'video/webm'
+   recorder=null
+   const blob=new Blob(recChunks,{type:used}),ext=used.includes('mp4')?'mp4':'webm'
+   if(blob.size){
+    const url=URL.createObjectURL(blob),a=document.createElement('a')
+    a.href=url;a.download=`Whalesong-Trailer-${ratio.replace(':','x')}.${ext}`
+    document.body.appendChild(a);a.click();a.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+    el('statusText').textContent=`Saved Whalesong-Trailer-${ratio.replace(':','x')}.${ext} cleanly.`
+   }
+  }
+  recorder.start(250)
+ }
+ runChoreography(token)
+}
+
+function stopAll(completed=false){
+ activeToken++
+ state.playing=false
+ state.cursor.visible=false;state.cursor.down=false
+ state.caption.alpha=0
+ if(!completed){
+  state.endCard.alpha=0
+  el('statusText').textContent='Stopped.'
+ }
+ if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch{}
+ state.recording=false
+ if(engine){engine.pause(true);engine.mute(true)}
+ setUiBusy(false)
+}
+
+el('arVert').onclick=()=>applyRatio('9:16')
+el('arWide').onclick=()=>applyRatio('16:9')
+el('btnPreview').onclick=()=>startShow(false)
+el('btnRecord').onclick=()=>startShow(true)
+el('btnStop').onclick=()=>stopAll(false)
+
+applyRatio('9:16')
+engine=nightSea(stage,{})
+requestAnimationFrame(compositeLoop)
+</script>
+</body>
+</html>

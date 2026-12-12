@@ -1033,7 +1033,13 @@ function studio(ac,bounce=false){
   let end=ac.length/ac.sampleRate
   output.gain.setValueAtTime(1,end-1.61);output.gain.linearRampToValueAtTime(0,end-.037)
  }
- return {ac,launch,get part(){return pass},syncTempo(){
+ let recDest=null
+ function stream(){
+  if(bounce||typeof ac.createMediaStreamDestination!=='function')return null
+  if(!recDest){recDest=ac.createMediaStreamDestination();output.connect(recDest)}
+  return recDest.stream
+ }
+ return {ac,launch,stream,get part(){return pass},syncTempo(){
   if(ac.state==='running')delay.delayTime.setTargetAtTime(beat*.75,ac.currentTime,.08)
   else delay.delayTime.value=beat*.75
  },mute(value,fade=.027){

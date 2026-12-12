@@ -1,3 +1,19 @@
+let watermarkText=''
+function setWatermark(text=''){watermarkText=text||''}
+function drawWatermark(c){
+ if(!watermarkText)return
+ const k=W/max(1,surface.clientWidth),pad=18*k,x=X+W-pad,y=Y+H-pad
+ c.save();c.textAlign='right';c.textBaseline='bottom'
+ c.font='400 '+13*k+'px Georgia,"Times New Roman",serif'
+ c.shadowColor='rgba(2,9,27,.85)';c.shadowBlur=8*k
+ const tw=c.measureText(watermarkText).width,rx=x-tw-14*k,ry=y-7*k,rr=5.5*k
+ c.globalAlpha=.56
+ ring(c,rx,ry,rr,rgb(gold,.9),1.1*k)
+ dot(c,rx,ry,1.5*k,'#fff5db')
+ c.fillStyle='rgba(255,245,219,.92)'
+ c.fillText(watermarkText,x,y)
+ c.restore()
+}
 function route(c,s,t){
  let a=s.points
  if(s.reply&&t>=s.answer-.2)reply(c,s,t)
@@ -276,6 +292,7 @@ function render(t){
  drawLiveAura(c,step)
  drawHold(c)
  drawStudio(c,t,step)
+ drawWatermark(c)
 }
 function pos(ev){
  const r=surface.getBoundingClientRect()
