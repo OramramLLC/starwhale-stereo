@@ -28,6 +28,12 @@ h1{font:400 clamp(15px,1.36vw,24px)/1.2 Georgia,"Times New Roman",serif;letter-s
 .brand{gap:16px}
 .brand>svg{width:40px;height:40px;color:var(--gold)}
 nav,.left,.right{gap:7px}
+#soloMenuBtn,.mobile-only,.drawer-head,.mobile-studio{display:none}
+#soloDrawer,.drawer-group,#studioMoreMenu{display:contents}
+#soloMenuBtn{gap:7px}
+#soloMenuDot{width:9px;height:9px;border-radius:50%;background:rgb(var(--solo,109,236,255));box-shadow:0 0 8px rgb(var(--solo,109,236,255));flex:none}
+#soloMenuBtn .chev{font-size:11px;opacity:.78;margin-left:1px}
+body.solo-open #soloMenuBtn,#soloMenuBtn.has-mod{color:#8fe9ff;background:#58d8ff1f;border-color:#8fe9ff66}
 button{cursor:pointer;pointer-events:auto;justify-content:center;gap:10px;color:var(--ivory);appearance:none;margin:0;min-width:44px;height:44px;border:1px solid transparent;border-radius:26px;background:transparent;font:500 14px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.02em;transition:background .25s,color .25s,border .25s;position:relative}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 button:hover,button:focus-visible{background:#ffd89620;color:#fff2bd;border-color:#fff6d551}
@@ -54,14 +60,23 @@ button[data-tip]:focus-visible::after{opacity:1}
 .on .normal{display:none}
 @media(max-width:940px){
  .legend{gap:9px;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+ body.solo-open .legend{display:none}
  #hint{font-size:16px}
  nav,.left{gap:4px}
  footer{gap:8px}
+ footer .left #play{display:none}
  .left{flex:none}
- .right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px;padding:2px 18px 2px 2px;pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%)}
- .right::-webkit-scrollbar{display:none}
- .right button{flex:none}
- body.active .right,body.rest .right{pointer-events:none}
+ .right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:6px;overflow:visible;pointer-events:none}
+ .right>button{flex:none}
+ #soloMenuBtn:not([hidden]),.mobile-only:not([hidden]){display:inline-flex}
+ #soloDrawer{display:none}
+ body.solo-open #soloDrawer{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 56px);max-height:62dvh;overflow:auto;padding:14px 14px 12px;border:1px solid #ffefc53d;border-radius:18px;background:#071630f5;backdrop-filter:blur(14px);box-shadow:0 20px 64px #000c;display:flex;flex-direction:column;gap:11px;pointer-events:auto;z-index:6}
+ body.active #soloDrawer,body.rest #soloDrawer,body.writing #soloDrawer{display:none}
+ .drawer-group{display:flex;flex-direction:column;gap:5px}
+ .drawer-head{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#9fb4cf;margin:0 0 2px 2px}
+ .drawer-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ #soloDrawer button{height:38px;font-size:13px;padding:0 13px}
+ #soloDrawer button[aria-label]:not(.hollow){padding:0 12px}
 }
 @media(max-width:790px){
  .legend{bottom:calc(var(--vpad) + 41px)}
@@ -178,28 +193,37 @@ footer .left button[data-tip]::after{left:0;right:auto}
 body.writing footer{display:none}
 body.writing #pod{display:none}
 @media(max-width:700px){
- #studio{gap:8px;padding-top:26px}
- #studio .row{gap:4px 10px}
+ #studio{gap:7px;padding-top:22px}
+ #studio .row{gap:4px 8px}
  #studio button{padding:0 11px;font-size:13px}
  #studio .name{display:none}
- #panes{min-height:94px}
+ .mobile-studio:not([hidden]){display:inline-flex;align-items:center}
+ #fxPresets,#drumBeats{display:none!important}
+ .studio-select{display:inline-block!important;height:36px;padding:0 28px 0 12px;border:1px solid #ffefc545;border-radius:18px;background:#031024d9;color:var(--ivory);font:500 13px "Segoe UI",Arial,sans-serif;max-width:100%}
+ .studio-select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+ #panes{min-height:0}
+ #studio.mobile-collapsed #panes,#studio.mobile-collapsed #drumBar{display:none!important}
+ #studio:not(.mobile-collapsed).drum-pane #panes{display:none!important}
+ #studio:not(.mobile-collapsed):not(.drum-pane) #drumBar{display:none!important}
  #voices{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;width:100%;overflow-x:auto;scrollbar-width:none}
  #voices::-webkit-scrollbar{display:none}
  #studio #voices button{width:100px}
  #voices{scroll-padding:0 24px;-webkit-mask:linear-gradient(90deg,#000 88%,#0004);mask:linear-gradient(90deg,#000 88%,#0004)}
+ #effects{width:100%;gap:6px}
  #effects .set{flex-wrap:nowrap}
- #fxPresets,#fxList{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 4px}
- #fxPresets::-webkit-scrollbar,#fxList::-webkit-scrollbar{display:none}
- #fxPresets button,#fxList button{flex:none}
- #drumBar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%;padding:0 4px}
- #drumBar::-webkit-scrollbar{display:none}
+ #fxList{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 4px}
+ #fxList::-webkit-scrollbar{display:none}
+ #fxList button{flex:none}
+ #drumBar{flex-wrap:wrap;justify-content:center;gap:6px 8px;width:100%;padding:0 4px}
  #drumBar .set{flex:none}
- #studio #effects button{flex:none;padding:0 8px;font-size:12.5px}
- #effects .set{gap:2px}
+ #studio #effects button{flex:none;padding:0 9px;font-size:12.5px}
+ #effects .set{gap:3px}
  #tabs{flex:1 0 100%;justify-content:center}
- #tabs button{flex:1}
+ #tabs button{flex:1;padding:0 6px;font-size:12.5px}
  #tone,#amount{width:110px;margin:0 2px}
- #studioHint{font-size:15px;min-height:20px}
+ #studioHint{font-size:14.5px;min-height:18px}
+ #studioMoreMenu{display:none}
+ #studio.more-open #studioMoreMenu{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 56px);display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid #ffefc53d;border-radius:16px;background:#071630f5;backdrop-filter:blur(12px);box-shadow:0 16px 48px #000c;z-index:7}
 }
 @media(max-height:530px) and (orientation:landscape){
  #studio{gap:2px;padding:20px 16px 6px}
@@ -387,25 +411,44 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  </div>
  <div class="right">
   <button id="keepMelody" class="hollow" hidden>+ Keep as calf</button>
-  <button id="soloVoiceBtn" class="hollow" aria-label="Solo voice" data-tip="Solo voice · 1–7 or Q/E"><i id="soloDot"></i><span id="soloVoiceName">Whale</span></button>
-  <button id="hookSetBtn" class="hollow" data-tip="Switch sky hooks · N">Hooks · Drift</button>
-  <button id="feelBtn" class="hollow" data-tip="Rhythm feel · T">1/16</button>
-  <button id="orbitBtn" class="hollow" aria-pressed="false" data-tip="Launch comet orbit · C or Alt+drag">Orbit</button>
-  <button id="pinHookBtn" class="hollow" aria-pressed="false" data-tip="Pin custom sky hook · B">Pin</button>
-  <button id="soloOct" class="hollow" aria-pressed="false" data-tip="Octave jump · Hold X / Z">+Oct</button>
-  <button id="whaleHarm" class="hollow" aria-pressed="false" data-tip="Harmony · W or Shift">Harm</button>
-  <button id="repeat" aria-label="Replay phrase" data-tip="Replay phrase" hidden>
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg>
-  </button>
-  <button id="loop" aria-label="Loop the whale's song" aria-pressed="true" data-tip="Loop the whale's song · R" hidden>
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-5.4 0-5.4 8 0 8 4 0 6-8 10-8 5.4 0 5.4 8 0 8-4 0-6-8-10-8Z"/></svg>
-  </button>
-  <button id="snap" aria-label="Save this view" data-tip="Save this view · PNG">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2.6h6.8L17 7h3a1.7 1.7 0 0 1 1.7 1.7V18a1.7 1.7 0 0 1-1.7 1.7H4A1.7 1.7 0 0 1 2.3 18V8.7A1.7 1.7 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
-  </button>
-  <button id="music" aria-label="Save the duet as a WAV" data-tip="Save the duet · WAV">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>
-  </button>
+  <button id="soloMenuBtn" class="hollow" aria-expanded="false" aria-controls="soloDrawer"><i id="soloMenuDot"></i><span id="soloMenuLabel">Whale</span><span class="chev" aria-hidden="true">▾</span></button>
+  <div id="soloDrawer" class="solo-drawer" role="region" aria-label="Solo and export controls">
+   <div class="drawer-group">
+    <span class="drawer-head">Solo &amp; sky hooks</span>
+    <div class="drawer-row">
+     <button id="soloVoiceBtn" class="hollow" aria-label="Solo voice" data-tip="Solo voice · 1–7 or Q/E"><i id="soloDot"></i><span id="soloVoiceName">Whale</span></button>
+     <button id="hookSetBtn" class="hollow" data-tip="Switch sky hooks · N">Hooks · Drift</button>
+     <button id="feelBtn" class="hollow" data-tip="Rhythm feel · T">1/16</button>
+    </div>
+   </div>
+   <div class="drawer-group">
+    <span class="drawer-head">Jam effects</span>
+    <div class="drawer-row">
+     <button id="orbitBtn" class="hollow" aria-pressed="false" data-tip="Launch comet orbit · C or Alt+drag">Orbit</button>
+     <button id="pinHookBtn" class="hollow" aria-pressed="false" data-tip="Pin custom sky hook · B">Pin</button>
+     <button id="soloOct" class="hollow" aria-pressed="false" data-tip="Octave jump · Hold X / Z">+Oct</button>
+     <button id="whaleHarm" class="hollow" aria-pressed="false" data-tip="Harmony · W or Shift">Harm</button>
+    </div>
+   </div>
+   <div class="drawer-group">
+    <span class="drawer-head">Playback &amp; export</span>
+    <div class="drawer-row">
+     <button id="playMobile" class="hollow mobile-only">Play duet</button>
+     <button id="repeat" aria-label="Replay phrase" data-tip="Replay phrase" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg>
+     </button>
+     <button id="loop" aria-label="Loop the whale's song" aria-pressed="true" data-tip="Loop the whale's song · R" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-5.4 0-5.4 8 0 8 4 0 6-8 10-8 5.4 0 5.4 8 0 8-4 0-6-8-10-8Z"/></svg>
+     </button>
+     <button id="snap" aria-label="Save this view" data-tip="Save this view · PNG">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.6-2.6h6.8L17 7h3a1.7 1.7 0 0 1 1.7 1.7V18a1.7 1.7 0 0 1-1.7 1.7H4A1.7 1.7 0 0 1 2.3 18V8.7A1.7 1.7 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+     </button>
+     <button id="music" aria-label="Save the duet as a WAV" data-tip="Save the duet · WAV">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>
+     </button>
+    </div>
+   </div>
+  </div>
  </div>
 </footer>
 <section id="studio" aria-label="Calf's song" hidden>
@@ -422,11 +465,13 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
    <button data-page="1">Bars 3–4</button>
   </div>
   <div class="set" role="group" aria-label="Drum beat presets" id="drumBeats"><span class="name">Beats</span></div>
+  <select id="drumPresetSelect" class="studio-select mobile-studio" aria-label="Drum beat preset"></select>
  </div>
  <div id="panes">
  <div id="voices" role="group" aria-label="Instrument"></div>
  <div id="effects" hidden>
   <div class="set" role="group" aria-label="Effect presets" id="fxPresets"><span class="name">Presets</span></div>
+  <select id="fxPresetSelect" class="studio-select mobile-studio" aria-label="Effect preset"></select>
   <div class="set" role="group" aria-label="Effects" id="fxList"></div>
   <label class="set"><span>Subtle</span><input id="amount" type="range" min="0" max="1" step=".05" value=".5" aria-label="Amount of effect"><span>Strong</span></label>
  </div>
@@ -442,15 +487,18 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  </div>
  <div class="row">
   <div id="tabs" role="group" aria-label="What to change">
-   <button data-pane="voices">Instrument</button><button data-pane="effects">Effects<b id="fxCount"></b></button><button data-pane="shape">Shape</button>
+   <button data-pane="drumBar" id="drumTab" class="mobile-studio" hidden>Drums</button><button data-pane="voices">Instrument</button><button data-pane="effects">Effects<b id="fxCount"></b></button><button data-pane="shape">Shape</button>
   </div>
   <div class="set">
    <button id="songPause">Pause</button>
    <button id="songUndo">Undo</button>
-   <button id="songClear">Clear</button>
-   <button id="songHush">Hush</button>
-   <button id="songPen">To pen</button>
-   <button id="songHome" aria-label="Remove calf">Remove</button>
+   <button id="studioMoreBtn" class="mobile-studio" aria-expanded="false" aria-controls="studioMoreMenu">More ▾</button>
+   <div id="studioMoreMenu" class="studio-more-menu">
+    <button id="songClear">Clear</button>
+    <button id="songHush">Hush</button>
+    <button id="songPen">To pen</button>
+    <button id="songHome" aria-label="Remove calf">Remove</button>
+   </div>
   </div>
   <button id="done">Back to the pod</button>
  </div>
@@ -566,6 +614,10 @@ function sync(){
  toggle('loop',engine.looping,"Loop the whale's song",' · R')
  const sv=engine.soloVoices[engine.soloVoice]
  el('soloVoiceBtn').hidden=!!n;el('soloVoiceBtn').style.setProperty('--solo',sv.tint);el('soloVoiceName').textContent=sv.name
+ el('soloMenuBtn').hidden=!!n;el('soloMenuBtn').style.setProperty('--solo',sv.tint);el('soloMenuLabel').textContent=sv.name
+ el('soloMenuBtn').classList.toggle('has-mod',engine.orbiting||engine.hasPinnedHook||engine.whaleHarm||engine.soloOct!==0)
+ el('playMobile').hidden=!!n;el('playMobile').textContent=active?'Stop melody':'Play duet'
+ if(n)showSoloDrawer(false)
  el('hookSetBtn').hidden=!!n;el('hookSetBtn').textContent='Hooks · '+engine.hookSets[engine.hookSet]
  el('feelBtn').hidden=!!n;el('feelBtn').textContent=engine.rhythmFeels[engine.soloFeel].name
  el('orbitBtn').hidden=!!n;el('orbitBtn').setAttribute('aria-pressed',engine.orbiting)
@@ -575,7 +627,7 @@ function sync(){
  syncPod();syncPen();syncLib();syncStudio();syncWorld();syncKeep()
  message(busy?'Rendering music…':audioError?'Audio unavailable':engine.hint||({
    Ready:visiting?'A shared pod. Press Start beat to hear it.':engine.pod.length||engine.song?'Your pod is here. Press Start beat to hear it.':(isTouch?'Tap Start beat, then trace the sky hooks.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.'),
-   Groove:isTouch?'Trace sky hooks · swipe bottom bar for Orbit & Pin.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.',
+   Groove:isTouch?'Trace sky hooks · hold a calf to edit.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.',
    Paused:'Paused',Calling:'The call',Answering:'The echo',Duet:'Tideline',Drawing:isTouch?'Trace across glowing hooks to solo.':'Trace across hooks · Alt+drag to orbit · Shift for harmony.'
  })[s]||'')
 }
@@ -807,9 +859,18 @@ function syncWorld(){
   const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>loadSavedPod(item,false);return b
  }))
 }
+function showSoloDrawer(open){
+ const isOpen=body.classList.contains('solo-open')
+ if(isOpen===!!open)return
+ if(open){showWorld(false);showPen(false);showLib(false)}
+ body.classList.toggle('solo-open',!!open)
+ el('soloMenuBtn').setAttribute('aria-expanded',!!open)
+}
+el('soloMenuBtn').onclick=()=>showSoloDrawer(!body.classList.contains('solo-open'))
+el('playMobile').onclick=()=>{showSoloDrawer(false);el('play').click()}
 function showWorld(open){
  if(el('world').hidden===!open)return
- if(open){showPen(false);showLib(false)}
+ if(open){showSoloDrawer(false);showPen(false);showLib(false)}
  const inside=el('world').contains(document.activeElement)
  el('world').hidden=!open;el('scene').setAttribute('aria-expanded',open)
  if(open)lastWorldPodsSig=''
@@ -871,7 +932,7 @@ function syncPen(){
 }
 function showPen(open){
  if(el('penPanel').hidden===!open)return
- if(open){showWorld(false);showLib(false)}
+ if(open){showSoloDrawer(false);showWorld(false);showLib(false)}
  const inside=el('penPanel').contains(document.activeElement)
  el('penPanel').hidden=!open;el('podBtn').setAttribute('aria-expanded',open)
  if(open){lastPenSig='';syncPen();el('penNew').focus({preventScroll:true})}
@@ -938,7 +999,7 @@ function syncLib(){
 }
 function showLib(open){
  if(el('libPanel').hidden===!open)return
- if(open){showWorld(false);showPen(false);confirmDeleteId=null;confirmBlank=false}
+ if(open){showSoloDrawer(false);showWorld(false);showPen(false);confirmDeleteId=null;confirmBlank=false}
  const inside=el('libPanel').contains(document.activeElement)
  el('libPanel').hidden=!open;el('libBtn').setAttribute('aria-expanded',open)
  if(open){lastLibSig='';syncLib();el('podName').focus({preventScroll:true})}
@@ -985,13 +1046,47 @@ el('penFeel').onclick=()=>engine.setSoloFeel((engine.soloFeel+1)%engine.rhythmFe
 el('penHooks').onclick=()=>engine.setHookSet((engine.hookSet+1)%engine.hookSets.length)
 el('penOct').onclick=()=>engine.setSoloOct(engine.soloOct?0:1)
 // A touch on the sky puts the panel away without leaving a star there.
-el('water').addEventListener('pointerdown',e=>{if(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden){showWorld(false);showPen(false);showLib(false);e.stopImmediatePropagation();e.preventDefault()}},true)
+el('water').addEventListener('pointerdown',e=>{
+ if(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden||body.classList.contains('solo-open')){
+  showSoloDrawer(false);showWorld(false);showPen(false);showLib(false);e.stopImmediatePropagation();e.preventDefault();return
+ }
+ if(engine?.studio&&isMobileStudio()&&(mobilePaneOpen||studioMoreOpen)){
+  mobilePaneOpen=false;studioMoreOpen=false;showPane(activePane,false)
+ }
+},true)
 
 // The calf's song page
-let opener=null,writing=null
+let opener=null,writing=null,activePane='voices',mobilePaneOpen=false,studioMoreOpen=false
+const isMobileStudio=()=>innerWidth<=700
 function setStage(){
  const h=innerHeight||1,top=Math.max(h<560?12:74,document.querySelector('header .brand').getBoundingClientRect().bottom+14)
  engine.stage(top/h,Math.max(top+120,el('studio').getBoundingClientRect().top+6)/h)
+}
+function syncStudioChrome(){
+ const mob=isMobileStudio()
+ el('studio').classList.toggle('mobile-collapsed',mob&&!mobilePaneOpen)
+ el('studio').classList.toggle('drum-pane',mob&&activePane==='drumBar'&&mobilePaneOpen)
+ el('studio').classList.toggle('more-open',mob&&studioMoreOpen)
+ el('studioMoreBtn').setAttribute('aria-expanded',mob&&studioMoreOpen)
+ for(const b of el('tabs').children){
+  const on=b.dataset.pane===activePane&&(!mob||mobilePaneOpen)
+  b.setAttribute('aria-pressed',on)
+ }
+}
+function showPane(name,fromUser=false){
+ const mob=isMobileStudio()
+ if(fromUser&&mob&&name===activePane&&mobilePaneOpen){mobilePaneOpen=false}
+ else{
+  activePane=name
+  if(fromUser)mobilePaneOpen=true
+ }
+ if(fromUser)studioMoreOpen=false
+ for(const b of el('tabs').children){
+  const p=b.dataset.pane
+  if(p!=='drumBar')el(p).hidden=p!==activePane
+ }
+ syncStudioChrome()
+ if(engine?.studio)setStage()
 }
 function syncStudio(){
  const q=engine.studio,id=q?.id??null
@@ -999,10 +1094,19 @@ function syncStudio(){
   const was=writing;writing=id
   body.classList.toggle('writing',!!q);el('studio').hidden=!q
   el('water').tabIndex=q?0:-1
-  if(q){showWorld(false);showPen(false);showLib(false);setStage();el('water').focus({preventScroll:true});el('voices').children[q.voice]?.scrollIntoView({block:'nearest',inline:'center'})}
+  if(q){
+   showSoloDrawer(false);showWorld(false);showPen(false);showLib(false)
+   studioMoreOpen=false;mobilePaneOpen=false
+   el('drumTab').hidden=!q.isKit
+   if(isMobileStudio())showPane(q.isKit?'drumBar':'voices',false)
+   else showPane(activePane==='drumBar'?'voices':activePane,false)
+   setStage();el('water').focus({preventScroll:true});el('voices').children[q.voice]?.scrollIntoView({block:'nearest',inline:'center'})
+  }
   else{const b=calves.get(opener);if(b&&opener===was){placePod();b.focus()}else el('water').blur();opener=null}
  }
  if(!q)return
+ el('drumTab').hidden=!q.isKit
+ if(!q.isKit&&activePane==='drumBar')showPane('voices',false)
  el('studio').style.setProperty('--voice',engine.voices[q.voice].tint)
  el('drumBar').hidden=!q.isKit
  ;[...el('drumGrid').querySelectorAll('[data-grid]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grid===q.grid))
@@ -1015,7 +1119,9 @@ function syncStudio(){
  el('tone').value=q.tone;el('amount').value=q.amount
  const on=[...el('fxList').children].filter((b,i)=>{const v=!!(q.fx>>i&1);b.setAttribute('aria-pressed',v);return v}).length
  const presetVals=[0,(1<<6)|(1<<4),(1<<7)|(1<<3)|(1<<5),(1<<1)|(1<<4),(1<<0)|(1<<2)|(1<<7),(1<<6)|(1<<7)|(1<<5)]
- ;[...el('fxPresets').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',q.fx===presetVals[i]))
+ const matchedPreset=presetVals.indexOf(q.fx)
+ ;[...el('fxPresets').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===matchedPreset))
+ el('fxPresetSelect').value=matchedPreset>=0?String(matchedPreset):''
  el('amount').disabled=!on;el('fxCount').textContent=on||''
  el('songUndo').disabled=!q.undo;el('songClear').disabled=!q.notes
  el('songHush').textContent=q.hushed?'Wake':'Hush'
@@ -1050,31 +1156,35 @@ el('tone').oninput=e=>engine.setTone(+e.target.value)
 engine.effects.forEach((f,i)=>{
  const b=document.createElement('button');b.textContent=f.name;b.dataset.tip=f.note;b.onclick=()=>engine.setFx(i);el('fxList').append(b)
 })
+el('fxPresetSelect').append(Object.assign(document.createElement('option'),{value:'',textContent:'FX presets…'}))
 engine.fxPresets.forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.onclick=()=>engine.applyFxPreset(i);el('fxPresets').append(b)
+ const opt=document.createElement('option');opt.value=String(i);opt.textContent='Preset: '+name;el('fxPresetSelect').append(opt)
 })
+el('fxPresetSelect').onchange=e=>{if(e.target.value!=='')engine.applyFxPreset(+e.target.value)}
+el('drumPresetSelect').append(Object.assign(document.createElement('option'),{value:'',textContent:'Beat presets…'}))
 engine.drumPresets.forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.onclick=()=>engine.applyDrumPreset(i);el('drumBeats').append(b)
+ const opt=document.createElement('option');opt.value=String(i);opt.textContent='Beat: '+name;el('drumPresetSelect').append(opt)
 })
+el('drumPresetSelect').onchange=e=>{if(e.target.value!==''){engine.applyDrumPreset(+e.target.value);e.target.value=''}}
 document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>engine.setStudioGrid(+b.dataset.grid))
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>engine.setStudioPage(+b.dataset.page))
 el('amount').oninput=e=>engine.setAmount(+e.target.value)
-function showPane(name){
- for(const b of el('tabs').children){const on=b.dataset.pane===name;b.setAttribute('aria-pressed',on);el(b.dataset.pane).hidden=!on}
-}
-for(const b of el('tabs').children)b.onclick=()=>showPane(b.dataset.pane)
-showPane('voices')
+el('studioMoreBtn').onclick=()=>{studioMoreOpen=!studioMoreOpen;syncStudioChrome()}
+for(const b of el('tabs').children)b.onclick=()=>showPane(b.dataset.pane,true)
+showPane('voices',false)
 el('songPause').onclick=()=>engine.transport()
 el('songUndo').onclick=()=>engine.undoSong()
-el('songClear').onclick=()=>engine.clearSong()
-el('songHush').onclick=()=>engine.hush(engine.studio.id)
-el('songPen').onclick=()=>engine.park(engine.studio.id)
-el('songHome').onclick=()=>engine.sendHome(engine.studio.id)
-el('done').onclick=()=>engine.done()
+el('songClear').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.clearSong()}
+el('songHush').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.hush(engine.studio.id)}
+el('songPen').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.park(engine.studio.id)}
+el('songHome').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.sendHome(engine.studio.id)}
+el('done').onclick=()=>{studioMoreOpen=false;mobilePaneOpen=false;engine.done()}
 el('loop').onclick=()=>engine.loop(!engine.looping)
 wakeUp()
 new ResizeObserver(()=>{if(engine.studio)setStage()}).observe(el('studio'))
-addEventListener('resize',()=>{if(engine.studio)setStage()})
+addEventListener('resize',()=>{if(!isMobileStudio()&&activePane==='drumBar')showPane('voices',false);else syncStudioChrome();if(engine.studio)setStage()})
 sync()
 el('play').onclick=()=>engine.playing?engine.silenceShow():engine.play()
 el('phrase').onclick=()=>engine.submit()
@@ -1105,7 +1215,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(e.key==='Shift'&&!engine.studio)engine.setShift(true)
- if(e.key==='Escape'&&(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden)){e.preventDefault();showWorld(false);showPen(false);showLib(false);return}
+ if(e.key==='Escape'&&(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden||body.classList.contains('solo-open'))){e.preventDefault();showSoloDrawer(false);showWorld(false);showPen(false);showLib(false);return}
  if(engine.studio&&studioKey(e))return
  if(e.repeat)return
  if(engine.count&&(e.key==='Backspace'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'))){e.preventDefault();engine.undo();return}

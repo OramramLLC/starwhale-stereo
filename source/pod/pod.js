@@ -744,7 +744,7 @@ function podCalf(c,q,t,time){
 function drawPod(c,t,time){for(const q of pod)if(q.focus<=.004&&edit?.calf!==q)podCalf(c,q,t,time)}
 function drawHold(c){
  if(!touch||touch.began===null)return
- const u=clamp((performance.now()-touch.began-180)/(holdTime-180)),q=touch.calf
+ const u=clamp((performance.now()-touch.began-110)/(holdTime-110)),q=touch.calf
  if(u<=0)return
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
  c.beginPath();c.ellipse(q.x,q.y,690*q.size,330*q.size,0,-PI/2,-PI/2+TAU*u)

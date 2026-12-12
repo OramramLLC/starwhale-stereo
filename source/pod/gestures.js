@@ -1,7 +1,7 @@
 // Wait until pointer-up to distinguish tapping from drawing. The first note
 // sounds on pointer-down in either case, without waiting on a double-click timer.
 let keyTimeout=0,touch=null
-const holdTime=620
+const holdTime=480
 function letGo(){
  if(touch){clearTimeout(touch.timer);touch=null}
 }
@@ -14,13 +14,20 @@ function press(ev){
  ev.preventDefault()
  listen()
  if(edit){if(ev.button===0)studioPress(ev);return}
- // With no stars waiting, a calf can be tapped to open its song, or held to hush it. A drag that starts on one still draws.
- const calf=draft||ev.button===2?null:calfAt(ev.clientX,ev.clientY)
+ // With no stars waiting, hold a calf to open its song. Tapping or dragging starts a solo phrase.
+ const [px,py]=pos(ev),hitRadius=ev.pointerType==='touch'?54:42
+ const hitStar=findHookStar(px,py,now(),hitRadius)
+ const calf=draft||ev.button===2||hitStar?null:calfAt(ev.clientX,ev.clientY)
  if(calf){
   surface.setPointerCapture(ev.pointerId)
-  touch={calf,id:ev.pointerId,x:ev.clientX,y:ev.clientY,began:performance.now(),timer:setTimeout(()=>{
-   const c=touch?.calf
-   if(c){touch.began=null;hush(c)}
+  touch={calf,id:ev.pointerId,x:ev.clientX,y:ev.clientY,pointerType:ev.pointerType,began:performance.now(),opened:false,timer:setTimeout(()=>{
+   const tState=touch
+   if(tState?.calf){
+    const c=tState.calf
+    tState.began=null;tState.opened=true
+    if(tState.pointerType==='touch')haptic('anchor')
+    openCalf(c)
+   }
   },holdTime)}
   change()
   return
@@ -150,9 +157,16 @@ function move(ev){
 function release(e){
  if(edit){studioRelease(e);return}
  if(touch?.id===e.pointerId){
-  const c=touch.began===null?null:touch.calf
+  const alreadyOpened=touch.opened||touch.began===null
+  const tx=touch.x,ty=touch.y,pt=touch.pointerType
   letGo()
-  if(c&&e.type==='pointerup')openCalf(c);else change()
+  if(!alreadyOpened&&e.type==='pointerup'){
+   startBeat()
+   const t=now(),[x,y]=pos({clientX:tx,clientY:ty}),hitRadius=pt==='touch'?54:42,star=findHookStar(x,y,t,hitRadius)
+   triggerSoloStar({x:star?star.x:x,y:star?star.y:y,slot:star?star.slot:null,vel:.88,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:false,touchHaptic:pt==='touch'})
+   livePlay.active=false
+  }
+  change()
   return
  }
  if(held!==e.pointerId||!gesture)return
@@ -237,8 +251,9 @@ function status(){
 }
 function hint(){
  if(paused)return ''
+ if(touch?.calf&&touch.began!==null)return 'Hold to edit calf…'
  const c=touch?.calf??hovered
- if(c&&c.leaving===null)return 'Tap to write its song. Hold to '+(c.hushed?'wake it.':'hush it.')
+ if(c&&c.leaving===null)return 'Hold to edit this calf.'
  return notice?.text??''
 }
 let lastStatus=''
