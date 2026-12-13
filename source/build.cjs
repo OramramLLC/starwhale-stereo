@@ -26,12 +26,12 @@ function assemble({homeUrl='',pwaHead='',pwaSw=''}){
 }
 
 // 1) Standalone single-file offline HTML
-const target=path.resolve(__dirname,'../Whalesong-Pod.html')
+const target=path.resolve(__dirname,'../Starwhale-Stereo.html')
 fs.writeFileSync(target,assemble({homeUrl:home}))
 
 // 1b) Choreographed Feature Showcase Trailer Recorder
 const trailerSrc=path.join(__dirname,'trailer/trailer.html')
-const trailerOut=path.resolve(__dirname,'../Whalesong-Trailer.html')
+const trailerOut=path.resolve(__dirname,'../Starwhale-Stereo-Trailer.html')
 if(fs.existsSync(trailerSrc)){
  const trailerPage=fs.readFileSync(trailerSrc,'utf8')
  if(trailerPage.split('/* ENGINE */').length!==2)throw new Error('trailer.html needs exactly one engine insertion point')
@@ -45,9 +45,9 @@ const iconsDir=path.join(distDir,'icons')
 const iconFiles=writeIcons(iconsDir)
 
 const manifest=JSON.stringify({
- name:'Whalesong · The pod',
- short_name:'Whalesong',
- description:'Draw a melody in the sky. A whale answers, and a calf stays to keep singing it.',
+ name:'Starwhale Stereo',
+ short_name:'Starwhale',
+ description:'Draw a melody in the sky. A starwhale answers, and a calf stays to keep singing it.',
  start_url:'./',
  scope:'./',
  display:'standalone',
@@ -69,7 +69,7 @@ const pwaHead=[
  '<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">',
  '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">',
  '<meta property="og:type" content="website">',
- '<meta property="og:title" content="Whalesong · The pod">',
+ '<meta property="og:title" content="Starwhale Stereo">',
  '<meta property="og:description" content="Draw a melody in the stars. A celestial whale answers, and your pod keeps singing together.">',
  '<meta property="og:image" content="./icons/icon-512.png">'
 ].join('\n')
@@ -83,7 +83,7 @@ fs.writeFileSync(path.join(distDir,'manifest.webmanifest'),manifest)
 const cacheHash=crypto.createHash('sha256').update(distIndex).update(manifest).digest('hex').slice(0,8)
 const assets=['./','./index.html','./manifest.webmanifest',...iconFiles.map(f=>'./icons/'+f)]
 const swSource=`'use strict'
-const CACHE='whalesong-${cacheHash}'
+const CACHE='starwhale-${cacheHash}'
 const ASSETS=${JSON.stringify(assets)}
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whalesong · Feature Showcase Trailer Recorder</title>
+<title>Starwhale Stereo · Feature Showcase Trailer Recorder</title>
 <style>
 :root{color-scheme:dark;--ivory:#fff5db;--gold:#ffdc95;--ice:#6decff}
 *{box-sizing:border-box}
@@ -33,7 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <div class="bar">
  <div class="title">
-  <h1>WHALESONG · TRAILER</h1>
+  <h1>STARWHALE STEREO · TRAILER</h1>
  </div>
  <div class="controls">
   <div class="seg" role="group" aria-label="Aspect ratio">
@@ -231,8 +231,8 @@ function drawComposite(nowMs){
   outCtx.strokeStyle='rgba(255,220,149,.55)';outCtx.lineWidth=2.2;outCtx.stroke()
   outCtx.textAlign='center';outCtx.textBaseline='middle'
   outCtx.fillStyle='#ffdc95'
-  outCtx.font=`400 ${vert?54:50}px Georgia,"Times New Roman",serif`
-  outCtx.fillText('WHALESONG',W/2,cy+ch*.28)
+  outCtx.font=`400 ${vert?44:42}px Georgia,"Times New Roman",serif`
+  outCtx.fillText('STARWHALE STEREO',W/2,cy+ch*.28)
   outCtx.fillStyle='#fff5db'
   outCtx.font=`italic 400 ${vert?30:26}px Georgia,"Times New Roman",serif`
   outCtx.fillText('Draw melodies in the stars.',W/2,cy+ch*.54)
@@ -247,7 +247,7 @@ function drawComposite(nowMs){
   outCtx.save();outCtx.globalAlpha=.5;outCtx.textAlign='right';outCtx.textBaseline='bottom'
   outCtx.font=`400 ${vert?24:20}px Georgia,"Times New Roman",serif`
   outCtx.fillStyle='#fff5db';outCtx.shadowColor='rgba(1,6,18,.9)';outCtx.shadowBlur=10
-  outCtx.fillText('WHALESONG',W-(vert?44:38),H-(vert?120:32))
+  outCtx.fillText('STARWHALE STEREO',W-(vert?44:38),H-(vert?120:32))
   outCtx.restore()
  }
 }
@@ -386,10 +386,10 @@ function startShow(withRecord){
    const blob=new Blob(recChunks,{type:used}),ext=used.includes('mp4')?'mp4':'webm'
    if(blob.size){
     const url=URL.createObjectURL(blob),a=document.createElement('a')
-    a.href=url;a.download=`Whalesong-Trailer-${ratio.replace(':','x')}.${ext}`
+    a.href=url;a.download=`Starwhale-Stereo-Trailer-${ratio.replace(':','x')}.${ext}`
     document.body.appendChild(a);a.click();a.remove()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
-    el('statusText').textContent=`Saved Whalesong-Trailer-${ratio.replace(':','x')}.${ext} cleanly.`
+    el('statusText').textContent=`Saved Starwhale-Stereo-Trailer-${ratio.replace(':','x')}.${ext} cleanly.`
    }
   }
   recorder.start(250)

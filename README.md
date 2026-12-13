@@ -1,4 +1,4 @@
-# Whalesong · The Pod
+# Starwhale Stereo
 
 Draw a melody in the sky. A whale answers, and a calf stays to keep singing it.
 
@@ -31,7 +31,8 @@ node source/build.cjs
 ```
 
 This builds:
-- `Whalesong-Pod.html` — standalone single-file offline HTML edition
+- `Starwhale-Stereo.html` — standalone single-file offline HTML edition
+- `Starwhale-Stereo-Trailer.html` — choreographed showcase trailer recorder
 - `dist/` — static PWA bundle (`index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, and `icons/`)
 
 Run tests:

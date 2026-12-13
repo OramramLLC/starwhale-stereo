@@ -602,7 +602,7 @@ function studio(ac,bounce=false){
     carrier.start(t);trembling.start(t);carrier.stop(t+len*1.1);trembling.stop(t+len*1.1)
    }
   }
-  let heldSolo=null,lastSnapOff=-1,lastSoloOnset=0
+  const heldSolos=new Map(),lastSnaps=new Map()
   function feelSlotsInBar(n,feel=soloFeel){
    if(feel===3)return Array.from({length:32},(_,j)=>n*bar+stepTime(j/2))
    if(feel===1)return Array.from({length:8},(_,j)=>n*bar+j*(beat/2))
@@ -614,11 +614,13 @@ function studio(ac,bounce=false){
    for(let n=b0;n<=b0+2;n++)for(const s of feelSlotsInBar(n,feel))if(s>minOff)return s
    return minOff+feelStep(feel)
   }
-  function softSnap(fromOff=null){
+  function softSnap(fromOff=null,key='default'){
    const tOff=max(0,fromOff??(ac.currentTime-zero))
+   let lastSnapOff=lastSnaps.get(key)??-1
    if(!soloSnap){
     const target=max(tOff+.004,lastSnapOff>=tOff-.026?lastSnapOff+.03:tOff+.004)
     lastSnapOff=min(target,tOff+.24)
+    lastSnaps.set(key,lastSnapOff)
     return lastSnapOff
    }
    let prevSlot=-1,nextSlot=Infinity
@@ -631,13 +633,13 @@ function studio(ac,bounce=false){
     if(nextSlot<Infinity)break
    }
    if(prevSlot>=0&&tOff-prevSlot<=.032&&prevSlot>lastSnapOff+.02){
-    lastSnapOff=prevSlot
+    lastSnaps.set(key,prevSlot)
     return tOff+.004
    }
    let target=nextSlot<=lastSnapOff+.02?nextSlotAfter(lastSnapOff+.02,soloFeel):nextSlot
    const capHorizon=max(.30,feelStep()*2.1)
    if(target>tOff+capHorizon)target=tOff+capHorizon
-   lastSnapOff=target
+   lastSnaps.set(key,target)
    return target
   }
   function soloVoiceNote(voiceIdx,midi,x,vel,sustained,atTime=null){
@@ -740,28 +742,38 @@ function studio(ac,bounce=false){
   }
   function soloNote(voiceIdx,pitchIdx,x,vel=1,opts={}){
    if(bounce)return null
-   const nowOff=opts.at??max(0,ac.currentTime-zero)
+   const key=opts.key??'default',nowOff=opts.at??max(0,ac.currentTime-zero)
    const barIdx=floor(nowOff/bar+1e-4)
    const {scale:S}=keyed(barIdx)
    const deg=clamp(Math.round(pitchIdx),0,15),octShift=12*clamp(opts.oct??0,-1,1),m=S[deg]+octShift
    const atAbs=opts.at!=null?zero+opts.at:ac.currentTime
-   if(opts.hold)heldSolo?.release(podVoices[voiceIdx].filter!=='pluck',atAbs)
+   if(opts.hold)heldSolos.get(key)?.handle.release(podVoices[voiceIdx].filter!=='pluck',atAbs)
    const h1=soloVoiceNote(voiceIdx,m,x,vel,!!opts.hold,opts.at??null)
    const h2=opts.harm?soloVoiceNote(voiceIdx,S[harmonyDegree(deg,barIdx)]+octShift,clamp(x+(x>.5?-.18:.18),.04,.96),vel*.58,!!opts.hold,opts.at??null):null
    const h={
     bend(c,v,xNow){h1.bend(0,v,xNow);h2?.bend(0,v,xNow)},
     release(q,atT){h1.release(q,atT);h2?.release(q,atT)}
    }
-   if(opts.hold)heldSolo=h
-   lastSoloOnset=max(ac.currentTime,atAbs)
+   if(opts.hold)heldSolos.set(key,{handle:h,onset:max(ac.currentTime,atAbs)})
    return h
   }
-  function soloBend(cents,vibAmt,x){if(!bounce)heldSolo?.bend(0,vibAmt,x)}
-  function soloRelease(quick=false,abort=false){
-   if(!heldSolo)return
-   const relT=abort?ac.currentTime:max(ac.currentTime,lastSoloOnset+(quick?.14:.08))
-   heldSolo.release(quick,relT)
-   heldSolo=null
+  function soloBend(cents,vibAmt,x,key='default'){if(!bounce)heldSolos.get(key)?.handle.bend(0,vibAmt,x)}
+  function soloRelease(quick=false,abort=false,key=null){
+   if(key!=null){
+    const entry=heldSolos.get(key)
+    if(entry){
+     const relT=abort?ac.currentTime:max(ac.currentTime,entry.onset+(quick?.14:.08))
+     entry.handle.release(quick,relT)
+     heldSolos.delete(key)
+    }
+    lastSnaps.delete(key)
+    return
+   }
+   for(const entry of heldSolos.values()){
+    const relT=abort?ac.currentTime:max(ac.currentTime,entry.onset+(quick?.14:.08))
+    entry.handle.release(quick,relT)
+   }
+   heldSolos.clear();lastSnaps.clear()
   }
   function soloChord(voiceIdx,degs,x,vel=1,oct=0,atOff=null){
    if(bounce||!degs?.length)return []
@@ -797,7 +809,10 @@ function studio(ac,bounce=false){
     bend(c,v,xNow){main?.bend(c,v,xNow);for(const ex of extras)ex?.bend(c,v,xNow)},
     release(q,atT){main?.release(q,atT);if(kind==='anchor')for(const ex of extras)ex?.release(q,atT)}
    }
-   if(opts.hold&&kind==='anchor'&&extras.length)heldSolo=wrap
+   if(opts.hold&&kind==='anchor'&&extras.length){
+    const key=opts.key??'default',prev=heldSolos.get(key)
+    heldSolos.set(key,{handle:wrap,onset:prev?.onset??max(ac.currentTime,opts.at!=null?zero+opts.at:ac.currentTime)})
+   }
    return wrap
   }
   function sing(m,before,at,d,vel,x,last,first,looped=false){

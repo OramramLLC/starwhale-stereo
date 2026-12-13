@@ -29,23 +29,30 @@ function storePhrase(){
 const screen=(x,y)=>[X+W*x,Y+H*y]
 const degree=y=>clamp(Math.round((.86-y)*16)+1,0,15)
 const rowY=p=>.86-(p-1)/16
+function createTrail(t){
+ if(demoBar!==null&&autoEnd)silenceShow()
+ const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false}
+ if(trails.length>=8)trails.shift()
+ trails.push(s)
+ return s
+}
 function begin(t){
  // Placing a new star ends the composed duet.
- if(demoBar!==null&&autoEnd)silenceShow()
- draft={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false}
- if(trails.length>=8)trails.shift()
- trails.push(draft)
+ draft=createTrail(t)
 }
-function addNote(x,y,t,force=false,vel=1,pitchOverride=null,bornAt=t,meta=null){
- let a=draft.points,last=a.at(-1)
- if(a.length>=maxNotes)return
+function addNote(x,y,t,force=false,vel=1,pitchOverride=null,bornAt=t,meta=null,targetTrail=draft){
+ if(!targetTrail)return null
+ let a=targetTrail.points,last=a.at(-1)
+ if(a.length>=maxNotes)return null
  let pitch=pitchOverride!=null?clamp(Math.round(pitchOverride),0,15):degree(y),dist=last?hypot((x-last.x)*W,(y-last.y)*H):0
  if(last&&!force){
   let elapsed=t-last.time
-  if(elapsed<.089||dist<22||(dist<75&&pitch===last.pitch&&elapsed<.45)||(dist<51&&elapsed<.22))return
+  if(elapsed<.089||dist<22||(dist<75&&pitch===last.pitch&&elapsed<.45)||(dist<51&&elapsed<.22))return null
  }
  let v=last?(a.length%3===0?.94:.78)*vel:vel
- a.push({x,y,born:bornAt,time:t,pitch,v,...(meta??{})})
+ const pt={x,y,born:bornAt,time:t,pitch,v,...(meta??{})}
+ a.push(pt)
+ return pt
 }
 // Each performance improvises afresh. An export repeats the answer you last heard.
 let salt=floor(performance.now()*7)%9973,lastVoice=null,fixedVoice=null
@@ -73,25 +80,29 @@ function stepNotes(){
  if(!draft?.stepped)return []
  return draft.points.map((p,i)=>[+p.x.toFixed(4),+p.y.toFixed(4),+(i*beat/2).toFixed(3)])
 }
-function close(t,shortTap=false){
- music?.part?.soloRelease(shortTap,false)
+function close(t,shortTap=false,allPoints=null){
+ if(typeof strokes==='undefined'||!strokes.size)music?.part?.soloRelease(shortTap,false)
  livePlay.active=false
- if(!draft?.points.length)return
- if(draft.stepped){submit();return}
- let srcPts=draft.points
- if(draft.points.length===1&&shortTap){
-  const p=draft.points[0]
+ const pts=(allPoints?.length?allPoints:draft?.points)??[]
+ if(!pts.length){draft=null;keyboard=false;held=null;return}
+ if(draft?.stepped&&!allPoints?.length){submit();return}
+ let srcPts=pts
+ if(pts.length===1&&shortTap){
+  const p=pts[0]
   if(tapChain.length&&t-tapChain.at(-1).time<2.2&&tapChain.length<maxNotes)tapChain.push(p)
   else tapChain=[p]
   srcPts=tapChain
   capturePhrase(tapChain,tapChain[0].time)
  }else{
   tapChain=[]
-  capturePhrase(draft.points,draft.born)
+  capturePhrase(pts,pts[0].born??pts[0].time)
  }
  lastTrace=srcPts.map(p=>({x:p.x,y:p.y,slot:p.slot??clamp(p.pitch/15,0,1),kind:p.kind??'normal',uid:p.uid??null,tint:p.tint??null,deg:p.pitch}))
- draft.answer=t;draft.reply=null;draft.stop=max(t,draft.points.at(-1).time)+.22
- draft=null;keyboard=false;held=null
+ if(draft){
+  draft.answer=t;draft.reply=null;draft.stop=max(t,draft.points.at(-1)?.time??t)+.22
+  draft=null
+ }
+ keyboard=false;held=null
  storePhrase()
 }
 function good(a){
@@ -107,6 +118,7 @@ function restore(a,unfinished){
 }
 restore(options.saved,options.unfinished)
 function discard(){
+ if(typeof strokes!=='undefined'){strokes.clear();livePlay.pointers.clear()}
  music?.part?.soloRelease(true,true)
  livePlay.active=false
  trails=trails.filter(s=>s!==draft)

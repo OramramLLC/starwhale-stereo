@@ -5,6 +5,7 @@
 *.pdf
 
 # Generated standalone HTML & dist bundle (dist/ is built in GitHub Actions)
+/Starwhale-Stereo*.html
 /Whalesong*.html
 /dist/
 node_modules/

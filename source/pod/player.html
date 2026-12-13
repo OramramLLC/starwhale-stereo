@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Whalesong">
-<meta name="description" content="Draw a melody in the sky. A whale answers, and a calf stays to keep singing it.">
-<title>Whalesong · The pod</title>
+<meta name="apple-mobile-web-app-title" content="Starwhale Stereo">
+<meta name="description" content="Draw a melody in the sky. A starwhale answers, and a calf stays to keep singing it.">
+<title>Starwhale Stereo</title>
 <meta name="claude:search" content="A musical toy in a painted night sky. Draw a melody in the stars and a giant whale sings its own answer. Each melody leaves a calf that loops it, and every calf opens as a small step sequencer with sixteen instruments and six effects, always in the same key. Choose any key and one of six painted places. Also known as a loop station, music box or song maker.">
 <meta name="whalesong-home" content="%HOME%">
 <!-- PWA_HEAD -->
@@ -23,7 +23,7 @@ body{margin:0;overflow:hidden;background:#02091b;color:var(--ivory);font:14px/1.
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right));pointer-events:none;transition:opacity .7s}
 header{top:0;padding-top:max(var(--vpad),env(safe-area-inset-top));padding-bottom:54px;background:linear-gradient(#02091bce,transparent)}
 footer{bottom:0;padding-bottom:max(var(--vpad),env(safe-area-inset-bottom));padding-top:108px;background:linear-gradient(transparent,#01091aa6 53%,#020919e6)}
-h1{font:400 clamp(17px,1.56vw,26px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:.29em;margin:0;text-shadow:0 1px 16px #010712}
+h1{font:400 clamp(16px,1.45vw,25px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:.19em;margin:0;text-shadow:0 1px 16px #010712}
 .brand,nav,button,.left,.right,.legend{display:flex;align-items:center}
 .brand{gap:13px;white-space:nowrap}
 .brand>svg{width:50px;height:50px;color:var(--gold)}
@@ -108,7 +108,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
  nav,.left{gap:0}
  .brand{gap:8px}
  .brand>svg{width:36px;height:36px}
- h1{font-size:15px;letter-spacing:.21em}
+ h1{font-size:13.5px;letter-spacing:.11em}
  #location{letter-spacing:0;font-size:10px}
  #placeTempo{display:none}
  footer .left #play{display:none}
@@ -121,7 +121,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
 @media(max-width:488px){
  .brand>svg{display:none}
  :root{--pad:9px}
- h1{letter-spacing:.16em;font-size:14px}
+ h1{letter-spacing:.08em;font-size:12px}
  .hollow{padding-inline:11px}
  #location{letter-spacing:.02em}
  #placeKey,#placeTempo{display:none}
@@ -131,7 +131,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
  #beat svg,.glint{display:none}
  .hollow{padding-inline:9px;font-size:12px}
  .right{gap:4px}
- h1{font-size:12px;letter-spacing:.13em}
+ h1{font-size:10.5px;letter-spacing:.05em}
 }
 @media(max-width:375px){
  .brand>svg{display:block}
@@ -413,7 +413,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
    <path d="M7 20Q17 27 22 26M49 20Q39 27 34 26" stroke="#1a3651"/>
    <path d="M3 42Q10 38 18 42T34 42T52 42M14 47Q21 45 26 48T41 47"/>
   </svg>
-  <div><h1>WHALESONG</h1><span id="location"><span id="placeName"></span><span id="placeKey"></span><span id="placeTempo"></span></span></div>
+  <div><h1>STARWHALE STEREO</h1><span id="location"><span id="placeName"></span><span id="placeKey"></span><span id="placeTempo"></span></span></div>
  </div>
  <nav aria-label="Playback and display">
   <button id="libBtn" aria-label="Saved pods" aria-expanded="false" aria-controls="libPanel" data-tip="Saved pods · O">
@@ -647,7 +647,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <form class="line" id="openForm"><input id="shareIn" placeholder="Paste a link" autocomplete="off" spellcheck="false"><button>Open</button></form>
  <div class="foot"><p id="savedNote"></p><button id="fresh">Start a new pod</button></div>
 </dialog>
-<noscript>Whalesong needs JavaScript to play.</noscript>
+<noscript>Starwhale Stereo needs JavaScript to play.</noscript>
 <script>
 /* ENGINE */
 </script>
@@ -807,7 +807,7 @@ el('sharing').onclick=e=>{if(e.target===el('sharing')&&e.detail){const r=el('sha
 el('shareLink').onfocus=()=>el('shareLink').select()
 el('shareNative').onclick=async()=>{
  const url=el('shareLink').value,pm=engine.placeMeta[engine.place]
- try{await navigator.share({title:'Whalesong · '+pm.name,text:'Listen to my Whalesong pod:',url});el('shareNote').textContent='Shared.'}
+ try{await navigator.share({title:'Starwhale Stereo · '+pm.name,text:'Listen to my Starwhale Stereo pod:',url});el('shareNote').textContent='Shared.'}
  catch(err){if(err?.name!=='AbortError')el('copy').click()}
 }
 el('copy').onclick=async()=>{
@@ -821,7 +821,7 @@ el('saveCopy').onclick=()=>{
  if(!code)return
  // Only the head changes. The script below it mentions the same tag, and must stay whole.
  const cut=pristine.indexOf('</head>'),head=pristine.slice(0,cut).replace(/<meta name="whalesong-pod"[^>]*>\s*/,'')
- download(new Blob([head,'<meta name="whalesong-pod" content="',code,'">\n',pristine.slice(cut)],{type:'text/html'}),'My Whalesong pod.html')
+ download(new Blob([head,'<meta name="whalesong-pod" content="',code,'">\n',pristine.slice(cut)],{type:'text/html'}),'My Starwhale Stereo pod.html')
  el('shareNote').textContent='Saved. Send the file to anyone.'
 }
 el('openForm').onsubmit=e=>{
@@ -1067,7 +1067,7 @@ function syncLib(){
   actions.push(btn('Link',async e=>{
    const b=e.currentTarget,url=home?home+'#pod-'+item.code:'pod-'+item.code
    if(isTouch&&typeof navigator.share==='function'){
-    try{await navigator.share({title:item.name+' · Whalesong',url});engine.say('Pod link shared.',3);return}
+    try{await navigator.share({title:item.name+' · Starwhale Stereo',url});engine.say('Pod link shared.',3);return}
     catch(err){if(err?.name==='AbortError')return}
    }
    try{await navigator.clipboard.writeText(url);b.textContent='Copied';engine.say('Pod link copied.',3)}
@@ -1389,13 +1389,13 @@ async function download(blob,name){
  if(isTouch&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
   try{
    const file=new File([blob],name,{type:blob.type||'application/octet-stream'})
-   if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Whalesong'});return}
+   if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Starwhale Stereo'});return}
   }catch(err){if(err?.name==='AbortError')return}
  }
  const a=document.createElement('a'),src=URL.createObjectURL(blob)
  a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(src),30000)
 }
-el('snap').onclick=()=>el('water').toBlob(b=>{if(b)download(b,'Whalesong.png')})
+el('snap').onclick=()=>el('water').toBlob(b=>{if(b)download(b,'Starwhale-Stereo.png')})
 function wav(buffer){
  const n=buffer.length,raw=new ArrayBuffer(44+4*n),v=new DataView(raw)
  const set16=(i,a)=>v.setUint16(i,a,true),set32=(i,a)=>v.setUint32(i,a,true)
@@ -1412,7 +1412,7 @@ function wav(buffer){
  return new Blob([raw],{type:'audio/wav'})
 }
 el('music').onclick=async()=>{
- const name=engine.choir?'My pod.wav':engine.last.length||engine.count?'My constellation.wav':'Whalesong-Tideline.wav'
+ const name=engine.choir?'My pod.wav':engine.last.length||engine.count?'My constellation.wav':'Starwhale-Stereo-Tideline.wav'
  busy=true;el('music').disabled=true;sync()
  try{await download(wav(await engine.offline()),name)}
  catch{audioError=true}
@@ -1451,7 +1451,7 @@ function startClipRec(){
  }
  clipStream=vStream;clipStart=performance.now()
  el('recTime').textContent='0:00';el('recPill').hidden=false;el('recBtn').classList.add('recording')
- engine.setWatermark('WHALESONG')
+ engine.setWatermark('STARWHALE STEREO')
  clipRec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)}
  clipRec.onstop=async()=>{
   clearInterval(clipTick);clipTick=0
@@ -1460,7 +1460,7 @@ function startClipRec(){
   const usedType=clipRec?.mimeType||mime||'video/webm'
   clipRec=null
   const blob=new Blob(chunks,{type:usedType}),ext=usedType.includes('mp4')?'mp4':'webm'
-  if(blob.size){await download(blob,'Whalesong-clip.'+ext);engine.say('Video clip saved.',4)}
+  if(blob.size){await download(blob,'Starwhale-Stereo-clip.'+ext);engine.say('Video clip saved.',4)}
  }
  clipTick=setInterval(()=>{
   const sec=Math.floor((performance.now()-clipStart)/1000)

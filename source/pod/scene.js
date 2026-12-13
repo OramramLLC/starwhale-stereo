@@ -34,7 +34,9 @@ function phraseStroke(c,from,x,y,tint,i,t,pulse){
  strokeAt(-1,curl*1.5,rgb(tint,.48+.28*pulse),1.2)
 }
 function route(c,s,t){
- let a=s.points
+ let a=s.points,activeStroke=null
+ if(typeof strokes!=='undefined')for(const g of strokes.values())if(g.trail===s){activeStroke=g;break}
+ const isLive=s===draft||!!activeStroke
  if(s.reply&&t>=s.answer-.2)reply(c,s,t)
  if(s.preview!=null&&t>=s.preview&&t<a.at(-1).time){
   c.save();c.globalCompositeOperation='lighter'
@@ -46,13 +48,13 @@ function route(c,s,t){
   c.restore()
  }
  if(!a.length||t<s.born||t>s.stop+(s.reply?4.5:1.4))return
- let u=s===draft?1:1-smooth(s.stop+(s.reply?.29:0),s.stop+(s.reply?3.88:1.15),t)
+ let u=isLive?1:1-smooth(s.stop+(s.reply?.29:0),s.stop+(s.reply?3.88:1.15),t)
  // Your line stays as a faint guide while the whale sings its own version over it.
  if(s.reply)u*=1-.62*smooth(s.answer-.3,s.answer+.5,t)
  let previous=null
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
  for(let i=0;i<a.length;i++){
-  let p=a[i],seenAt=s===draft?(p.born??p.time):p.time
+  let p=a[i],seenAt=isLive?(p.born??p.time):p.time
   if(t<seenAt)break
   let age=t-p.time,fired=age>=0
   let [x,y]=screen(p.x,p.y),dt=t-(p.begin??1e8),sing=dt>=0
@@ -67,7 +69,10 @@ function route(c,s,t){
    }
   }
   previous=[x,y]
-  if(i===a.length-1&&s===draft&&held!==null)line(c,x,y,...screen(aimX*.5+.5,aimY*.5+.5),rgb(lemon,.6),1.5)
+  if(i===a.length-1){
+   if(activeStroke)line(c,x,y,...screen(activeStroke.px,activeStroke.py),rgb(lemon,.6),1.5)
+   else if(s===draft&&held!==null)line(c,x,y,...screen(aimX*.5+.5,aimY*.5+.5),rgb(lemon,.6),1.5)
+  }
   if(pulse>.035){
    let r=16+64*(1-pulse)
    ring(c,x,y,r,rgb(tint,.8*pulse),1.6)
@@ -248,19 +253,27 @@ function drawOrbitComet(c,t){
  c.restore()
 }
 function drawLiveAura(c,t){
- if(livePlay.glow<=.02)return
- const [x,y]=screen(livePlay.x,livePlay.y),g=livePlay.glow,e=max(livePlay.speed,livePlay.wiggle)
+ if(livePlay.glow<=.02&&!livePlay.pointers.size)return
+ const g=max(livePlay.glow,livePlay.pointers.size?.92:0)
  const tint=podVoices[soloVoiceIds[soloVoice]].tint
  c.save();c.globalCompositeOperation='lighter'
- c.globalAlpha=g*(.7+.3*sin(t*7))
- halo(c,x,y,88+56*e,tint,.48*g)
- sparkle(c,x,y,14+10*e+4*livePlay.wiggle*sin(t*22),1)
- ring(c,x,y,22+28*e+8*sin(t*9),rgb(tint,.65*g),1.6)
- if(livePlay.harm){
-  const [hx,hy]=screen(livePlay.x,max(.04,livePlay.y-.095))
-  line(c,x,y,hx,hy,rgb(seafoam,.45*g),1.4)
-  halo(c,hx,hy,52,seafoam,.35*g)
-  sparkle(c,hx,hy,10+6*e,2)
+ const paintOne=(nx,ny,spd,wig,harm)=>{
+  const [x,y]=screen(nx,ny),e=max(spd,wig)
+  c.globalAlpha=g*(.7+.3*sin(t*7))
+  halo(c,x,y,88+56*e,tint,.48*g)
+  sparkle(c,x,y,14+10*e+4*wig*sin(t*22),1)
+  ring(c,x,y,22+28*e+8*sin(t*9),rgb(tint,.65*g),1.6)
+  if(harm){
+   const [hx,hy]=screen(nx,max(.04,ny-.095))
+   line(c,x,y,hx,hy,rgb(seafoam,.45*g),1.4)
+   halo(c,hx,hy,52,seafoam,.35*g)
+   sparkle(c,hx,hy,10+6*e,2)
+  }
+ }
+ if(livePlay.pointers.size){
+  for(const pt of livePlay.pointers.values())paintOne(pt.x,pt.y,pt.speed,pt.wiggle,pt.harm)
+ }else{
+  paintOne(livePlay.x,livePlay.y,livePlay.speed,livePlay.wiggle,livePlay.harm)
  }
  c.restore()
 }

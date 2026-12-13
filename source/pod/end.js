@@ -72,5 +72,5 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  audioStream(){listen();return music?.stream?.()??null},
  setWatermark,
  hookCoords(t=current){return getActiveHooks(t).map(h=>({label:h.label,tint:h.tint,stars:h.stars.map(s=>({x:s.x,y:s.y,slot:s.slot,kind:s.kind,deg:s.deg}))}))},
- get drawing(){return !!gesture?.drawn}, get count(){return draft?.stepped?draft.points.length:0}}
+ get drawing(){return (typeof strokes!=='undefined'&&[...strokes.values()].some(g=>g.drawn))||!!gesture?.drawn}, get count(){return draft?.stepped?draft.points.length:0}}
 }

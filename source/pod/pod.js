@@ -153,7 +153,7 @@ let song=null,songSerial=0,loopOn=false,soloVoice=0,whaleHarm=false,soloOct=0,ho
 let soloFeel=0,pinnedHook=null,orbitComet=null,lastTrace=[]
 let shiftHeld=false,octUpKey=false,octDownKey=false
 const hookPulses=new Map()
-const livePlay={active:false,hover:false,x:.5,y:.5,hx:.5,hy:.5,pitch:7,hpitch:7,speed:0,wiggle:0,harm:false,hoverStar:null,glow:0,lift:0,tilt:0,energy:0,ringAt:-1e3}
+const livePlay={active:false,hover:false,x:.5,y:.5,hx:.5,hy:.5,pitch:7,hpitch:7,speed:0,wiggle:0,harm:false,hoverStar:null,glow:0,lift:0,tilt:0,energy:0,ringAt:-1e3,pointers:new Map()}
 const effectiveHarm=()=>whaleHarm||shiftHeld
 const effectiveOct=()=>clamp(soloOct+(octUpKey?1:0)-(octDownKey?1:0),-1,1)
 const feelStep=(feel=soloFeel)=>feel===1?beat/2:feel===2?beat/3:feel===3?step/2:step
