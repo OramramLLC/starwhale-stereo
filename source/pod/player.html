@@ -279,6 +279,13 @@ dialog .beta-bar a:hover,dialog .beta-bar a:focus-visible{color:var(--ivory);tex
 #visit .main{background:var(--gold);color:#092139}
 body.writing #visit,body.active #visit{display:none}
 @media(max-width:560px){#visit{width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center;padding:9px 8px 6px;border-radius:18px}#visit span{flex-basis:100%;text-align:center}}
+#betaBanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(var(--vpad),env(safe-area-inset-top)) + 52px);z-index:4;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 15px;border:1px solid #ffefc53d;border-radius:26px;background:#071630e0;backdrop-filter:blur(10px);max-width:calc(100vw - 24px);font-size:13px;color:#dbe6f5;box-shadow:0 10px 30px #0007;transition:opacity .35s,transform .35s}
+#betaBanner[hidden]{display:none}
+body.active #betaBanner,body.writing #betaBanner,body.solo-open #betaBanner{opacity:0;pointer-events:none}
+#betaBanner .beta-cta{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:16px;background:var(--gold);color:#092139;font-weight:600;text-decoration:none;white-space:nowrap}
+#betaBanner .beta-cta:hover,#betaBanner .beta-cta:focus-visible{background:var(--ivory);color:#092139}
+#betaDismiss{min-width:32px;width:32px;height:32px;padding:0;border-radius:50%;font-size:16px;color:#a9bed8}
+@media(max-width:420px){#betaBanner{padding:4px 5px 4px 12px;gap:6px;font-size:12.5px}}
 #pod button{position:fixed;left:0;top:0;min-width:0;height:auto;padding:0;margin:0;border:0;background:none;border-radius:50%;pointer-events:none;transition:none}
 #pod button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #world,#penPanel,#libPanel{position:fixed;z-index:5;right:max(var(--pad),env(safe-area-inset-right));top:calc(max(var(--vpad),env(safe-area-inset-top)) + 52px);width:392px;max-height:calc(100dvh - max(var(--vpad),env(safe-area-inset-top)) - 70px);overflow:auto;padding:18px 20px 20px;border:1px solid #ffefc53d;border-radius:20px;background:#071630f2;box-shadow:0 24px 80px #000a}
@@ -634,6 +641,11 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <div id="libList" class="calf-list"></div>
 </section>
 <div id="visit" role="status" hidden><span id="visitText">You're visiting a shared pod.</span><button id="visitBack">Back to mine</button><button id="visitKeep" class="main">Keep this one</button></div>
+<div id="betaBanner" role="region" aria-label="Mobile beta signup" hidden>
+ <span>Want the phone app?</span>
+ <a id="betaJoin" class="beta-cta" href="https://docs.google.com/forms/d/1nmvfr-mK_xFILt5ZkYCL3_MKlrTK8xdzAvBuhkT6rJg/viewform" target="_blank" rel="noopener">Join beta</a>
+ <button id="betaDismiss" type="button" aria-label="Dismiss beta invite">×</button>
+</div>
 <dialog id="sharing" aria-labelledby="shareTitle">
  <button class="close" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  <h2 id="shareTitle">Share your pod</h2>
@@ -649,7 +661,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <h3><label for="shareIn">Open a pod someone sent you</label></h3>
  <form class="line" id="openForm"><input id="shareIn" placeholder="Paste a link" autocomplete="off" spellcheck="false"><button>Open</button></form>
  <div class="foot"><p id="savedNote"></p><button id="fresh">Start a new pod</button></div>
- <div class="beta-bar"><span>Starwhale Stereo Beta</span><a id="betaFeedback" href="https://github.com/OramramLLC/starwhale-stereo/discussions" target="_blank" rel="noopener">Feedback &amp; mobile app waitlist →</a></div>
+ <div class="beta-bar"><span>Starwhale Stereo Beta</span><a id="betaFeedback" href="https://docs.google.com/forms/d/1nmvfr-mK_xFILt5ZkYCL3_MKlrTK8xdzAvBuhkT6rJg/viewform" target="_blank" rel="noopener">Join iOS &amp; Android beta →</a></div>
 </dialog>
 <noscript>Starwhale Stereo needs JavaScript to play.</noscript>
 <script>
@@ -752,6 +764,7 @@ function syncKeep(){
  if(!ready)return
  el('share').hidden=false
  el('visit').hidden=!visiting
+ if(visiting&&!el('betaBanner').hidden)el('betaBanner').hidden=true
  if(!visiting&&!saving)saving=setTimeout(save,500)
 }
 addEventListener('pagehide',save)
@@ -1481,6 +1494,27 @@ function startClipRec(){
 function toggleClipRec(){if(clipRec)stopClipRec();else startClipRec()}
 el('recBtn').onclick=toggleClipRec
 el('recPill').onclick=stopClipRec
+const betaDismissKey='starwhale-beta-dismissed'
+let betaDismissed=false,betaTimer=0,playSec=0
+try{betaDismissed=localStorage.getItem(betaDismissKey)==='1'}catch{}
+function dismissBeta(){
+ betaDismissed=true
+ if(betaTimer){clearInterval(betaTimer);betaTimer=0}
+ el('betaBanner').hidden=true
+ try{localStorage.setItem(betaDismissKey,'1')}catch{}
+}
+el('betaDismiss').onclick=dismissBeta
+el('betaJoin').onclick=dismissBeta
+if(!betaDismissed&&!hosted){
+ betaTimer=setInterval(()=>{
+  if(betaDismissed){clearInterval(betaTimer);betaTimer=0;return}
+  if(engine&&engine.started&&!engine.paused&&!document.hidden)playSec+=3
+  if(playSec>=90&&engine&&!engine.drawing&&!engine.studio&&!visiting&&el('recPill').hidden&&el('world').hidden&&el('penPanel').hidden&&el('libPanel').hidden&&!body.classList.contains('solo-open')&&!el('sharing').open){
+   el('betaBanner').hidden=false
+   clearInterval(betaTimer);betaTimer=0
+  }
+ },3000)
+}
 /* PWA_SW */
 </script>
 </body>
