@@ -3,6 +3,7 @@
 let keyTimeout=0,touch=null,sessionPoints=[]
 const holdTime=480
 const strokes=new Map()
+const touchHitRadius=()=>clamp(min(surface.clientWidth||390,surface.clientHeight||844)*.085,28,44)
 function syncPrimaryStroke(){
  let last=null
  for(const g of strokes.values())last=g
@@ -26,7 +27,7 @@ function press(ev){
  listen()
  if(touch){letGo()}
  // With no other fingers down, hold a calf to open its song. Tapping or dragging starts a solo phrase.
- const [px,py]=pos(ev),hitRadius=ev.pointerType==='touch'?54:42
+ const [px,py]=pos(ev),hitRadius=ev.pointerType==='touch'?touchHitRadius():42
  const hitStar=findHookStar(px,py,now(),hitRadius)
  const calf=strokes.size||draft||ev.button===2||hitStar?null:calfAt(ev.clientX,ev.clientY)
  if(calf){
@@ -46,7 +47,8 @@ function press(ev){
  startStroke(ev)
 }
 function triggerSoloStar({x,y,slot=null,deg=null,vel=.92,starUid=null,tint=null,kind='normal',tNow=now(),hold=true,touchHaptic=false,pointerKey='default',trail=draft}){
- const snapOff=music?.part?.softSnap?.(null,pointerKey)??max(0,tNow-(downbeat??tNow))
+ const snapOff=music?.part?.softSnap?music.part.softSnap(null,pointerKey):max(0,tNow-(downbeat??tNow))
+ if(snapOff===null)return null
  const at=downbeat!==null?downbeat+snapOff:tNow,barIdx=currentBarIdx(at)
  const resolvedDeg=slot!=null?resolveSlotDegree(slot,barIdx):deg!=null?clamp(Math.round(deg),0,15):nearestChordDegree(y,barIdx)
  const harm=effectiveHarm(),oct=effectiveOct()
@@ -64,7 +66,7 @@ function triggerSoloStar({x,y,slot=null,deg=null,vel=.92,starUid=null,tint=null,
 function startStroke(ev){
  if(keyboard)close(now())
  startBeat()
- const t=now(),[x,y]=pos(ev),hitRadius=ev.pointerType==='touch'?54:42,star=findHookStar(x,y,t,hitRadius)
+ const t=now(),[x,y]=pos(ev),hitRadius=ev.pointerType==='touch'?touchHitRadius():42,star=findHookStar(x,y,t,hitRadius)
  if(ev.button===2){
   if(strokes.size)return
   surface.setPointerCapture(ev.pointerId)
@@ -83,8 +85,12 @@ function startStroke(ev){
  const sx=star?star.x:x,sy=star?star.y:y,nowMs=performance.now()
  const firstIdx=trail.points.length
  const res=triggerSoloStar({x:sx,y:sy,slot:star?star.slot:null,vel:.92,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail})
+ if(!res){
+  if(!trail.points.length){trails=trails.filter(s=>s!==trail);if(trail===draft)draft=null}
+  return
+ }
  const g={
-  id:ev.pointerId,pointerType:ev.pointerType,trail,
+  id:ev.pointerId,pointerType:ev.pointerType,trail,startedOnHook:!!star,
   x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:nowMs,
   lastOpenMs:nowMs,lastOpenX:x,lastOpenY:y,vx:0,vy:0,wiggle:0,speed:.4,
   drawn:false,first:firstIdx,pitch:res.deg,rightChord:false,altOrbit:!!ev.altKey,began:t,
@@ -141,7 +147,7 @@ function move(ev){
  if(distPx>1.5&&distPx<36&&(dx*g.vx<0||dy*g.vy<0))g.wiggle=min(1,g.wiggle+.34)
  else g.wiggle*=exp(-dt*4.2)
  g.vx=dx;g.vy=dy;g.lx=ev.clientX;g.ly=ev.clientY;g.lt=nowMs
- const [x,y]=p,tNow=now(),hitRadius=ev.pointerType==='touch'?54:42
+ const [x,y]=p,tNow=now(),hitRadius=ev.pointerType==='touch'?touchHitRadius():42
  const crossed=crossedHookStars(g.px,g.py,x,y,tNow,hitRadius)
  g.px=x;g.py=y
  let triggered=false
@@ -150,12 +156,13 @@ function move(ev){
   if(nowMs-(g.starCooldowns.get(star.uid)??-1e9)<160)continue
   const vel=clamp(.64+.36*g.speed,.55,1)
   const res=triggerSoloStar({x:star.x,y:star.y,slot:star.slot,vel,starUid:star.uid,tint:star.tint,kind:star.kind,tNow,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail:g.trail})
+  if(!res)continue
   g.lastStarUid=star.uid;g.starCooldowns.set(star.uid,nowMs)
   g.pitch=res.deg;g.lastOpenMs=nowMs;g.lastOpenX=x;g.lastOpenY=y
   triggered=true
  }
  if(!crossed.length){
-  const nearAny=findHookStar(x,y,tNow,hitRadius*1.35)
+  const nearAny=findHookStar(x,y,tNow,hitRadius*(g.startedOnHook?2.0:1.35))
   if(!nearAny){
    g.lastStarUid=null
    const openDist=hypot((x-g.lastOpenX)*W,(y-g.lastOpenY)*H)
@@ -164,8 +171,10 @@ function move(ev){
     if(openDeg!==g.pitch){
      const vel=clamp(.60+.34*g.speed,.55,.96)
      const res=triggerSoloStar({x,y,deg:openDeg,vel,starUid:null,tint:null,tNow,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail:g.trail})
-     g.pitch=res.deg;g.lastOpenMs=nowMs;g.lastOpenX=x;g.lastOpenY=y
-     triggered=true
+     if(res){
+      g.pitch=res.deg;g.lastOpenMs=nowMs;g.lastOpenX=x;g.lastOpenY=y
+      triggered=true
+     }
     }
    }
   }
@@ -182,7 +191,7 @@ function release(e){
   letGo()
   if(!alreadyOpened&&e.type==='pointerup'){
    startBeat()
-   const t=now(),[x,y]=pos({clientX:tx,clientY:ty}),hitRadius=pt==='touch'?54:42,star=findHookStar(x,y,t,hitRadius)
+   const t=now(),[x,y]=pos({clientX:tx,clientY:ty}),hitRadius=pt==='touch'?touchHitRadius():42,star=findHookStar(x,y,t,hitRadius)
    triggerSoloStar({x:star?star.x:x,y:star?star.y:y,slot:star?star.slot:null,vel:.88,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:false,touchHaptic:pt==='touch',pointerKey:e.pointerId,trail:null})
    livePlay.active=strokes.size>0
   }

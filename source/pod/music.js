@@ -616,6 +616,7 @@ function studio(ac,bounce=false){
   }
   function softSnap(fromOff=null,key='default'){
    const tOff=max(0,fromOff??(ac.currentTime-zero))
+   if(lastSnaps.size>24)lastSnaps.clear()
    let lastSnapOff=lastSnaps.get(key)??-1
    if(!soloSnap){
     const target=max(tOff+.004,lastSnapOff>=tOff-.026?lastSnapOff+.03:tOff+.004)
@@ -632,13 +633,14 @@ function studio(ac,bounce=false){
     }
     if(nextSlot<Infinity)break
    }
-   if(prevSlot>=0&&tOff-prevSlot<=.032&&prevSlot>lastSnapOff+.02){
+   const pocket=min(.012,feelStep()*.12)
+   if(prevSlot>=0&&tOff-prevSlot<=pocket&&prevSlot>lastSnapOff+.02){
     lastSnaps.set(key,prevSlot)
     return tOff+.004
    }
    let target=nextSlot<=lastSnapOff+.02?nextSlotAfter(lastSnapOff+.02,soloFeel):nextSlot
-   const capHorizon=max(.30,feelStep()*2.1)
-   if(target>tOff+capHorizon)target=tOff+capHorizon
+   const maxAhead=max(feelStep()*6.5,.88)
+   if(target>tOff+maxAhead)return null
    lastSnaps.set(key,target)
    return target
   }
