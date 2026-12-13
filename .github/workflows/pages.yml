@@ -1,4 +1,4 @@
-name: Deploy Whalesong PWA to GitHub Pages
+name: Deploy Starwhale Stereo PWA to GitHub Pages
 
 on:
   push:
@@ -29,13 +29,14 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Build Whalesong bundles
+      - name: Build Starwhale Stereo bundles
         run: node source/build.cjs
 
       - name: Run unit tests
         run: |
           node source/test/code.test.cjs
           node source/test/answer.test.cjs
+          node source/test/instruments.test.cjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

@@ -269,6 +269,9 @@ dialog .main:hover,dialog .main:focus-visible{background:var(--ivory);color:#092
 dialog .close{position:absolute;right:14px;top:14px;padding:0;border-color:transparent}
 dialog .foot{margin-top:24px;padding-top:18px;border-top:1px solid #ffefc526;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 dialog .foot p{margin:0;flex:1 1 170px;font-size:14px}
+dialog .beta-bar{margin-top:14px;padding-top:12px;border-top:1px solid #ffefc51c;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#9fb4cf}
+dialog .beta-bar a{color:var(--gold);text-decoration:none;font-weight:600}
+dialog .beta-bar a:hover,dialog .beta-bar a:focus-visible{color:var(--ivory);text-decoration:underline}
 #shareNote{min-height:22px;margin:10px 0 0;color:var(--gold)}
 #visit{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(var(--vpad),env(safe-area-inset-top)) + 54px);display:flex;align-items:center;gap:6px;padding:4px 6px 4px 20px;border:1px solid #ffefc54d;border-radius:28px;background:#071630e6;max-width:calc(100vw - 20px);font-size:14px}
 #visit[hidden]{display:none}
@@ -646,6 +649,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <h3><label for="shareIn">Open a pod someone sent you</label></h3>
  <form class="line" id="openForm"><input id="shareIn" placeholder="Paste a link" autocomplete="off" spellcheck="false"><button>Open</button></form>
  <div class="foot"><p id="savedNote"></p><button id="fresh">Start a new pod</button></div>
+ <div class="beta-bar"><span>Starwhale Stereo Beta</span><a id="betaFeedback" href="https://github.com/OramramLLC/starwhale-stereo/discussions" target="_blank" rel="noopener">Feedback &amp; mobile app waitlist →</a></div>
 </dialog>
 <noscript>Starwhale Stereo needs JavaScript to play.</noscript>
 <script>
