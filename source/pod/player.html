@@ -657,8 +657,8 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 </script>
 <script>
 'use strict'
-// The page as it arrived, for saving a copy with a pod inside.
-const pristine='<!doctype html>\n'+document.documentElement.outerHTML
+// The page as it arrived, fetched lazily on HTTPS builds so phones avoid duplicating 8 MB in RAM.
+let pristine=location.protocol==='file:'?'<!doctype html>\n'+document.documentElement.outerHTML:''
 const el=id=>document.getElementById(id)
 let busy=false,engine
 const body=document.body
@@ -820,9 +820,13 @@ el('copy').onclick=async()=>{
  catch{field.focus();field.select();try{copied=document.execCommand('copy')}catch{}}
  el('shareNote').textContent=copied?'Copied. Paste it anywhere.':'Press Ctrl+C or ⌘C to copy the selected link.'
 }
-el('saveCopy').onclick=()=>{
+el('saveCopy').onclick=async()=>{
  const code=engine.code
  if(!code)return
+ if(!pristine){
+  try{const res=await fetch(location.href.split('#')[0]);if(res.ok)pristine=await res.text()}catch{}
+  if(!pristine)pristine='<!doctype html>\n'+document.documentElement.outerHTML
+ }
  // Only the head changes. The script below it mentions the same tag, and must stay whole.
  const cut=pristine.indexOf('</head>'),head=pristine.slice(0,cut).replace(/<meta name="whalesong-pod"[^>]*>\s*/,'')
  download(new Blob([head,'<meta name="whalesong-pod" content="',code,'">\n',pristine.slice(cut)],{type:'text/html'}),'My Starwhale Stereo pod.html')

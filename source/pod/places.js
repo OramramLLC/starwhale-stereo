@@ -34,9 +34,15 @@ function* paintScene(i){
 }
 function arrive(S){here=S;coming=null;[mx,my,mr]=S.place.light;water=S.place.water}
 function enter(S){
- // Three painted places are plenty to hold in memory.
+ // Hold 2 painted places on mobile (3 on desktop) and release evicted canvas GPU buffers at once.
+ const maxPainted=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?2:3
  painted.delete(S.i);painted.set(S.i,S)
- for(const [i,old] of painted)if(painted.size>3&&old!==here&&old!==coming&&old!==S)painted.delete(i)
+ for(const [i,old] of painted)if(painted.size>maxPainted&&old!==here&&old!==coming&&old!==S){
+  if(old.sky){old.sky.width=0;old.sky.height=0}
+  if(old.shore){old.shore.width=0;old.shore.height=0}
+  if(old.vessel&&old.vessel!==ship){old.vessel.width=0;old.vessel.height=0}
+  painted.delete(i)
+ }
  if(!here){arrive(S);return}
  if(S===(coming??here))return
  if(paused||reduced){arrive(S);render(now());return}

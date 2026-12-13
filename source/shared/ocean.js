@@ -3,6 +3,7 @@ let W=1600,H=1000,X=0,Y=0,S=1,D=253,scaleY=1,boatX=0,boatY=0
 let ripple=paper(1024,512),shade
 function frame(){
  const f=surface.getBoundingClientRect()
+ if(f.width<1||f.height<1)return
  let width=max(f.width,1),height=max(f.height,1)
  let s=min(2.5,max(devicePixelRatio,1520/width),2410/width,2048/height,sqrt(3500000/(width*height)))
  let tw=Math.round(s*width),th=Math.round(s*height)

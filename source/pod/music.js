@@ -276,7 +276,7 @@ function studio(ac,bounce=false){
   if(!bank[key])sample(name,spec?.dur,base)
   return {buf:bank[key],base}
  }
- if(!bounce){
+ if(!bounce&&!(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){
   const rest=[
    ...['guitar','kalimba','synth','horn','organ','flute','choir','kick','snare','rim','clap','hat','tom','conga','shaker'].map(n=>[n]),
    ...['silk','glass','key','bass','guitar','kalimba','synth','horn','organ','flute','choir']

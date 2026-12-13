@@ -9,7 +9,8 @@ const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted,groove:grooveCh
 const podExtras=()=>({last:cache,key:song?.key??null,world:world(),soloVoice,whaleHarm,soloOct,hookSet,soloSnap,soloFeel,pinnedHook:pinnedHook?{stars:pinnedHook.stars}:null})
 function clearPod(){
  music?.part?.soloRelease(true,true)
- livePlay.active=false;livePlay.energy=0;livePlay.hoverStar=null;hookPulses.clear()
+ livePlay.active=false;livePlay.energy=0;livePlay.hoverStar=null;livePlay.pointers.clear();hookPulses.clear()
+ strokes.clear();sessionPoints=[]
  orbitComet=null;lastTrace=[];pinnedHook=null
  if(edit)closeCalf()
  letGo()

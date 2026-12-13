@@ -69,7 +69,7 @@ function startStroke(ev){
   if(strokes.size)return
   surface.setPointerCapture(ev.pointerId)
   const pitch=star?star.deg:nearestChordDegree(y,currentBarIdx(t))
-  const g={id:ev.pointerId,trail:null,x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:performance.now(),vx:0,vy:0,wiggle:0,speed:.5,drawn:true,first:0,pitch,rightChord:true,began:t,lastHookIdx:star?.hookIdx??-1}
+  const g={id:ev.pointerId,pointerType:ev.pointerType,trail:null,x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:performance.now(),vx:0,vy:0,wiggle:0,speed:.5,drawn:true,first:0,pitch,rightChord:true,began:t,lastHookIdx:star?.hookIdx??-1}
   strokes.set(ev.pointerId,g);syncPrimaryStroke()
   livePlay.hover=true;livePlay.hx=x;livePlay.hy=y;livePlay.hpitch=pitch;livePlay.hoverStar=star
   triggerChord(pitch,x,star?.hookIdx??-1)
@@ -84,7 +84,7 @@ function startStroke(ev){
  const firstIdx=trail.points.length
  const res=triggerSoloStar({x:sx,y:sy,slot:star?star.slot:null,vel:.92,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail})
  const g={
-  id:ev.pointerId,trail,
+  id:ev.pointerId,pointerType:ev.pointerType,trail,
   x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:nowMs,
   lastOpenMs:nowMs,lastOpenX:x,lastOpenY:y,vx:0,vy:0,wiggle:0,speed:.4,
   drawn:false,first:firstIdx,pitch:res.deg,rightChord:false,altOrbit:!!ev.altKey,began:t,
@@ -194,7 +194,7 @@ function release(e){
  if(g.rightChord){
   strokes.delete(e.pointerId);livePlay.pointers.delete(e.pointerId);syncPrimaryStroke();return
  }
- if(e.type==='pointerup')move(e)
+ if(e.type==='pointerup'&&typeof e.clientX==='number')move(e)
  const tNow=now(),shortTap=!g.drawn&&(tNow-g.began)<.2,wantOrbit=g.altOrbit&&(sessionPoints.length>=2||g.trail?.points.length>=2)
  strokes.delete(e.pointerId)
  livePlay.pointers.delete(e.pointerId)
@@ -230,6 +230,15 @@ surface.addEventListener('contextmenu',e=>e.preventDefault())
 surface.addEventListener('pointerdown',press)
 surface.addEventListener('pointermove',move)
 for(const evt of ['pointerup','lostpointercapture','pointercancel'])surface.addEventListener(evt,release)
+window.addEventListener('pointerup',release)
+window.addEventListener('pointercancel',release)
+function reconcileTouches(e){
+ if(e.touches?.length)return
+ for(const [id,g] of [...strokes])if(g.pointerType==='touch')release({pointerId:id,type:e.type==='touchcancel'?'pointercancel':'pointerup'})
+ if(touch?.pointerType==='touch'){letGo();change()}
+}
+window.addEventListener('touchend',reconcileTouches,{passive:true})
+window.addEventListener('touchcancel',reconcileTouches,{passive:true})
 surface.addEventListener('pointerleave',()=>{
  livePlay.hover=false;livePlay.hoverStar=null
  if(held===null)aimX=aimY=0
@@ -300,14 +309,16 @@ function hint(){
 let lastStatus=''
 function tick(stamp){
  if(!surface.isConnected){music?.dispose();return}
- tendPainting()
- if(!paused&&(stamp-previous>=1000/45-1||stamp<previous)){
-  previous=stamp
-  const t=now()
-  if(!reduced||draft||autoEnd||touch||edit||pod.length||trails.some(s=>t<s.stop+36))render(t)
-  if(autoEnd&&t>=autoEnd)autoEnd=0
-  let currentStatus=status()+'|'+hint()
-  if(currentStatus!==lastStatus){lastStatus=currentStatus;change()}
- }
  raf=requestAnimationFrame(tick)
+ try{
+  tendPainting()
+  if(!paused&&(stamp-previous>=1000/45-1||stamp<previous)){
+   previous=stamp
+   const t=now()
+   if(!reduced||draft||autoEnd||touch||edit||pod.length||trails.some(s=>t<s.stop+36))render(t)
+   if(autoEnd&&t>=autoEnd)autoEnd=0
+   let currentStatus=status()+'|'+hint()
+   if(currentStatus!==lastStatus){lastStatus=currentStatus;change()}
+  }
+ }catch{}
 }
