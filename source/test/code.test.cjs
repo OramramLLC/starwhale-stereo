@@ -1,7 +1,7 @@
 // node source/test/code.test.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
 const {writeCode,readCode,findCode,codeCheck,codeDigits}=new Function(`
-const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(16),moods=Array(4),places=Array(6),fxNames=Array(8)
+const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(24),moods=Array(4),places=Array(7),fxNames=Array(10)
 ${fs.readFileSync(path.join(__dirname,'../pod/code.js'),'utf8')}
 return {writeCode,readCode,findCode,codeCheck,codeDigits}`)()
 let x=11;const R=()=>(x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296,I=n=>Math.floor(R()*n)
@@ -11,7 +11,7 @@ for(let k=0;k<4000;k++){
  const full=k%50===0,places=[0,1,2,3,4,5].sort(()=>R()-.5)
  const calves=Array.from({length:full?6:I(7)},(_,i)=>{
   const custom=R()<.5,bars=full?4:[1,2,4][I(3)]
-  return {custom,bars,voice:I(16),fx:I(64),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed:R()<.3,place:places[i],home:I(8),key:'k'+i,
+  return {custom,bars,voice:I(20),fx:I(64),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed:R()<.3,place:places[i],home:I(8),key:'k'+i,
    phrase:custom?tune(bars*16,full?bars*16:I(bars*8),false):tune(64,1+I(28),true),answer:custom?null:tune(64,1+I(28),true)}
  })
  const t=calves.length?I(calves.length):-1,notes=tune(64,1+I(12),true)
@@ -48,7 +48,7 @@ for(let k=0;k<500;k++){
  const emptyActive=k%25===0,places=[0,1,2,3,4,5].sort(()=>R()-.5)
  const mkCalf=(i,place,hushed)=>{
   const custom=R()<.5,bars=[1,2,4][I(3)]
-  return {custom,bars,voice:I(16),fx:I(64),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed,place,home:I(8),key:'k'+i,
+  return {custom,bars,voice:I(20),fx:I(64),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed,place,home:I(8),key:'k'+i,
    phrase:custom?tune(bars*16,I(bars*8),false):tune(64,1+I(24),true),answer:custom?null:tune(64,1+I(24),true)}
  }
  const calves=emptyActive?[]:Array.from({length:I(7)},(_,i)=>mkCalf(i,places[i],R()<.3))
@@ -82,7 +82,7 @@ for(let k=0;k<300;k++){
  const places=[0,1,2,3,4,5].sort(()=>R()-.5)
  const mkCalf=(i,place,hushed,forceFine)=>{
   const custom=forceFine||R()<.6,bars=[1,2,4][I(3)]
-  return {custom,bars,voice:forceFine?15:I(16),fx:I(256),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed,place,home:I(8),key:'k'+i,
+  return {custom,bars,voice:forceFine?[15,18,19][k%3]:I(20),fx:I(256),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed,place,home:I(8),key:'k'+i,
    phrase:forceFine?fineTune(bars,2+I(Math.min(60,bars*24))):custom?tune(bars*16,I(bars*8),false):tune(64,1+I(24),true),
    answer:custom?null:tune(64,1+I(24),true)}
  }
@@ -104,3 +104,24 @@ for(const c of fineCodes){
  assert.equal(readCode(c.slice(0,-1-I(5))),null)
 }
 console.log('ok',fineCodes.length,'v4 fine-drum pods. Average code',Math.round(fineSum/fineCodes.length),'characters, longest',fineMaxLen+'.','Typos caught',fineCaught+'/'+fineCodes.length)
+
+// Version 5 keeps fractional solo phrases, all three backing parts (even if
+// the user has switched back to a preset), and both new effect bits.
+const run=Array.from({length:128},(_,i)=>({j:i/2,p:i%16,d:1}))
+const dense=run.flatMap(({j})=>[0,2,12,14].map(p=>({j,p,d:1})))
+const part=(voice,phrase,place)=>({bars:4,voice,phrase,custom:true,place,home:0,octave:0,shift:0,
+   fx:768,amount:.7,hushed:false,tone:.5,answer:null})
+for(let groove=0;groove<4;groove++)for(const backing of [false,true]){
+ const world={root:2,mood:1,place:6,groove,backing}
+ const tracks=[15,20,23].map((v,slot)=>({...part(v,slot?run:dense,slot),slot,hushed:slot===2}))
+ const notes=run.slice(0,21).map(n=>({...n,d:.5}))
+ const song={bars:1,home:0,notes,spots:notes.map(()=>[0,1]),key:'solo'}
+ const calves=[part(22,run,0),{...part(21,notes,1),answer:notes,custom:false}]
+ const code=writeCode({calves,tracks,world,song,loop:true}),back=readCode(code)
+ assert.deepStrictEqual(back.tracks,tracks)
+ assert.deepStrictEqual(back.calves,calves)
+ assert.deepStrictEqual(back.song.notes,notes)
+ assert.deepStrictEqual(back.world,world)
+ assert.equal(findCode('https://example.com/#pod-'+code),code)
+}
+console.log('ok v5 mixed backing, muted tracks, half-steps, dense drum grids and FX')

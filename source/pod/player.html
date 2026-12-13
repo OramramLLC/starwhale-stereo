@@ -14,20 +14,24 @@
 <meta name="whalesong-home" content="%HOME%">
 <!-- PWA_HEAD -->
 <style>
-:root{color-scheme:dark;--ivory:#fff5db;--gold:#ffdc95;--pad:clamp(18px,3.2vw,60px);--vpad:clamp(16px,3.9vh,54px)}
+:root{color-scheme:dark;--ivory:#fff5db;--gold:#ffdc95;--pad:clamp(18px,2.8vw,60px);--vpad:clamp(16px,3vh,46px)}
 *{box-sizing:border-box}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;background:#02091b;color:var(--ivory);font:14px/1.4 "Segoe UI",Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #water{width:100%;height:100%;position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
 #water:focus{outline:none}
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right));pointer-events:none;transition:opacity .7s}
-header{top:0;padding-top:max(var(--vpad),env(safe-area-inset-top));padding-bottom:55px;background:linear-gradient(#010715a1,transparent)}
-footer{bottom:0;align-items:center;padding-bottom:max(var(--vpad),env(safe-area-inset-bottom));padding-top:78px;background:linear-gradient(transparent,#010817d9)}
-h1{font:400 clamp(15px,1.36vw,24px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:.36em;margin:0;text-shadow:0 1px 16px #010712}
+header{top:0;padding-top:max(var(--vpad),env(safe-area-inset-top));padding-bottom:54px;background:linear-gradient(#02091bce,transparent)}
+footer{bottom:0;padding-bottom:max(var(--vpad),env(safe-area-inset-bottom));padding-top:108px;background:linear-gradient(transparent,#01091aa6 53%,#020919e6)}
+h1{font:400 clamp(17px,1.56vw,26px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:.29em;margin:0;text-shadow:0 1px 16px #010712}
 .brand,nav,button,.left,.right,.legend{display:flex;align-items:center}
-.brand{gap:16px}
-.brand>svg{width:40px;height:40px;color:var(--gold)}
-nav,.left,.right{gap:7px}
+.brand{gap:13px;white-space:nowrap}
+.brand>svg{width:50px;height:50px;color:var(--gold)}
+#location{display:block;font-size:11.5px;line-height:1.2;letter-spacing:.08em;color:#ffd898;margin-top:5px;text-shadow:0 1px 4px #02091b}
+nav{gap:4px}
+nav button{color:#f8edd5;filter:drop-shadow(0 1px 4px #01091a)}
+nav button[aria-expanded=true]{background:#f9c78024;border-color:#ffe2a477;color:var(--gold)}
+.left,.right{gap:10px}
 #soloMenuBtn,.mobile-only,.drawer-head,.mobile-studio{display:none}
 #soloDrawer,.drawer-group,#studioMoreMenu{display:contents}
 #soloMenuBtn{gap:7px}
@@ -39,12 +43,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 button:hover,button:focus-visible{background:#ffd89620;color:#fff2bd;border-color:#fff6d551}
 button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.58;stroke-linejoin:round;stroke-linecap:round;fill:none}
 button:disabled{opacity:.48;cursor:wait}
-.hollow{padding:0 21px 0 18px;border-color:#ffefc585;background:#03102480;backdrop-filter:blur(8px)}
+.hollow{padding:0 18px;border-color:#ffdf9e68;background:#031227a6;white-space:nowrap}
 .hollow svg{width:16px;height:16px;stroke-width:1.75}
-.legend{position:absolute;left:50%;transform:translateX(-50%);min-height:44px;justify-content:center;text-shadow:0 1px 8px #050d25;white-space:nowrap;gap:18px}
-#hint{font:italic clamp(17px,1.32vw,23px)/1.3 Georgia,"Times New Roman",serif;letter-spacing:.015em}
-.glint{width:9px;height:9px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
-body.active header,body.active footer{opacity:.11}
+.legend{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 53px);width:max-content;max-width:calc(100% - 26px);min-height:38px;justify-content:center;text-align:center;text-shadow:0 1px 5px #030b1f,0 0 12px #02091b;gap:14px}
+.legend button{height:40px;color:var(--gold);padding-inline:11px}
+.legend button:hover{color:var(--ivory)}
+#hint{font:italic clamp(16px,1.28vw,22px)/1.25 Georgia,"Times New Roman",serif;letter-spacing:.02em}
+.glint{flex:none;width:9px;height:13px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+body.active footer,body.active header{opacity:0}
 body.active button{pointer-events:none}
 body.rest header,body.rest footer{opacity:0}
 body.rest:focus-within header:focus-within,body.rest:focus-within footer:focus-within{opacity:.6}
@@ -58,14 +64,31 @@ button[data-tip]:focus-visible::after{opacity:1}
 [hidden],.alt{display:none}
 .on .alt{display:block}
 .on .normal{display:none}
-@media(max-width:940px){
- .legend{gap:9px;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#beat,#phrase{background:linear-gradient(140deg,#fff0c7,#ffc671);border-color:#ffdf9e;color:#0a1c34;box-shadow:0 0 22px #ffbd5021,inset 0 0 0 2px #ffe5a944}
+#beat:hover,#phrase:hover{background:#fff2c9}
+#beat.on{box-shadow:none;background:#031024a6;color:var(--ivory);border-color:#ffefc585}
+#keepMelody{border-color:#ffd89299;color:var(--gold)}
+#editing:not([hidden]){display:flex;align-items:center;gap:3px}
+#editing .note-count{font:italic 18px Georgia,serif;margin-right:10px;font-variant-numeric:tabular-nums}
+footer .left button[data-tip]::after{left:0;right:auto}
+@media(min-width:1201px){
+ .drawer-row{display:flex;align-items:center}
+ .right{gap:clamp(6px,1vw,20px)}
+ .drawer-group+.drawer-group .drawer-row:before{content:'';width:1px;height:22px;background:linear-gradient(transparent,#f7da9f80 24% 76%,transparent);margin-right:clamp(6px,1vw,20px)}
+ #soloDrawer .hollow{font-size:13.5px;border-radius:10px;border-color:transparent;background:transparent;padding:0 clamp(9px,.9vw,17px)}
+ #soloDrawer .hollow:hover,#soloDrawer .hollow:focus-visible{color:var(--gold);background:#fff1cd14}
+ #soloDrawer .hollow[aria-pressed=true]{color:#8fe9ff;background:#58d8ff1f}
+ #soloDrawer .hollow#pinHookBtn[aria-pressed=true]{color:#f5c8ff;background:#f5c8ff1f}
+ .drawer-group:first-child .drawer-row{background:#0311248a;border-radius:24px;border:1px solid #95dfed40;padding-inline:4px}
+}
+@media(min-width:1201px) and (max-width:1300px){
+ .left,.right{gap:7px}
+ .left .hollow,#keepMelody{padding-inline:14px}
+ #soloDrawer .hollow{padding-inline:9px}
+}
+@media(max-width:1200px){
  body.solo-open .legend{display:none}
- #hint{font-size:16px}
- nav,.left{gap:4px}
- footer{gap:8px}
- footer .left #play{display:none}
- .left{flex:none}
+ footer{gap:6px}
  .right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:6px;overflow:visible;pointer-events:none}
  .right>button{flex:none}
  #soloMenuBtn:not([hidden]),.mobile-only:not([hidden]){display:inline-flex}
@@ -73,89 +96,59 @@ button[data-tip]:focus-visible::after{opacity:1}
  body.solo-open #soloDrawer{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 56px);max-height:62dvh;overflow:auto;padding:14px 14px 12px;border:1px solid #ffefc53d;border-radius:18px;background:#071630f5;backdrop-filter:blur(14px);box-shadow:0 20px 64px #000c;display:flex;flex-direction:column;gap:11px;pointer-events:auto;z-index:6}
  body.active #soloDrawer,body.rest #soloDrawer,body.writing #soloDrawer{display:none}
  .drawer-group{display:flex;flex-direction:column;gap:5px}
- .drawer-head{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#9fb4cf;margin:0 0 2px 2px}
+ .drawer-head{display:block;margin:0 0 2px 2px}
  .drawer-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
- #soloDrawer button{height:38px;font-size:13px;padding:0 13px}
+ #soloDrawer button{height:42px;font-size:13px;padding:0 13px}
  #soloDrawer button[aria-label]:not(.hollow){padding:0 12px}
+ #soloDrawer .drawer-head{color:var(--gold);font:400 15px Georgia,serif;text-transform:none;letter-spacing:.02em}
 }
-@media(max-width:790px){
- .legend{bottom:calc(var(--vpad) + 41px)}
- .left{gap:6px}
- .brand{gap:9px}
- .brand>svg{width:32px;height:32px}
- h1{letter-spacing:.25em}
- footer{padding-top:97px}
- header{padding-top:max(10px,env(safe-area-inset-top))}
-}
-@media(max-width:460px){
- .brand>svg{display:none}
- h1{letter-spacing:.22em;font-size:14px}
- .hollow{padding:0 15px}
- .glint{display:none}
- .legend{max-width:99%}
- nav{gap:0}
-}
-@media(max-width:360px){:root{--pad:9px}#hint{font-size:14px}h1{font-size:13px}}
-@media(max-height:530px) and (orientation:landscape){
- :root{--vpad:8px;--pad:16px}
- header{padding-top:5px}
- .legend{bottom:auto}
- .glint{display:none}
- #hint{font-size:14px}
-}
-@media(max-height:530px) and (max-width:710px) and (orientation:landscape){.legend{display:none}}
-.legend{gap:12px}
-.legend button{height:40px;color:var(--gold);padding-inline:11px}
-.legend button:hover{color:var(--ivory)}
-.legend .note-count{font-variant-numeric:tabular-nums}
-.left{gap:10px}
-.hollow{white-space:nowrap}
-#beat{background:var(--ivory);border-color:var(--ivory);color:#0d233b}
-#beat:hover{background:#ffe3aa}
-#beat.on{background:#03102480;color:var(--ivory);border-color:#ffefc585}
-#phrase{background:var(--gold);border-color:var(--gold);color:#092139}
-#phrase:hover{background:var(--ivory)}
-#editing:not([hidden]){display:flex;align-items:center;gap:3px}
-#editing .note-count{font:italic 18px Georgia,serif;margin-right:10px}
-body.active footer,body.active header{opacity:.18}
-footer{padding-top:66px}
-footer .left button[data-tip]::after{left:0;right:auto}
-@media(max-width:1030px){
- .legend{bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 54px)}
- .glint{display:block}
- footer{padding-top:103px}
- .left,.right{gap:5px}
-}
-@media(max-width:625px){
- :root{--pad:14px;--vpad:16px}
- .left,.right{gap:3px}
- .hollow{padding-inline:12px;gap:6px;font-size:13px}
- footer{background:linear-gradient(transparent,#010817e0 78%)}
- #play,#phrase{padding-inline:11px}
- #play svg,#phrase svg{display:none}
- .legend{display:flex;gap:8px}
+@media(min-width:641px){#soloDrawer #playMobile{display:none}}
+@media(max-width:640px){
+ :root{--pad:12px;--vpad:14px}
+ nav,.left{gap:0}
+ .brand{gap:8px}
+ .brand>svg{width:36px;height:36px}
+ h1{font-size:15px;letter-spacing:.21em}
+ #location{letter-spacing:0;font-size:10px}
+ #placeTempo{display:none}
+ footer .left #play{display:none}
+ .legend{gap:9px}
  .legend button{height:44px}
+ .hollow{padding-inline:13px;gap:6px;font-size:13px}
+ #hint{font-size:16px}
+ #phrase svg{display:none}
+}
+@media(max-width:488px){
+ .brand>svg{display:none}
+ :root{--pad:9px}
+ h1{letter-spacing:.16em;font-size:14px}
+ .hollow{padding-inline:11px}
+ #location{letter-spacing:.02em}
+ #placeKey,#placeTempo{display:none}
 }
 @media(max-width:409px){
  :root{--pad:8px}
- .left,.right{gap:0}
- .left{gap:4px}
- .hollow{padding-inline:10px;font-size:13px}
- .glint{display:none}
- #beat svg{display:none}
+ #beat svg,.glint{display:none}
+ .hollow{padding-inline:9px;font-size:12px}
+ .right{gap:4px}
+ h1{font-size:12px;letter-spacing:.13em}
 }
-@media(max-width:345px){
- .hollow,#play,#phrase{padding-inline:8px;font-size:12px}
+@media(max-width:375px){
+ .brand>svg{display:block}
+ .brand>div{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
-@media(orientation:landscape) and (max-height:530px) and (min-width:760px){
- .legend{display:flex;bottom:auto;gap:5px}
- .glint{display:none}
- .hollow{padding-inline:12px;font-size:13px}
- footer{padding-top:52px}
+@media(max-width:345px){.hollow{padding-inline:7px}.left,.right{gap:3px}}
+@media(max-height:550px) and (orientation:landscape){
+ :root{--vpad:6px;--pad:12px}
+ .brand>svg{height:34px;width:34px}
+ #location,.glint{display:none}
+ .legend{bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 42px)}
+ #hint{font-size:14px}
+ footer{padding-top:71px}
 }
-@media(orientation:landscape) and (max-height:530px) and (max-width:759px){
- .legend{display:flex;bottom:calc(var(--vpad) + 39px)}
- #idleHint{display:none}
+@media(max-height:550px) and (min-width:760px) and (max-width:1200px){
+ .legend{bottom:max(var(--vpad),env(safe-area-inset-bottom));max-width:32vw;min-height:44px}
+ .left .hollow{padding-inline:12px}
 }
 #loop[aria-pressed=true],#whaleHarm[aria-pressed=true],#penSnap[aria-pressed=true],#soloOct[aria-pressed=true],#orbitBtn[aria-pressed=true]{color:#8fe9ff;background:#58d8ff1f;border-color:#8fe9ff66}
 #loop[aria-pressed=false],#whaleHarm[aria-pressed=false],#penSnap[aria-pressed=false],#soloOct[aria-pressed=false],#orbitBtn[aria-pressed=false],#pinHookBtn[aria-pressed=false]{opacity:.72}
@@ -163,7 +156,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
 #soloVoiceBtn{gap:7px}
 #soloDot{width:9px;height:9px;border-radius:50%;background:rgb(var(--solo,109,236,255));box-shadow:0 0 8px rgb(var(--solo,109,236,255));flex:none}
 #studio{--voice:109,236,255;position:fixed;left:0;right:0;bottom:0;padding:34px max(var(--pad),env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));background:linear-gradient(transparent,#010817f2 34px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center}
-#studio[hidden]{display:none}
+#studio[hidden],#studio .row[hidden],#studio .set[hidden]{display:none}
 #studio .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;width:100%}
 #studio .set{display:flex;align-items:center;gap:4px}
 #studio .name{font-size:13px;color:#c9d6e8;margin-right:5px}
@@ -171,8 +164,27 @@ footer .left button[data-tip]::after{left:0;right:auto}
 #studio .small{width:44px;padding:0}
 #panes{width:100%;min-height:98px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center}
 #panes>[hidden]{display:none!important}
-#voices{display:grid;grid-template-columns:repeat(8,auto);gap:4px;max-width:100%;padding:3px}
-#voices button{gap:8px;justify-content:flex-start}
+#voices{display:grid;grid-template-columns:repeat(12,auto);gap:4px;max-width:100%;padding:3px}
+#voices button{gap:7px;justify-content:flex-start}
+@media(min-width:701px) and (max-width:1150px) and (min-height:531px){
+ #voices{grid-template-columns:repeat(8,auto)}
+}
+#studio #songPen[hidden],#studio #songHome[hidden],#studio #drumBar [hidden]{display:none!important}
+#studio #drumPages[hidden]{display:none!important}
+@media(max-height:530px) and (orientation:landscape){
+ #studio #drumBar{justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
+ #studio #drumBar .set,#studio #drumBar select{flex:none}
+ #studio #effects{justify-content:flex-start;overflow-x:auto}
+ #studio #fxList,#studio #fxPresets{flex:none}
+}
+@media(min-width:701px) and (max-width:1060px){
+ #studio #voices button{padding:0 max(5px,calc(4vw - 29px));gap:5px;font-size:13px}
+ #voices{overflow-x:auto;justify-content:safe center}
+}
+@media(min-width:701px) and (max-width:850px){
+ #studio #voices button{font-size:12px;gap:3px}
+ #studio #voices i{width:6px;height:6px}
+}
 #effects{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
 #effects .set{flex-wrap:wrap;justify-content:center}
 #effects output{min-width:0}
@@ -270,7 +282,8 @@ body.writing #visit,body.active #visit{display:none}
 #penPanel{width:420px}
 #libPanel{width:430px}
 #world[hidden],#penPanel[hidden],#libPanel[hidden]{display:none}
-#world h2,#penPanel h2,#libPanel h2{font:600 14px/1.3 "Segoe UI",Arial,sans-serif;margin:18px 0 8px}
+#world,#penPanel,#libPanel,dialog{border-color:#eac98b54;background:linear-gradient(145deg,#0f2b43fa,#06142dfa 60%,#0a1228fc);box-shadow:0 24px 80px #010616ad,inset 0 0 0 4px #020c1e50}
+#world h2,#penPanel h2,#libPanel h2{color:var(--gold);font:400 20px/1.2 Georgia,serif;margin:18px 0 8px}
 #world h2:first-of-type,#penPanel h2:first-of-type,#libPanel h2:first-of-type{margin-top:0;padding-right:40px}
 #world .close,#penPanel .close,#libPanel .close{position:absolute;right:10px;top:7px;padding:0}
 #podBtn .badge,#libBtn .badge{position:absolute;top:5px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--gold);color:#092139;font:700 10.5px/16px "Segoe UI",Arial,sans-serif;text-align:center}
@@ -320,7 +333,37 @@ body.writing #visit,body.active #visit{display:none}
 .calf-btns{display:flex;align-items:center;gap:4px;flex:none}
 .calf-btns button{min-width:0;height:32px;padding:0 9px;font-size:12px;border-color:#ffefc533;border-radius:16px}
 .calf-btns button.danger:hover,.calf-btns button.danger:focus-visible{background:#ff6b7826;border-color:#ff8f9988;color:#ffd0d4}
-#places{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#world{width:min(458px,calc(100vw - 16px))}
+#places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#places button:last-child{grid-column:span 2}
+#places button:last-child img{aspect-ratio:3.12}
+#backingPanel{margin-top:16px;padding:13px 0 14px;border-block:1px solid #a7dcec2e}
+#backHeader{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#backHeader strong{font:400 20px/1.2 Georgia,serif;color:var(--gold);flex:1}
+#backHeader button{min-width:62px;height:30px;font-size:12px;padding:0 12px;border-color:#a7dcec40}
+#backToggle::before{content:"";display:block;background:#b2c0d2;width:7px;height:7px;border-radius:50%}
+#backToggle[aria-pressed=true]{color:#95f4d8;border-color:#74e2d366}
+#backToggle[aria-pressed=true]::before{background:#82fcd4;box-shadow:0 0 8px #75fadbaa}
+#grooves,#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#grooves button,#tracks button{min-width:0;font-size:12.5px;line-height:1.2;white-space:normal;padding:5px;border:1px solid #9dcce038;border-radius:12px;height:auto;min-height:40px}
+#grooves button:last-child{grid-column:1/-1;min-height:34px;gap:6px}
+#grooves button[aria-pressed=true]{background:#ffedb717;border-color:#efd098;color:#ffe5aa}
+#tracks[hidden]{display:none}
+#tracks:not([hidden]){margin-top:7px}
+#tracks button{display:grid;gap:3px;color:#aff6e5;background:#6cf9d90c}
+#tracks small{font-size:11px;color:#c4d4ef}
+#backNote{color:#c1d7ea;font-size:12px;line-height:1.35;margin:9px 0 0}
+#world #keyHead{margin:14px 0 8px}
+#places button{min-width:0;white-space:normal}
+@media(max-width:460px){
+ #world #places button{font-size:11px}
+ #grooves button,#tracks button{font-size:11.5px}
+ #places{gap:5px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #places button:last-child{grid-column:span 1}
+ #places button:last-child img{aspect-ratio:1.5}
+}
 #places button{display:block;height:auto;padding:0 0 7px;border-radius:12px;border:1px solid #ffefc52e;overflow:hidden;font-size:12.5px;letter-spacing:0}
 #places button small{display:block;font-size:10.5px;color:#9fb4cf;margin-top:2px;font-weight:400}
 #places img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;margin-bottom:7px}
@@ -344,7 +387,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 @media(max-height:530px) and (orientation:landscape){
  #world,#penPanel,#libPanel{top:8px;bottom:auto;right:max(8px,env(safe-area-inset-right));left:auto;width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:12px 16px}
  #world h2{margin:10px 0 6px}
- #places{grid-template-columns:repeat(6,1fr);gap:6px}
+ #places{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
  #places button{font-size:11px;padding-bottom:5px}
  #places img{margin-bottom:4px}
  #roots{grid-template-columns:repeat(12,1fr);gap:3px}
@@ -363,8 +406,14 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 <div id="pod" role="group" aria-label="Your pod"></div>
 <header>
  <div class="brand">
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="23" ry="7" transform="rotate(-31 24 24)"/><path d="M24 1Q25 21 35 24Q25 25 24 47Q23 26 13 24Q23 21 24 1" fill="currentColor" stroke-width=".5"/><circle cx="10" cy="15" r="1.8" fill="currentColor"/></svg>
-  <h1>WHALESONG</h1>
+  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true">
+   <circle cx="28" cy="27" r="20" stroke-dasharray="1 3"/>
+   <path d="M12 17A18 18 0 0 1 44 17M10 29Q11 40 22 44M46 29Q45 40 34 44"/>
+   <path d="M28 6Q29 15 35 16Q29 17 28 25Q27 17 21 16Q27 15 28 6M2 15C12 23 24 18 28 30C32 18 44 23 54 15C49 34 33 28 28 42C23 28 7 34 2 15Z" fill="currentColor" stroke="none"/>
+   <path d="M7 20Q17 27 22 26M49 20Q39 27 34 26" stroke="#1a3651"/>
+   <path d="M3 42Q10 38 18 42T34 42T52 42M14 47Q21 45 26 48T41 47"/>
+  </svg>
+  <div><h1>WHALESONG</h1><span id="location"><span id="placeName"></span><span id="placeKey"></span><span id="placeTempo"></span></span></div>
  </div>
  <nav aria-label="Playback and display">
   <button id="libBtn" aria-label="Saved pods" aria-expanded="false" aria-controls="libPanel" data-tip="Saved pods · O">
@@ -375,7 +424,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.3"/><circle cx="16.5" cy="7" r="1.9"/><circle cx="12" cy="16.5" r="2.4"/><path d="M9 9.2 14.7 7.6M8.2 10l2.7 4.4M15.4 8.6l-2.3 5.8"/></svg>
    <span id="podBadge" class="badge" hidden></span>
   </button>
-  <button id="scene" aria-label="Place and key" aria-expanded="false" aria-controls="world" data-tip="Place and key">
+  <button id="scene" aria-label="Place, backing and key" aria-expanded="false" aria-controls="world" data-tip="Place, backing and key">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 19 9 8.500l4.200 6.700L16 11l5.500 8Z"/><circle cx="17.500" cy="5.800" r="2.300"/></svg>
   </button>
   <button id="share" aria-label="Save and share your pod" data-tip="Save and share" hidden>
@@ -421,7 +470,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
    <div class="drawer-group">
     <span class="drawer-head">Solo &amp; sky hooks</span>
     <div class="drawer-row">
-     <button id="soloVoiceBtn" class="hollow" aria-label="Solo voice" data-tip="Solo voice · 1–7 or Q/E"><i id="soloDot"></i><span id="soloVoiceName">Whale</span></button>
+     <button id="soloVoiceBtn" class="hollow" aria-label="Solo voice" data-tip="Solo voice · Q/E to cycle · 1–9 or 0"><i id="soloDot"></i><span id="soloVoiceName">Whale</span></button>
      <button id="hookSetBtn" class="hollow" data-tip="Switch sky hooks · N">Hooks · Drift</button>
      <button id="feelBtn" class="hollow" data-tip="Rhythm feel · T">1/16</button>
     </div>
@@ -471,8 +520,11 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <div class="set" role="group" aria-label="Bar range" id="drumPages" hidden>
    <button data-page="0" aria-pressed="true">Bars 1–2</button>
    <button data-page="1">Bars 3–4</button>
+   <button data-page="2" hidden></button>
+   <button data-page="3" hidden></button>
   </div>
   <div class="set" role="group" aria-label="Drum beat presets" id="drumBeats"><span class="name">Beats</span></div>
+  <select id="drumKit" class="studio-select mobile-studio" aria-label="Drum kit"></select>
   <select id="drumPresetSelect" class="studio-select mobile-studio" aria-label="Drum beat preset"></select>
  </div>
  <div id="panes">
@@ -511,11 +563,20 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <button id="done">Back to the pod</button>
  </div>
 </section>
-<section id="world" aria-label="Place and key" hidden>
+<section id="world" aria-label="Place, backing and key" hidden>
  <button class="close" id="worldClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  <h2>Place</h2>
  <div id="places" role="group" aria-label="Place"></div>
- <h2>Key</h2>
+ <div id="backingPanel">
+  <div id="backHeader"><strong>Backing</strong>
+   <button id="hearGroove">Listen</button>
+   <button id="backToggle" aria-label="Backing track" aria-pressed="true">On</button>
+  </div>
+  <div id="grooves" role="group" aria-label="Backing track"></div>
+  <div id="tracks" role="group" aria-label="Edit backing loops" hidden></div>
+  <p id="backNote" role="status"></p>
+ </div>
+ <h2 id="keyHead">Key</h2>
  <div id="roots" role="group" aria-label="Key"></div>
  <div id="moods" role="group" aria-label="Mood"></div>
  <p id="scaleNotes" role="status"></p>
@@ -606,6 +667,10 @@ function message(s){el('hint').textContent=s}
 function sync(){
  if(!engine)return
  const n=engine.count,s=engine.status(),active=engine.playing
+ const place=engine.placeMeta[engine.place]
+ el('placeName').textContent=place.name
+ el('placeKey').textContent=' · '+engine.tuning.name
+ el('placeTempo').textContent=' · '+place.bpm+' BPM'
  body.classList.toggle('active',engine.drawing)
  el('beat').classList.toggle('on',engine.started&&!engine.paused)
  el('beatname').textContent=!engine.started?'Start beat':engine.paused?'Resume':'Pause'
@@ -634,9 +699,9 @@ function sync(){
  el('whaleHarm').hidden=!!n;el('whaleHarm').setAttribute('aria-pressed',engine.whaleHarm)
  syncPod();syncPen();syncLib();syncStudio();syncWorld();syncKeep()
  message(busy?'Rendering music…':audioError?'Audio unavailable':engine.hint||({
-   Ready:visiting?'A shared pod. Press Start beat to hear it.':engine.pod.length||engine.song?'Your pod is here. Press Start beat to hear it.':(isTouch?'Tap Start beat, then trace the sky hooks.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.'),
-   Groove:isTouch?'Trace sky hooks · hold a calf to edit.':'Trace sky hooks (◇ Anchor · ◎ Bloom · ☄ Comet) · N hooks · T feel · C orbit · B pin.',
-   Paused:'Paused',Calling:'The call',Answering:'The echo',Duet:'Tideline',Drawing:isTouch?'Trace across glowing hooks to solo.':'Trace across hooks · Alt+drag to orbit · Shift for harmony.'
+   Ready:visiting?'Start the beat to hear this pod.':engine.pod.length||engine.song?'Start the beat to hear your pod.':'Draw a melody through the stars',
+   Groove:engine.pod.length?'Hold a calf to edit its song':engine.canKeep?'Keep your melody as a calf':isTouch?'Trace the glowing stars':'Trace the stars · Hold Shift for harmony',
+   Paused:'Paused',Calling:'The call',Answering:'The echo',Duet:'Tideline',Drawing:'Trace the stars'
  })[s]||'')
 }
 const calves=new Map()
@@ -672,7 +737,7 @@ function readShelf(){
 function save(){
  clearTimeout(saving);saving=0
  if(!ready||!engine||visiting)return
- const code=engine.code,{root,mood,place}=engine.world,record=code||root!==2||mood||place||engine.soloVoice||engine.whaleHarm||engine.soloOct||engine.hookSet||!engine.soloSnap||engine.soloFeel||engine.hasPinnedHook?JSON.stringify({code,...engine.extras}):''
+ const code=engine.code,{root,mood,place,groove,backing}=engine.world,record=code||root!==2||mood||place||groove||!backing||engine.soloVoice||engine.whaleHarm||engine.soloOct||engine.hookSet||!engine.soloSnap||engine.soloFeel||engine.hasPinnedHook?JSON.stringify({code,...engine.extras}):''
  if(record===lastSaved)return
  try{
   if(record)localStorage.setItem(shelf,record);else localStorage.removeItem(shelf)
@@ -852,7 +917,22 @@ function syncWorld(){
  const {root,mood,notes,name}=engine.tuning,names=engine.roots(mood)
  ;[...el('roots').children].forEach((b,i)=>{b.textContent=names[i]})
  pressed('places',engine.place);pressed('roots',root);pressed('moods',mood)
- const pm=engine.placeMeta[engine.place],text=engine.painting?'Painting the new place…':`${name} · ${pm.bpm} BPM ${pm.groove}: ${notes.join('  ')}`
+ const pm=engine.placeMeta[engine.place],{groove,backing}=engine.world
+ const playing=engine.started&&!engine.paused,own=groove===3
+ el('hearGroove').textContent=playing?'Pause':engine.started?'Resume':'Listen'
+ el('backToggle').setAttribute('aria-pressed',backing)
+ el('backToggle').textContent=backing?'On':'Off'
+ ;[...el('grooves').children].forEach((b,i)=>{b.textContent=pm.grooves[i]})
+ pressed('grooves',groove)
+ el('tracks').hidden=!own
+ if(own)engine.tracks.forEach((t,i)=>{
+  const b=el('tracks').children[i]
+  b.firstElementChild.textContent=t.name
+  b.lastElementChild.textContent=t.hushed?'Hushed':t.notes?'Edit · '+t.notes+(t.notes===1?' note':' notes'):'+ Write'
+ })
+ const note=!backing?'Only your pod and soloist play. Your backing is saved.':own?'Choose a loop to write. All three play alongside your six calves.':'Choose a groove to hear it with your pod.'
+ if(el('backNote').textContent!==note)el('backNote').textContent=note
+ const text=engine.painting?'Painting the new place…':name+' · '+pm.bpm+' BPM · '+notes.join('  ')
  if(el('scaleNotes').textContent!==text)el('scaleNotes').textContent=text
  const list=readLibrary().filter(x=>x.meta.place===engine.place)
  const sig=JSON.stringify([engine.place,list.map(x=>[x.id,x.name,x.code])])
@@ -1094,7 +1174,10 @@ function showPane(name,fromUser=false){
   if(p!=='drumBar')el(p).hidden=p!==activePane
  }
  syncStudioChrome()
- if(engine?.studio)setStage()
+ if(engine?.studio){setStage();revealVoice()}
+}
+function revealVoice(){
+ if(engine.studio&&!el('voices').hidden)el('voices').children[engine.studio.voice]?.scrollIntoView({block:'nearest',inline:'center'})
 }
 function syncStudio(){
  const q=engine.studio,id=q?.id??null
@@ -1105,28 +1188,37 @@ function syncStudio(){
   if(q){
    showSoloDrawer(false);showWorld(false);showPen(false);showLib(false)
    studioMoreOpen=false;mobilePaneOpen=false
-   el('drumTab').hidden=!q.isKit
+   el('drumTab').hidden=false
    if(isMobileStudio())showPane(q.isKit?'drumBar':'voices',false)
    else showPane(activePane==='drumBar'?'voices':activePane,false)
-   setStage();el('water').focus({preventScroll:true});el('voices').children[q.voice]?.scrollIntoView({block:'nearest',inline:'center'})
+   setStage();el('water').focus({preventScroll:true})
   }
   else{const b=calves.get(opener);if(b&&opener===was){placePod();b.focus()}else el('water').blur();opener=null}
  }
  if(!q)return
- el('drumTab').hidden=!q.isKit
- if(!q.isKit&&activePane==='drumBar')showPane('voices',false)
+ el('drumTab').textContent=q.isKit?'Drums':'Grid'
+ el('drumBeats').hidden=!q.isKit
+ el('drumPresetSelect').hidden=!q.isKit
+ el('drumKit').hidden=!q.isKit
+ el('songPen').hidden=el('songHome').hidden=q.slot!=null
+ el('done').textContent=q.slot!=null?'Back to track':'Back to the pod'
  el('studio').style.setProperty('--voice',engine.voices[q.voice].tint)
- el('drumBar').hidden=!q.isKit
+ el('drumBar').hidden=false
+ if(q.isKit)el('drumKit').value=String(q.voice)
  ;[...el('drumGrid').querySelectorAll('[data-grid]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grid===q.grid))
- el('drumPages').hidden=!(q.bars===4&&q.grid===.5)
- ;[...el('drumPages').querySelectorAll('[data-page]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===q.page))
+ el('drumPages').hidden=q.pages===1
+ ;[...el('drumPages').querySelectorAll('[data-page]')].forEach((b,i)=>{
+  b.hidden=i>=q.pages
+  b.textContent=q.pages===q.bars?'Bar '+(i+1):i?'Bars 3–4':'Bars 1–2'
+  b.setAttribute('aria-pressed',i===q.page)
+ })
  ;[...el('voices').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.voice))
  document.querySelectorAll('[data-bars]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bars===q.bars))
  el('octave').textContent=['Low','Mid','High'][q.octave+1]
  el('lower').disabled=q.octave<0;el('higher').disabled=q.octave>0
  el('tone').value=q.tone;el('amount').value=q.amount
  const on=[...el('fxList').children].filter((b,i)=>{const v=!!(q.fx>>i&1);b.setAttribute('aria-pressed',v);return v}).length
- const presetVals=[0,(1<<6)|(1<<4),(1<<7)|(1<<3)|(1<<5),(1<<1)|(1<<4),(1<<0)|(1<<2)|(1<<7),(1<<6)|(1<<7)|(1<<5)]
+ const presetVals=engine.fxMasks
  const matchedPreset=presetVals.indexOf(q.fx)
  ;[...el('fxPresets').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===matchedPreset))
  el('fxPresetSelect').value=matchedPreset>=0?String(matchedPreset):''
@@ -1135,21 +1227,36 @@ function syncStudio(){
  el('songHush').textContent=q.hushed?'Wake':'Hush'
  el('songPen').disabled=engine.pen.length>=engine.penMax
  el('songPause').textContent=engine.paused?'Resume':'Pause'
- const text=q.cursor||(q.isKit?'Tap or drag rows to program drums · switch to 1/32 for snare & hat rolls.':q.notes?'Tap or drag to add stars. Tap one to remove it.':'Tap or drag in the sky to write its song.')
+ const kitHint=engine.voices[q.voice].detail+' · 1/32 for rolls'
+ const text=q.cursor||(q.slot!=null?'My track · Loop '+(q.slot+1)+' · '+engine.voices[q.voice].name:q.isKit?kitHint:q.notes?'Tap or drag to add stars. Tap one to remove it.':'Tap or drag in the sky to write its song.')
  if(el('studioHint').textContent!==text)el('studioHint').textContent=text
 }
 setInterval(()=>{if(el('pod').contains(document.activeElement))placePod()},120)
 engine=nightSea(el('water'),{change:sync,first:[location.hash,readShelf()?.code,readShelf()?.world,document.querySelector('[name=whalesong-pod]')?.content].filter(Boolean),status:()=>{audioError=true;sync()}})
 engine.voices.forEach((v,i)=>{
  const b=document.createElement('button'),dot=document.createElement('i')
+ if(v.kit)el('drumKit').append(Object.assign(document.createElement('option'),{value:String(i),textContent:v.name}))
+ if(v.detail)b.title=v.detail
  dot.style.setProperty('--tint',v.tint);b.append(dot,v.name);b.onclick=()=>engine.setVoice(i);el('voices').append(b)
 })
+el('drumKit').onchange=e=>engine.setVoice(+e.target.value)
 engine.soloVoices.forEach((v,i)=>{
  const b=document.createElement('button'),dot=document.createElement('i')
+ b.title=(engine.voices[v.id].detail??v.name)+(i<10?' · '+((i+1)%10):'')
  b.style.setProperty('--tint',v.tint);b.append(dot,v.name);b.onclick=()=>engine.setSoloVoice(i);el('soloVoices').append(b)
 })
 document.querySelectorAll('[data-bars]').forEach(b=>b.onclick=()=>engine.setBars(+b.dataset.bars))
 const choice=(box,label,run)=>{const b=document.createElement('button');b.append(label);b.onclick=run;el(box).append(b);return b}
+el('hearGroove').onclick=()=>engine.transport()
+el('backToggle').onclick=()=>engine.selectBacking(engine.world.groove,!engine.world.backing)
+engine.placeMeta[0].grooves.forEach((_,i)=>choice('grooves','',()=>{
+ engine.selectBacking(i,true)
+ if((i!==3||engine.tracks.some(t=>t.notes))&&(!engine.started||engine.paused))engine.transport()
+}))
+engine.tracks.forEach((_,i)=>{
+ const b=choice('tracks','',()=>engine.editTrack(i))
+ b.append(document.createElement('span'),document.createElement('small'))
+})
 engine.places.forEach((name,i)=>{
  const b=choice('places',name,()=>switchWorld(i)),img=new Image(),sub=document.createElement('small')
  sub.textContent=engine.placeMeta[i].bpm+' BPM'
@@ -1188,11 +1295,16 @@ el('songClear').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.clea
 el('songHush').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.hush(engine.studio.id)}
 el('songPen').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.park(engine.studio.id)}
 el('songHome').onclick=()=>{studioMoreOpen=false;syncStudioChrome();engine.sendHome(engine.studio.id)}
-el('done').onclick=()=>{studioMoreOpen=false;mobilePaneOpen=false;engine.done()}
+function leaveStudio(){
+ const track=engine.studio?.slot!=null
+ studioMoreOpen=false;mobilePaneOpen=false;engine.done()
+ if(track)showWorld(true)
+}
+el('done').onclick=leaveStudio
 el('loop').onclick=()=>engine.loop(!engine.looping)
 wakeUp()
 new ResizeObserver(()=>{if(engine.studio)setStage()}).observe(el('studio'))
-addEventListener('resize',()=>{if(!isMobileStudio()&&activePane==='drumBar')showPane('voices',false);else syncStudioChrome();if(engine.studio)setStage()})
+addEventListener('resize',()=>{if(innerWidth>1200)showSoloDrawer(false);if(!isMobileStudio()&&activePane==='drumBar')showPane('voices',false);else syncStudioChrome();if(engine.studio){syncStudio();setStage();revealVoice()}})
 sync()
 el('play').onclick=()=>engine.playing?engine.silenceShow():engine.play()
 el('phrase').onclick=()=>engine.submit()
@@ -1210,7 +1322,7 @@ el('full').onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>toggle('full',!!document.fullscreenElement,document.fullscreenElement?'Exit full screen':'Full screen',' · Shift+F'))
 function studioKey(e){
  const onPage=!el('studio').contains(e.target),move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
- if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();engine.done();return true}
+ if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();leaveStudio();return true}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();engine.undoSong();return true}
  if(move&&onPage){e.preventDefault();engine.cursor(...move);return true}
  if(e.key==='Enter'&&onPage&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)engine.toggle();return true}
@@ -1218,6 +1330,7 @@ function studioKey(e){
 }
 window.addEventListener('keydown',e=>{
  if(e.altKey||el('sharing').open)return
+ if(e.target instanceof HTMLSelectElement&&e.key!=='Escape')return
  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement){
   if(e.key==='Escape'){e.preventDefault();e.target.blur();showWorld(false);showPen(false);showLib(false)}
   return
@@ -1232,7 +1345,7 @@ window.addEventListener('keydown',e=>{
  let key=e.key.toLowerCase(),k='asdfghjkl'.indexOf(key)
  if(k>=0&&key!=='f'){engine.key(k);return}
  if(key==='f'&&!e.shiftKey){engine.key(3);return}
- if(key>='1'&&key<='7'&&!engine.studio){engine.setSoloVoice(+key-1);return}
+ if(/^[0-9]$/.test(key)&&!engine.studio){engine.setSoloVoice((+key+9)%10);return}
  if(key==='q'&&!engine.studio){engine.setSoloVoice((engine.soloVoice+engine.soloVoices.length-1)%engine.soloVoices.length);return}
  if(key==='e'&&!engine.studio){engine.setSoloVoice((engine.soloVoice+1)%engine.soloVoices.length);return}
  if(key==='n'&&!engine.studio){engine.setHookSet((engine.hookSet+1)%engine.hookSets.length);return}

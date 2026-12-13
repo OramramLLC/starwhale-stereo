@@ -128,6 +128,11 @@ function vessel(){
  mark(c,'M2 -117 Q-53 -57 -51 -23 Q-15 -33 2 -22 Q-6 -62 2 -117Z',linear(c,-33,-104,2,-20,'#fee69b','#f6a652','#d44c24','#ffcf6e'),'#722929',1)
  mark(c,'M11 -109 Q50 -53 49 -30 L11 -21 Q16 -64 11 -109Z',linear(c,32,-31,12,-91,'#9d221c','#f75924','#ffd771'),'#9a3d20',1)
  for(let i=1;i<6;i++)mark(c,'M1 -116 Q'+(-53+i*7.7)+' -61 '+(-52+i*9)+' -25',null,'rgba(94,32,45,.32)',.86)
+ // Twin curls and a guidestar sewn into the sail.
+ mark(c,'M-43 -29 Q-38 -53 -1 -107 Q-5 -69 -2 -32 Q-19 -37 -43 -29Z',null,'#ffd57b',1.2)
+ mark(c,'M-19 -76 Q-18 -58 -9 -55 Q-18 -52 -19 -38 Q-20 -52 -30 -55 Q-20 -58 -19 -76Z','#fff5bb')
+ ring(c,-19,-55,8.8,'#fff4b8',1.05)
+ mark(c,'M15 -32 Q23 -33 26 -39 C31 -50 17 -51 20 -43 C21 -40 25 -41 24 -44 M14 -28 Q30 -27 35 -41 Q39 -48 43 -40',null,'#ffdb87',1.2)
  mark(c,'M7 -125 Q-6 -132 -17 -125 T-41 -123 Q-24 -106 -10 -117 L6 -117Z','#da4028')
  mark(c,'M-50 -23 Q-13 -33 3 -22 L-51 -22',null,'#f8b356',1.4)
  mark(c,'M7 -10 L8 -22 L-22 -22 L-23 -10Z',ink)
@@ -161,7 +166,16 @@ function sailing(c,t,a,vessel=ship,shown=1){
   c.fillStyle=rgb(gold,(1-f)*(.38+.31*cos(t*2+i*50)))
   c.fillRect(sin(i*7.8+t*1.56)*(28+20*f)+3,11+f*91,14-6*cos(i),1.46)
  }
- if(!under)line(c,-90,8,92,8,linear(c,-90,8,92,8,rgb(ice,0),rgb(lemon,.76),rgb(ice,0)),1.6)
+ if(!under){
+  // Wake in long, broken ellipses, brightest just beneath the lantern.
+  for(let j=0;j<5;j++){
+   const u=(j*.2+t*.115)%1,r=74+100*u
+   c.beginPath()
+   c.ellipse(5,8,r,4+15*u,0,-.08,PI+.2)
+   c.strokeStyle=linear(c,-r,8,r,8,rgb(ice,0),rgb(lemon,(1-u)*.7),rgb(gold,.02))
+   c.lineWidth=1+u;c.stroke()
+  }
+ }
  for(let [p,v,b,r] of embers){
   let u=(v+t*.074)%1,w=1-u
   let px=46+p*(16+146*u)+24*cos(t*.47+b)*u,py=-34-u*265

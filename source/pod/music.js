@@ -19,10 +19,12 @@ const worldKicks={
 }
 function groove(n,show){
  const b=show?n:2+n%8,light=show&&(n===0||n===10||n>17)
- const style=show?'lake':(places[wanted]?.style??'lake')
+ const style=places[wanted]?.style??'lake',variant=variation(style)
  const patterns=worldKicks[style]??worldKicks.lake
  let kicks=light?(n===0?[0,10]:[0]):patterns[(b+floor(b/4))%patterns.length]
- return {b,light,kicks,force:show?pulse[n]:1,style}
+ if(variant)kicks=variant.kick
+ if(!backingOn||grooveChoice===ownMix)kicks=[]
+ return {b,light,kicks,force:show?pulse[n]:1,style,variant}
 }
 function applyWorldGroove(placeIdx,liveSwitch=false,opts={}){
  const p=places[placeIdx]??places[0]
@@ -33,7 +35,7 @@ function applyWorldGroove(placeIdx,liveSwitch=false,opts={}){
   orbitComet=null
   const t=now()
   downbeat=t
-  for(const c of pod){c.cursor=0;c.busy=0;c.debut=-1;c.heard=[]}
+  for(const c of [...pod,...tracks]){c.cursor=0;c.busy=0;c.debut=-1;c.heard=[]}
   if(song){song.from=0;song.heard=[]}
   music.launch(t,false);songLevel=null
   if(!paused)music.part?.pump()
@@ -42,7 +44,7 @@ function applyWorldGroove(placeIdx,liveSwitch=false,opts={}){
 }
 function studio(ac,bounce=false){
  const rand=seed(3918),sr=ac.sampleRate
- const bank={},master=ac.createGain(),dcCut=ac.createBiquadFilter(),lim=ac.createDynamicsCompressor()
+ const acoustic=instruments(ac),bank={},master=ac.createGain(),dcCut=ac.createBiquadFilter(),lim=ac.createDynamicsCompressor()
  const output=ac.createGain(),verb=ac.createConvolver(),verbIn=ac.createBiquadFilter(),verbDamp=ac.createBiquadFilter(),wet=ac.createGain()
  if(!bounce&&silent)output.gain.value=0
  const delay=ac.createDelay(1),tone=ac.createBiquadFilter(),fb=ac.createGain(),echo=ac.createStereoPanner()
@@ -61,14 +63,23 @@ function studio(ac,bounce=false){
  delay.delayTime.value=beat*.75;tone.frequency.value=3200;fb.gain.value=.31;echo.pan.value=.46
  delay.connect(tone);tone.connect(fb);fb.connect(delay);tone.connect(echo);echo.connect(master);fb.connect(verbIn)
  dcCut.type='highpass';dcCut.frequency.value=32;dcCut.Q.value=.5
- master.gain.value=1.12;master.connect(dcCut);dcCut.connect(lim);lim.connect(output);output.connect(ac.destination)
+ // Stacked downbeats can outrun the compressor attack. Leave small signals
+ // linear and round just the peaks before playback, streaming or WAV export.
+ const headroom=ac.createGain(),ceiling=ac.createWaveShaper()
+ headroom.gain.value=.5
+ ceiling.curve=Float32Array.from({length:4097},(_,i)=>{
+  const x=(i/1024-2)*.94
+  return abs(x)<=.73?x:Math.sign(x)*(.73+.22*Math.tanh((abs(x)-.73)/.22))
+ })
+ master.gain.value=1.12;master.connect(dcCut);dcCut.connect(lim);lim.connect(headroom)
+ headroom.connect(ceiling);ceiling.connect(output);output.connect(ac.destination)
  lim.threshold.value=-8.5;lim.knee.value=10;lim.ratio.value=3.8;lim.attack.value=.004;lim.release.value=.16
  let pass=null,timer=null,accompanying=false
  const sampleSpec={
   kick:{dur:.55,norm:.94},snare:{dur:.34,stereo:1,norm:.94},rim:{dur:.26,norm:.94},clap:{dur:.39,stereo:1,norm:.94},hat:{dur:.16,norm:.94},
-  brush:{dur:.35,norm:.94},shell:{dur:.44,norm:.94},click:{dur:.15,norm:.94},wash:{dur:1.82,norm:0},lift:{dur:1.2,norm:0},
-  bass:{dur:1.96,base:35,norm:.94},key:{dur:1.84,base:64,stereo:1,norm:.9},harp:{dur:2.6,base:69,stereo:1,norm:.9},
-  glass:{dur:1.5,base:76,norm:.9},silk:{dur:6.3,base:59,stereo:1,norm:.9},marimba:{dur:1.5,base:62,norm:.9},
+  shell:{dur:.44,norm:.94},click:{dur:.15,norm:.94},wash:{dur:1.82,norm:0},lift:{dur:1.2,norm:0},
+  bass:{dur:1.96,base:35,norm:.94},key:{dur:1.84,base:64,stereo:1,norm:.9},
+  glass:{dur:1.5,base:76,norm:.9},silk:{dur:6.3,base:59,stereo:1,norm:.9},
   guitar:{dur:2.8,base:57,norm:.9},kalimba:{dur:1.9,base:69,norm:.9},synth:{dur:2.8,base:69,stereo:1,norm:.9},
   horn:{dur:3.4,base:57,norm:.9},organ:{dur:3.4,base:60,stereo:1,norm:.9},flute:{dur:3.4,base:76,norm:.9},
   choir:{dur:3.6,base:64,stereo:1,norm:.9},tom:{dur:.52,norm:.94},conga:{dur:.38,norm:.94},shaker:{dur:.19,norm:.94}
@@ -80,7 +91,7 @@ function studio(ac,bounce=false){
   for(let i=0;i<len;i++){const n=r()*2-1;z=.45*z+.55*n;d[i]=z*exp(-14*i/rate)*min(1,i/40)}
   return b
  })()
- // The drum skins, wood, bells and doubled strings are synthesized once per zone and repitched cleanly.
+ // The electronic kit and synthesized voices each keep their own buffer cache.
  function sample(name,seconds,midi){
   const spec=sampleSpec[name]??{dur:seconds??1.5,norm:.9}
   const dur=seconds??spec.dur,f=hz(midi??spec.base??69),rate=min(44100,sr),len=Math.ceil(rate*dur)
@@ -131,9 +142,6 @@ function studio(ac,bounce=false){
      a=(m*.11+x*.58+.3*(n-y))*exp(-52*t)*min(1,t*1600)
      break
     }
-    case 'brush':
-     a=(x*.51+.38*(n-y))*exp(-16*t)*min(1,t*92)
-     break
     case 'shaker':{
      const grain=.35+.65*sin(PI*clamp((t%.045)/.045))**2
      a=(x*.48+.42*(n-y))*grain*exp(-18*t)*min(1,t*220)
@@ -166,22 +174,6 @@ function studio(ac,bounce=false){
      b=(body+.32*sin(p*.9982+.18))*exp(-2.65*t)
      break
     }
-    case 'harp':{
-     p=TAU*f*t;let hL=0,hR=0
-     for(let h=1;h<=7&&maxH(h);h++){
-      const w=1/pow(h,1.45)*exp(-t*(1.4+h*1.6)),ph=h*p*(1+(h%2?.001:-.001))+h*.2
-      const s=w*sin(ph)
-      hL+=s*(h%2?1.08:.92);hR+=s*(h%2?.92:1.08)
-     }
-     const plk=.11*(y-l)*exp(-85*t)
-     a=(hL*.82+.2*sin(p*.9981+.11)*exp(-2*t))+plk
-     b=(hR*.82+.2*sin(p*1.0019+.23)*exp(-2*t))+plk
-     break
-    }
-    case 'marimba':
-     p=TAU*f*t
-     a=sin(p)*exp(-5*t)+(maxH(4)?.36*sin(3.98*p)*exp(-18*t):0)+(maxH(9)?.12*sin(9.15*p)*exp(-44*t):0)+.11*y*exp(-95*t)
-     break
     case 'guitar':{
      const N=max(16,Math.round(rate/f)),k=i%N,damp=clamp(.4993-.000006*max(0,f-110),.496,.4993)
      if(!i)string=Float32Array.from({length:N},()=>{const v=r()*2-1;return pluck=mix(pluck,v,.52)})
@@ -268,10 +260,11 @@ function studio(ac,bounce=false){
   }
   return bank[key]=buf
  }
- const core=['kick','snare','rim','clap','hat','brush','shell','click','wash','lift','bass','key','harp','glass','silk','marimba']
+ const core=['shell','click','wash','lift','bass','key','glass','silk']
  for(const name of core)sample(name)
  // Other instruments and register zones are built gently in the background, or at once if needed sooner.
  function recording(name,midi,zones){
+  if(midi!=null&&takes[name])return acoustic.pitched(name,midi)
   const spec=sampleSpec[name]
   if(midi==null||!zones?.length){
    if(!bank[name])sample(name,spec?.dur)
@@ -285,8 +278,8 @@ function studio(ac,bounce=false){
  }
  if(!bounce){
   const rest=[
-   ...['guitar','kalimba','synth','horn','organ','flute','choir','tom','conga','shaker'].map(n=>[n]),
-   ...['harp','silk','glass','key','bass','marimba','guitar','kalimba','synth','horn','organ','flute','choir']
+   ...['guitar','kalimba','synth','horn','organ','flute','choir','kick','snare','rim','clap','hat','tom','conga','shaker'].map(n=>[n]),
+   ...['silk','glass','key','bass','guitar','kalimba','synth','horn','organ','flute','choir']
     .flatMap(n=>{const b=sampleSpec[n].base;return (n==='bass'?[28,47]:[b-12,b+12]).map(z=>[n,z])})
   ]
   const next=()=>{
@@ -303,6 +296,27 @@ function studio(ac,bounce=false){
   let bus=ac.createGain(),room=ac.createGain(),taps=ac.createGain()
   bus.connect(master);room.connect(verbIn);taps.connect(delay)
   let zero=ac.currentTime+(bounce?0:.042),until=show?50:Infinity,next=0,events=[],retired=false,landed=false,tonic=5
+  // Independent dry, room and echo sends keep the pod playing through a
+  // backing change. Only rescore backing notes yet to start on this clock.
+  const sends=level=>[bus,room,taps].map(dest=>{
+   const g=ac.createGain();g.gain.value=level;g.connect(dest);return g
+  })
+  const custom=sends(useTracks()?1:0)
+  let bed=sends(backingOn&&grooveChoice!==ownMix?1:0),choice=grooveChoice,cutIn=-Infinity
+  function mixBacking(){
+   const fadeTo=(group,v)=>group.forEach(g=>g.gain.setTargetAtTime(v,ac.currentTime,.016))
+   fadeTo(custom,useTracks()?1:0)
+   if(choice===grooveChoice){fadeTo(bed,backingOn&&choice!==ownMix?1:0);return}
+   fadeTo(bed,0);choice=grooveChoice
+   if(choice===ownMix)return
+   bed=sends(backingOn?1:0)
+   cutIn=ac.currentTime-zero+.005
+   for(let i=max(0,floor(cutIn/bar));i<next;i++){
+    accompanying=!barAt(i)[1]
+    arrange(i,true)
+   }
+   accompanying=false;cutIn=-Infinity
+  }
   // The key in force at a moment of the groove.
   const keyed=n=>bounce?tuning:tuningAt(n),scaleAt=at=>keyed(floor(at/bar+1e-4)).scale
   if(!bounce)tuned=[{from:-Infinity,...tuning}]
@@ -310,18 +324,20 @@ function studio(ac,bounce=false){
   const podBus=ac.createGain(),podRoom=ac.createGain(),podTaps=ac.createGain(),seats=new Map()
   podBus.connect(bus);podRoom.connect(room);podTaps.connect(taps)
   // The calf being written to is heard a little above the others.
-  let nave=null
-  // The long reverb is only built when a calf first asks for it.
-  function hall(){
-   if(nave)return nave
+  const halls=new Map()
+  // Build a separate long reverb only when a backing part needs one, so
+  // turning off a track mutes its Cathedral send as well as its dry sound.
+  function hall(c){
+   const dest=c.slot!=null?custom[0]:podBus
+   if(halls.has(dest))return halls.get(dest)
    const long=ac.createBuffer(2,floor(sr*5.2),sr),r=seed(77),v=ac.createConvolver(),warm=ac.createBiquadFilter(),g=ac.createGain()
    for(let j=0;j<2;j++){
     const a=long.getChannelData(j);let x=0
     for(let i=0;i<a.length;i++){const t=i/sr;x=mix(x,2*r()-1,.2+.4*exp(-t*1.6));a[i]=x*exp(-1.05*t)*smooth(.004,.09,t)*smooth(5.2,4.4,t)}
    }
    v.buffer=long;warm.type='highpass';warm.frequency.value=170;g.gain.value=.8
-   nave=warm;warm.connect(v);v.connect(g);g.connect(podBus)
-   return nave
+   halls.set(dest,warm);warm.connect(v);v.connect(g);g.connect(dest)
+   return warm
   }
   const soloBus=ac.createGain(),soloRoom=ac.createGain(),soloTaps=ac.createGain()
   soloBus.connect(bus);soloRoom.connect(room);soloTaps.connect(taps)
@@ -330,21 +346,24 @@ function studio(ac,bounce=false){
   soloLead.connect(soloLeadRoom);soloLeadRoom.connect(room)
   soloLead.connect(soloLeadTaps);soloLeadTaps.connect(taps)
   let outlet=null
+  // Keep low drums near the middle. Let the close mics spread across the stereo field.
+  const position=c=>[-.62,.62,.28,-.34,.44,-.16][c.place]*(podVoices[c.voice].kit||podVoices[c.voice].center<50?.14:1)
   function seat(c){
    if(!seats.has(c.id)){
-    const V=podVoices[c.voice],pan=[-.62,.62,.28,-.34,.44,-.16][c.place]
+    const V=podVoices[c.voice],pan=position(c)
     const g=ac.createGain(),p=ac.createStereoPanner(),soft=ac.createBiquadFilter(),sheen=ac.createBiquadFilter()
     const roomSend=ac.createGain(),tapSend=ac.createGain()
     g.gain.value=c.hushed?0:1;p.pan.value=pan
     sheen.type='highshelf';sheen.frequency.value=2300;soft.Q.value=.4
     roomSend.gain.value=V.space??.62;tapSend.gain.value=V.echo??.15
     g.connect(soft);soft.connect(sheen)
-    const rack=fxRack(ac,c,hall,zero,bounce,pan);sheen.connect(rack.enter);rack.leave.connect(p)
+    const rack=fxRack(ac,c,()=>hall(c),zero,bounce,pan);sheen.connect(rack.enter);rack.leave.connect(p)
     const solo=edit?.calf===c&&!bounce
-    p.connect(solo?soloBus:podBus)
-    p.connect(roomSend);roomSend.connect(solo?soloRoom:podRoom)
-    p.connect(tapSend);tapSend.connect(solo?soloTaps:podTaps)
-    seats.set(c.id,{g,p,soft,sheen,roomSend,tapSend,rack,nodes:[g,soft,sheen,p,roomSend,tapSend]});tint(c,0)
+    const routes=c.slot!=null?custom:solo?[soloBus,soloRoom,soloTaps]:[podBus,podRoom,podTaps]
+    p.connect(routes[0])
+    p.connect(roomSend);roomSend.connect(routes[1])
+    p.connect(tapSend);tapSend.connect(routes[2])
+    seats.set(c.id,{g,p,soft,sheen,roomSend,tapSend,rack,strokes:{},nodes:[g,soft,sheen,p,roomSend,tapSend]});tint(c,0)
    }
    return seats.get(c.id).g
   }
@@ -358,13 +377,14 @@ function studio(ac,bounce=false){
   function revoice(c){
    const s=seats.get(c.id);if(!s)return
    const V=podVoices[c.voice],t=ac.currentTime
+   s.p.pan.setTargetAtTime(position(c),t,.025)
    if(bounce){s.roomSend.gain.value=V.space??.62;s.tapSend.gain.value=V.echo??.15}
    else{s.roomSend.gain.setTargetAtTime(V.space??.62,t,.04);s.tapSend.gain.setTargetAtTime(V.echo??.15,t,.04)}
   }
   function refit(c){
    const s=seats.get(c.id);if(!s)return
    const old=s.rack,t=ac.currentTime
-   s.rack=fxRack(ac,c,hall,zero,bounce,[-.62,.62,.28,-.34,.44,-.16][c.place])
+   s.rack=fxRack(ac,c,()=>hall(c),zero,bounce,position(c))
    s.rack.leave.gain.setValueAtTime(0,t);s.rack.leave.gain.linearRampToValueAtTime(1,t+.04)
    s.sheen.connect(s.rack.enter);s.rack.leave.connect(s.p)
    s.sheen.disconnect(old.enter);old.leave.gain.setTargetAtTime(0,t,.16)
@@ -405,20 +425,30 @@ function studio(ac,bounce=false){
    const lift=c.shift+12*c.octave,m=S[n.p]+lift,prev=S[before.p]+lift,f=hz(m)
    const t=max(zero+at,ac.currentTime+.004)
    if(V.kit){
-    const [name,vol,lowR,highR,kPan]=V.kit[floor(n.p/2)],src=ac.createBufferSource(),g=ac.createGain(),pan=ac.createStereoPanner()
+    const [low,high,vol,lowR,highR,kPan]=V.kit[floor(n.p/2)]
+    const src=ac.createBufferSource(),g=ac.createGain(),pan=ac.createStereoPanner()
+    const dest=seat(c),s=seats.get(c.id),upper=n.p%2
     const accent=n.j%1?.62:n.j%4===0?1:n.j%4===2?.86:.72,jitter=sin(n.j*12.9898+n.p*78.233+c.id*37.719)
     const vel=vol*V.level*level*accent*(1+.05*jitter)
-    src.buffer=recording(name)
-    src.playbackRate.value=(n.p%2?highR:lowR)*2**(c.octave*.28)*(1+.012*jitter)
-    g.gain.value=vel;pan.pan.value=kPan
-    if(name==='hat'&&n.p%2===0){
+    let name=upper?high:low
+    if(!V.electronic&&accent<.8){
+     if(name==='snare')name='ghost'
+     if(name==='hat')name='tip'
+    }
+    src.buffer=V.electronic?recording(name):acoustic.strike(name,s.strokes)
+    src.playbackRate.value=(upper?highR:lowR)*2**(c.octave*.28)*(1+.012*jitter)
+    g.gain.value=name==='ghost'?vel*.76:vel;pan.pan.value=kPan
+    const shortHat=V.electronic&&low==='hat'&&!upper
+    if(shortHat){
      g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.0001,t+.062)
     }
-    src.connect(g);g.connect(pan);pan.connect(seat(c));src.start(t)
-    if(name==='hat'&&n.p%2===0)src.stop(t+.07)
+    if(low==='hat')hatPedal(s,name,src,g,t)
+    src.connect(g);g.connect(pan);pan.connect(dest);src.start(t)
+    if(shortHat)src.stop(t+.07)
     return
    }
-   const d=max(.1,n.d*step*(last?.86:.94)),end=t+d+V.fall*(last?1.5:1)
+   const span=stepTime(n.j+n.d)-stepTime(n.j),rapid=n.d<=1&&!last
+   const d=max(.024,span*(last?.86:.94)),end=t+d+(rapid?min(V.fall,span*2.25):V.fall*(last?1.5:1))
    const accent=first?1:n.j%4===0?.94:n.j%4===2?.84:.74
    const reg=clamp(1.06-(m-64)*.0055,.82,1.12)
    const env=ac.createGain(),e=env.gain,v=V.level*level*accent*reg
@@ -448,7 +478,10 @@ function studio(ac,bounce=false){
    }else env.connect(dest)
    e.setValueAtTime(0,t);e.linearRampToValueAtTime(v,t+min(V.rise,d*.4))
    e.linearRampToValueAtTime(v*.8,t+d);e.exponentialRampToValueAtTime(.00004,end)
-   if(V.sample){
+   if(V.electric){
+    const src=electric(ac,V.electric,m,t,V.electric==='growl'?3:2)
+    src.connect(env);src.start(t);src.stop(end+.02)
+   }else if(V.sample){
     const {buf,base}=recording(V.sample,m,V.zones),src=ac.createBufferSource()
     const drift=sin(n.j*9.7+n.p*31.3+c.id*17.1)*1.8
     src.buffer=buf;src.playbackRate.value=2**((m-base)/12);src.detune.value=drift
@@ -476,7 +509,7 @@ function studio(ac,bounce=false){
   // Written songs are scheduled just ahead of the playhead, so a new star sounds on this pass.
   function singWritten(){
    const time=ac.currentTime-zero,horizon=time+.17
-   for(const c of pod){
+   for(const c of useTracks()?[...pod,...tracks]:pod){
     if(c.leaving!==null||!(c.custom||edit?.calf===c))continue
     const from=max(c.cursor,time-.03)
     if(from>=horizon)continue
@@ -488,7 +521,7 @@ function studio(ac,bounce=false){
       const at=n*bar+stepTime(p.j-offset)
       if(at<from||at>=horizon||(edit?.calf===c&&edit.skip?.j===p.j&&(edit.skip.p==null||edit.skip.p===p.p)&&time<edit.skip.until))return
       croonNote(c,c.phrase,i,at,1,c.bars*16)
-      c.heard.push({t:origin+at,p:p.p})
+      c.heard.push({t:origin+at,p:p.p});if(c.slot!=null&&c.heard.length>48)c.heard.shift()
      })
     }
     c.cursor=horizon
@@ -513,10 +546,30 @@ function studio(ac,bounce=false){
     e.exponentialRampToValueAtTime(.00002,t+max(hold,attack+.002)+rel)
    }
   }
-  function sound(name,time,level,rate=1,pan=0,space=0,hold=0,tail=.08,delay=0,attack=.001){
-   if(!bank[name])sample(name)
-   let src=ac.createBufferSource(),t=zero+time
-   src.buffer=bank[name];src.playbackRate.value=rate
+  const rhythm={}
+  function sound(name,time,level,rate=1,pan=0,space=0,hold=0,tail=.08,delay=0,attack=.001,speed){
+   if(time<cutIn)return
+   const t=zero+time
+   if(['wobble','growl','surge','laser'].includes(name)){
+    const src=electric(ac,name,60+12*Math.log2(rate),t,speed??(name==='growl'?3:hold>beat?2:4))
+    channel(src,t,level,pan,space,delay,attack,hold,tail);src.start(t);src.stop(t+hold+tail+.015)
+    return
+   }
+   const src=ac.createBufferSource()
+   if(takes[name]?.[0].root!=null){
+    const midi=(name==='harp'?69:name==='marimba'?62:60)+12*Math.log2(rate)
+    const {buf,base}=acoustic.pitched(name,midi)
+    src.buffer=buf;rate=tune(midi,base)
+   }else{
+    // Preserve the existing grooves and balance close-miked hits under a live calf.
+    if(name==='snare')level*=1.3
+    if(name==='kick')level*=1.1
+    if(name==='brush')name='loose'
+    if(name==='hat'){if(level<.035)name='tip';level*=1.25}
+    if(name==='tom')name=rate>1?'rack':'floor'
+    src.buffer=takes[name]?acoustic.strike(name,rhythm):recording(name)
+   }
+   src.playbackRate.value=rate
    channel(src,t,level,pan,space,delay,attack,hold,tail)
    src.start(t)
    if(hold)src.stop(t+hold+tail+.015)
@@ -551,6 +604,7 @@ function studio(ac,bounce=false){
   }
   let heldSolo=null,lastSnapOff=-1,lastSoloOnset=0
   function feelSlotsInBar(n,feel=soloFeel){
+   if(feel===3)return Array.from({length:32},(_,j)=>n*bar+stepTime(j/2))
    if(feel===1)return Array.from({length:8},(_,j)=>n*bar+j*(beat/2))
    if(feel===2)return Array.from({length:12},(_,j)=>n*bar+j*(beat/3))
    return Array.from({length:16},(_,j)=>n*bar+stepTime(j))
@@ -558,7 +612,7 @@ function studio(ac,bounce=false){
   function nextSlotAfter(minOff,feel=soloFeel){
    const b0=max(0,floor(minOff/bar))
    for(let n=b0;n<=b0+2;n++)for(const s of feelSlotsInBar(n,feel))if(s>minOff)return s
-   return minOff+(feel===1?beat/2:feel===2?beat/3:step)
+   return minOff+feelStep(feel)
   }
   function softSnap(fromOff=null){
    const tOff=max(0,fromOff??(ac.currentTime-zero))
@@ -588,13 +642,16 @@ function studio(ac,bounce=false){
   }
   function soloVoiceNote(voiceIdx,midi,x,vel,sustained,atTime=null){
    const V=podVoices[voiceIdx],t=max(atTime!==null?zero+atTime:ac.currentTime+.003,ac.currentTime+.002)
-   const f=hz(midi),plucked=[1,7,9].includes(voiceIdx),cap=sr*.42
+   if(V.electric&&V.center<50)midi-=24
+   const f=hz(midi),plucked=V.filter==='pluck',cap=sr*.42
    const env=ac.createGain(),e=env.gain,pan=ac.createStereoPanner(),flt=ac.createBiquadFilter()
    pan.pan.value=clamp((x-.5)*.72,-.65,.65);flt.type='lowpass'
    const gVal=clamp(V.level*(voiceIdx===0?1.35:1.55)*vel*clamp(1.06-(midi-64)*.0055,.82,1.12),.02,.45)
    if(V.filter==='synth'){
     flt.Q.value=3.2;flt.frequency.setValueAtTime(clamp(f*(5+4*vel)+800*x,200,cap),t)
     flt.frequency.exponentialRampToValueAtTime(clamp(f*2.1,160,cap),t+.36)
+   }else if(V.electric){
+    flt.Q.value=.6;flt.frequency.value=min(cap,10000)
    }else if(V.filter==='brass'){
     flt.Q.value=.9;flt.frequency.setValueAtTime(clamp(f*1.7,140,cap),t)
     flt.frequency.exponentialRampToValueAtTime(clamp(f*(4.2+2.5*vel),200,cap),t+.11)
@@ -607,15 +664,22 @@ function studio(ac,bounce=false){
    flt.connect(env);env.connect(pan);pan.connect(soloLead)
    const att=max(.004,V.rise)
    e.setValueAtTime(0,t);e.linearRampToValueAtTime(gVal,t+att)
-   if(V.sample){
-    const {buf,base}=recording(V.sample,midi,V.zones),src=ac.createBufferSource()
-    src.buffer=buf;src.playbackRate.value=2**((midi-base)/12)
+   if(V.sample||V.electric){
+    const src=V.electric?electric(ac,V.electric,midi,t,V.electric==='growl'?3:2):ac.createBufferSource()
+    if(V.sample){
+     const {buf,base}=recording(V.sample,midi,V.zones)
+     src.buffer=buf;src.playbackRate.value=2**((midi-base)/12)
+    }
     const lfo=ac.createOscillator(),vib=ac.createGain()
     lfo.frequency.value=4.9;vib.gain.value=0;lfo.connect(vib);vib.connect(src.detune);lfo.start(t)
     src.connect(flt);src.start(t)
     const stopAt=t+(sustained&&!plucked?2.75:sustained?2.4:1.35)
     e.setValueAtTime(gVal,t+att)
-    if(plucked||!sustained){
+    if(V.sample==='piano'||V.sample==='vibes'){
+     // Let the recorded decay breathe before damping the strings or bars.
+     e.linearRampToValueAtTime(gVal*.7,t+(sustained?1.42:.54))
+     e.exponentialRampToValueAtTime(.00004,stopAt)
+    }else if(plucked||!sustained){
      e.exponentialRampToValueAtTime(.00004,stopAt)
     }else{
      e.linearRampToValueAtTime(gVal*.85,t+att+.18);e.setValueAtTime(gVal*.85,t+2.25)
@@ -681,7 +745,7 @@ function studio(ac,bounce=false){
    const {scale:S}=keyed(barIdx)
    const deg=clamp(Math.round(pitchIdx),0,15),octShift=12*clamp(opts.oct??0,-1,1),m=S[deg]+octShift
    const atAbs=opts.at!=null?zero+opts.at:ac.currentTime
-   if(opts.hold)heldSolo?.release(![1,7,9].includes(voiceIdx),atAbs)
+   if(opts.hold)heldSolo?.release(podVoices[voiceIdx].filter!=='pluck',atAbs)
    const h1=soloVoiceNote(voiceIdx,m,x,vel,!!opts.hold,opts.at??null)
    const h2=opts.harm?soloVoiceNote(voiceIdx,S[harmonyDegree(deg,barIdx)]+octShift,clamp(x+(x>.5?-.18:.18),.04,.96),vel*.58,!!opts.hold,opts.at??null):null
    const h={
@@ -772,21 +836,35 @@ function studio(ac,bounce=false){
    }
    if(first||last)sound('glass',at+.015,.024*vel,tune(m+12,76),clamp(x*.45,-.6,.6),.62,.42,.36,.18)
   }
-  function arrange(idx){
-   const [n,show]=bounce?[idx,pass.show]:barAt(idx),{scale:S,chords}=keyed(idx)
-   let {b,light,kicks,force,style}=groove(n,show),base=idx*bar,key=chords[changes[b]],root=key[0]
+  function arrange(idx,backOnly=false){
+   const [n,show]=bounce?[idx,pass.show]:barAt(idx),base=idx*bar
+   if(!backOnly&&!show){
+    podBar(idx,n%8,!bounce,(c,list,loop)=>croon(c,list,base,1,loop),s=>lead(s,base))
+    if(bounce&&useTracks())for(const c of tracks){
+     if(!c.hushed&&idx%c.bars===0&&c.phrase.length)croon(c,c.phrase,base,1,c.bars*16)
+    }
+   }
+   if(grooveChoice===ownMix||(!backingOn&&bounce))return
+   outlet=bed
+   try{arrangeBacking(idx,n,show,base)}finally{outlet=null}
+  }
+  function arrangeBacking(idx,n,show,base){
+   const {scale:S,chords}=keyed(idx)
+   let {b,light,kicks,force,style,variant}=groove(n,show),key=chords[changes[b]],root=key[0]
+   // Schedule muted drums too, so turning the backing back on is immediate.
+   if(!backingOn)kicks=variant?.kick??worldKicks[style][(b+floor(b/4))%4]
    let sw=j=>base+stepTime(j),lift=show&&[1,5,11,13,17].includes(n),hot=(b>=12&&b<=17)||(!show&&n%4===3)
-   if(!show)podBar(idx,n%8,!bounce,(c,list,loop)=>croon(c,list,base,1,loop),s=>lead(s,base))
    let last=show&&n===19,breakdown=show&&(n===10||n===11),v=force
    if(last)return
    const final=show&&n===18
    if(lift)sound('lift',sw(8),.083,1,.19,.48)
    if(show&&[2,6,12,14,18].includes(n))sound('wash',sw(0),.064,.91,-.31,.41)
-   if(show&&n===0)whale(S[8],sw(5),1.66,.048,.35,false)
-   if(show&&n===10)whale(S[9],sw(1),2.14,.048,-.38,true)
+   if(show&&n===0&&sw(5)>=cutIn)whale(S[8],sw(5),1.66,.048,.35,false)
+   if(show&&n===10&&sw(1)>=cutIn)whale(S[9],sw(1),2.14,.048,-.38,true)
    for(let j of kicks){
-    sound('kick',sw(j),(.39+(j===0?.063:0))*v,j===0?1:.983)
+    sound('kick',sw(j),((variant?.sub ? .53 : .39)+(j===0?.063:0))*v,j===0?1:.983)
    }
+   if(variant){scoreVariation(variant,n,sw,key,sound,v);return}
    let notes=key.slice(1)
    if(style==='lake'){
     if(!light){
@@ -987,7 +1065,7 @@ function studio(ac,bounce=false){
     let e=events.shift()
     if(e.at>=time-.17||bounce)e.fn(max(e.at,time))
    }
-   if(!show&&!landed&&limit>=until-.001){
+   if(backingOn&&grooveChoice!==ownMix&&!show&&!landed&&limit>=until-.001){
     landed=true
     const q=until,{scale:S,chords}=keyed(0)
     sound('kick',q,.262,1)
@@ -996,7 +1074,7 @@ function studio(ac,bounce=false){
     bell(S[tonic>12?tonic-5:tonic<5?tonic+5:tonic],q+.039,.53,-.08)
    }
   }
-  pass={add,pump,fade,origin,show,
+  pass={add,pump,fade,origin,show,mixBacking,
    cancelLead(){events.length=0},
    duck(level){
     const t=ac.currentTime,tau=level<1?.12:.5
@@ -1011,6 +1089,7 @@ function studio(ac,bounce=false){
    // Anything already scheduled fades with the old seat, and the calf starts fresh at the playhead.
    refocus(c){soon=soon.filter(e=>e.who!==c);unseat(c,.03);c.cursor=ac.currentTime-zero;seat(c)},
    rejoin(c){
+    if(c.slot!=null)return
     const s=seats.get(c.id);if(!s)return
     s.p.disconnect();s.roomSend.disconnect();s.tapSend.disconnect()
     s.p.connect(podBus);s.p.connect(s.roomSend);s.p.connect(s.tapSend)

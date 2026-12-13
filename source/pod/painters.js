@@ -96,6 +96,16 @@ function* paintPolarSky(S){
  for(let k=0;k<14;k++)ring(c,x0,y0,r*2.9+k*1.6,rgb(k<5?'255,214,196':'206,244,255',.085*(1-k/14)),2)
  for(const s of [-1,1]){halo(c,x0+s*r*3,y0,44,'226,246,255',.5,30);halo(c,x0+s*r*3,y0,100,'206,240,255',.2,9)}
  drawMoon(c,yield* moonFace(),light,'190,232,255','#bfe6ff')
+ // The clock face grows dendrites like a six-sided ice crystal.
+ c.save();c.translate(x0,y0)
+ for(let j=0;j<6;j++){
+  const rays='M0 -120 V-254 M-36 -190 L0 -161 L36 -190 M-26 -215 L0 -193 L26 -215 M-13 -230 L0 -218 L13 -230'
+  mark(c,rays,null,rgb(ice,.14),7);mark(c,rays,null,rgb('215,255,249',.84),1.75)
+  for(let s of [-1,1])star(c,s*36,-190,4,lemon)
+  star(c,0,-254,8,ice)
+  c.rotate(PI/3)
+ }
+ c.restore()
  dial(c,light,'214,244,255',.9)
  return c.canvas
 }
@@ -115,6 +125,14 @@ function berg(c,x,w,h){
  for(let i=0;i<w*1.1;i++){
   const a=x+R(-.5,.5)*w,b=sea-rand()*h,l=R(4,26)
   line(c,a,b,a+R(-.5,.2)*l,b+l,rgb(pick(['255,255,255','20,92,140','150,240,255']),R(.05,.3)),R(.4,1.4))
+ }
+ for(let j=0;j<5;j++){
+  const p=new Path2D()
+  for(let a=x-w*.62;a<x+w*.62;a+=4){
+   const b=sea-h*(.07+.026*j+.049*sin((a-x)*9/w+j*.72)+.13*((a-x)/w)**2)
+   p.lineTo(a,b)
+  }
+  stroke(c,p,rgb('185,253,255',.46-j*.061),1.7)
  }
  c.fillStyle=linear(c,0,sea-26,0,sea+4,rgb('60,255,236',0),rgb('120,255,240',.55));c.fillRect(x-w,sea-26,w*2,30)
  c.restore();stroke(c,path,rgb('255,255,255',.55),1.1)
@@ -179,7 +197,12 @@ function* paintLagoonSky(S){
   c.fillStyle=rgb(i%3?'214,66,92':'255,150,96',R(.1,.36));c.beginPath();c.ellipse(x0+R(-1,1)*r,y0+r*v,l,R(.7,4.4)*v,0,0,TAU);c.fill()
  }
  c.restore()
+ sunburst(c,S.place.light,'255,247,188',.77)
  dial(c,S.place.light,'255,244,200',.8)
+ const mango=['#f58579','#bf3565','rgba(109,23,93,0)']
+ cloudBank(c,-245,356,.96,.75,mango,'255,201,134',.7)
+ cloudBank(c,1756,331,-.87,.85,mango,'255,186,116',.76)
+ cloudBank(c,1397,405,-.69,.33,mango,'255,213,135',.55)
  return c.canvas
 }
 function palm(c,x,y,h,lean,col,rim){
@@ -261,6 +284,7 @@ function* paintCitySky(S){
   return p
  })
  yield* starfield(S,c,9000,500,['219,231,255',ice,lemon],.8)
+ sunburst(c,light,'255,203,145',.72)
  drawMoon(c,yield* moonFace(),light,'226,226,255','#e8ecff');dial(c,light,'255,232,190',.85)
  return c.canvas
 }
@@ -294,6 +318,21 @@ function* paintCityShore(S){
     const tint=pick([gold,'255,120,170',ice,'190,150,255'])
     S.crowns.push([cx,y-4,w*.8,tint]);c.fillStyle=rgb(tint,.7);c.fillRect(x+3,y+3,w-7.5,1.7)
    }
+   // A line of brass on each side and illuminated Art Deco crowns.
+   if(front){
+    const neon=kind%2?'255,161,112':'155,208,255'
+    for(const a of [x+1,x+w-3])line(c,a,y,a,sea,rgb(neon,.45),1.25)
+    if(kind===2){
+     for(let j=0;j<3;j++){
+      c.beginPath();c.ellipse(cx,y+1,w*(.36-.083*j),w*.3,0,PI,TAU)
+      c.lineWidth=1.4;c.strokeStyle=rgb(neon,.78);c.stroke()
+     }
+     star(c,cx,y-w*.3,5,lemon)
+    }
+    if(kind===0&&h>90)for(let j=1;j<=3;j++){
+     line(c,x+w*.14*j,y-j*9,x+w*(1-.14*j)-2,y-j*9,rgb(neon,.81),1.55)
+    }
+   }
    const sx=front?7:5.6,sy=front?9.5:7.4,ww=front?3.5:2.3,wh=front?4.8:3,mood=rand()
    for(let a=x+4;a<x+w-5;a+=sx)for(let b=y+9;b<sea-5;b+=sy){
     if(rand()>L.lit*(.65+mood*.7))continue
@@ -313,6 +352,8 @@ function* paintCityShore(S){
   c.fillStyle=steel
   for(const s of [-13,8])c.fillRect(x+s,sea-216,6,220)
   for(const y of [214,168,120,76])c.fillRect(x-13,sea-y,27,5)
+  for(const s of [-11,11])line(c,x+s,sea-216,x+s,sea-15,rgb(gold,.71),1.9)
+  star(c,x,sea-218,10,lemon)
   S.beacons.push([x,sea-219,0])
  }
  c.fillStyle=steel;c.fillRect(1120,deck,900,6)
@@ -407,7 +448,11 @@ function* paintDeepShore(S){
  }
  for(const [x,w] of [[902,134],[312,84]]){
   c.fillStyle=linear(c,0,sea-146,0,sea-124,'#3a94aa',stone);c.fillRect(x,sea-142,w,17)
-  mark(c,`M${x-6} ${sea-142}L${x+w*.5} ${sea-178}L${x+w+6} ${sea-142}Z`,'#1c6a88')
+  mark(c,`M${x-6} ${sea-142}L${x+w*.5} ${sea-178}L${x+w+6} ${sea-142}Z`,'#125976',rgb(ice,.72),2.3)
+  const cx=x+w*.5
+  ring(c,cx,sea-156,11,'#74bfb8',1.4)
+  star(c,cx,sea-156,9,lemon)
+  for(let dx=7;dx<w;dx+=12)dot(c,x+dx,sea-134,2.1,rgb(lemon,.68))
  }
  halo(c,760,sea-10,900,'20,120,150',.36,150)
  yield* ridge(c,{height:x=>6+190*smooth(.46,1.2,abs(x-760)/830)+104*fract(x/96,52,6),tall:240,fill:['#0b3f63','#08304f','#06253f'],strokes:3000,light:'110,240,226',lightest:.12,dark:'1,14,34',darkest:.2,deep:60})
@@ -485,6 +530,12 @@ function jellies(c,S,t,a,hit=0){
   halo(c,x,y,r*2.6,tint,.24*a)
   c.fillStyle=linear(c,0,y-h,0,y+4,rgb(tint,.72*a),rgb(tint,.12*a))
   c.beginPath();c.ellipse(x,y,r,h,0,PI,TAU);c.quadraticCurveTo(x+r*.5,y+7*z,x,y+2);c.quadraticCurveTo(x-r*.5,y+7*z,x-r,y);c.fill()
+  c.strokeStyle=rgb(tint,.72*a);c.lineWidth=1.2;c.beginPath()
+  for(let j=1;j<4;j++){
+   c.moveTo(x-r*j/4,y);c.ellipse(x,y,r*j/4,h,0,PI,TAU)
+  }
+  c.stroke()
+  for(let j=-3;j<=3;j++)dot(c,x+r*j/3,y+1,1.65*z,rgb(lemon,a*.87))
   c.strokeStyle=rgb(tint,.45*a);c.lineWidth=1.2;c.beginPath()
   for(let i=0;i<7;i++){const u=(i-3)/3.4*r;c.moveTo(x+u,y+2);c.bezierCurveTo(x+u+8*sway(i),y+24*z,x+u*.7-8*sway(i-1),y+44*z,x+u*.8+7*sway(i-2),y+(58+i%3*13)*z)}
   c.stroke()
@@ -568,6 +619,19 @@ function* paintRingedSky(S){
   }
   c.restore()
  }
+ // The small moons sit on graduated orbits around the gas giant.
+ c.save();c.translate(x0,y0);c.rotate(tilt)
+ for(const [radius,yScale] of [[415,.45],[590,.54],[789,.7]]){
+  c.beginPath();c.ellipse(0,0,radius,radius*yScale,0,0,TAU)
+  c.strokeStyle=rgb(lemon,.38);c.lineWidth=1.15;c.stroke()
+  for(let j=0;j<96;j++){
+   const angle=TAU*j/96,l=j%8?4:14
+   const x=cos(angle)*radius,y=sin(angle)*radius*yScale
+   line(c,x,y,x+l*cos(angle),y+l*sin(angle),rgb(lemon,.5),1.1)
+   if(j%8===0)star(c,x,y,6,lemon)
+  }
+ }
+ c.restore()
  rings(false);yield
  c.drawImage(ball,x0-r,y0-r,r*2,r*2)
  c.save();c.beginPath();c.arc(x0,y0,r,0,TAU);c.clip();c.translate(x0,y0-r*.1);c.rotate(tilt);c.beginPath();c.ellipse(0,0,r*1.7,r*.42,0,0,PI);c.lineWidth=r*.1;c.strokeStyle=rgb('60,16,40',.34);c.stroke();c.restore()
@@ -604,6 +668,10 @@ function* paintRingedShore(S){
   const p=new Path2D(`M${x-w/2} ${sea+4}Q${x-w*.5} ${sea-h*.9} ${x-w*.12} ${sea-h}Q${x+w*.36} ${sea-h*1.06} ${x+w*.46} ${sea-h*.5}L${x+w*.55} ${sea+4}L${x+w*.3} ${sea+4}Q${x+w*.26} ${sea-h*.66} ${x+w*.02} ${sea-h*.68}Q${x-w*.22} ${sea-h*.64} ${x-w*.2} ${sea+4}Z`)
   mark(c,p,linear(c,0,sea-h,0,sea,'#8a5a62','#5c3a5a'));c.save();c.clip(p)
   for(let i=0;i<120;i++){const y=sea-rand()*h;line(c,x-w,y,x+w,y+R(-5,5),rgb(i%2?'255,214,160':'40,16,52',R(.04,.2)),R(.6,2.4))}
+  c.restore()
+  c.save();c.translate(x,sea);c.scale(w/150,h/118)
+  mark(c,'M-53 0 Q-52 -97 -10 -100 Q48 -105 61 0 M-57 0 Q-54 -101 -11 -106 Q52 -111 66 0',null,rgb(lemon,.74),1.8)
+  star(c,-2,-104,11,lemon)
   c.restore();yield
  }
  yield* ridge(c,{height:x=>mesa(x,150,44,-20,150)*smooth(.3,.7,wide(x))+120*smooth(.7,1.3,wide(x))-6,tall:280,fill:['#4a2f54','#3a2850','#241a40'],strokes:3400,light:'255,190,150',lightest:.16,dark:'10,4,28',darkest:.26,deep:80})
@@ -616,7 +684,7 @@ function* paintRingedShore(S){
   for(let i=0;i<9;i++)S.distant.push([cx+R(-34,34)*s,sea-8])
   yield
  }
- S.rocks=[[1126,470,.62,0],[1330,360,1,1],[250,430,.8,2],[60,300,1.1,0],[1560,480,.8,2],[866,612,.3,1]]
+ S.rocks=[[1126,470,.62,0],[1330,360,1,1],[250,430,.8,2],[60,300,1.1,0],[1560,480,.8,2],[802,638,.3,1]]
  S.stone=[]
  for(let n=0;n<3;n++){S.stone.push(floatingRock(n));yield}
  return c.canvas

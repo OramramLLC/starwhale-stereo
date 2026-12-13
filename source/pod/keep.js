@@ -2,9 +2,9 @@
 // What would be lost if the page closed now. Empty when there is nothing worth keeping.
 function podCode(){
  const calves=staying()
- return calves.length||pen.length||song?writeCode({calves,pen,song,loop:loopOn,world:world()}):''
+ return calves.length||pen.length||song||tracks.length?writeCode({calves,pen,song,tracks,loop:loopOn,world:world()}):''
 }
-const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted})
+const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted,groove:grooveChoice,backing:backingOn})
 // The last phrase is kept beside the code, so its calf still knows it after a reload.
 const podExtras=()=>({last:cache,key:song?.key??null,world:world(),soloVoice,whaleHarm,soloOct,hookSet,soloSnap,soloFeel,pinnedHook:pinnedHook?{stars:pinnedHook.stars}:null})
 function clearPod(){
@@ -16,7 +16,8 @@ function clearPod(){
  if(held!==null){held=null;gesture=null}
  if(draft)discard()
  silenceShow()
- for(const c of pod)music?.part?.unseat(c)
+ for(const c of [...pod,...tracks])music?.part?.unseat(c)
+ tracks=[];configureBacking(0,true)
  if(song)music?.part?.unseat(song)
  trails=[];pod=[];pen=[];song=null;songLevel=null;hovered=null;notice=null;lastPhrase=null;tapChain=[];cache=[]
  surface.style.cursor=''
@@ -25,7 +26,10 @@ function clearPod(){
 function setWorld(w,opts={}){
  if(!w||typeof w!=='object')return
  if(Number.isInteger(w.root)&&moods[w.mood])setKey(w.root,w.mood)
- if(!opts.keepPlace&&places[w.place])setPlace(w.place,opts)
+ if(!opts.keepPlace&&places[w.place]){
+  configureBacking(w.groove,w.backing)
+  setPlace(w.place,opts)
+ }
 }
 function restorePinnedHook(p){
  const pinStars=p?.stars
@@ -53,6 +57,11 @@ function loadPod(code,extras={},opts={}){
   const id=++calfSerial,phrase=c.custom?phrased(c.phrase,c.bars*16,!!podVoices[c.voice]?.kit):c.phrase
   return {...c,id,hushed:false,phrase,answer:c.answer??phrase,key:c.custom?'own '+id:'kept '+id}
  })
+ for(const c of data.tracks??[]){
+  const id=++calfSerial,phrase=phrased(c.phrase,c.bars*16,isKit(c))
+  tracks.push({...c,id,phrase,answer:phrase,key:'track '+id,focus:0,ex:0,ey:0,quiet:c.hushed?1:0,
+   born:t-100,from:[.5,.8],cursor:music?.part?.time??0,leaving:null,heard:[],debut:-1,busy:0,x:0,y:0,size:.2})
+ }
  if(data.song){
   const {twin,...s}=data.song
   song={...s,id:'song '+(++songSerial),key,from:music?.part?.nextBar??0,since:t-100,heard:[]}
@@ -66,6 +75,7 @@ function loadPod(code,extras={},opts={}){
  if(typeof extras.soloSnap==='boolean')soloSnap=extras.soloSnap
  if(Number.isInteger(extras.soloFeel)&&rhythmFeels[extras.soloFeel])soloFeel=extras.soloFeel
  restorePinnedHook(extras.pinnedHook)
+ if(opts.keepPlace)configureBacking(data.world.groove,data.world.backing)
  setWorld(data.world,opts)
  if(opts.keepPlace&&music?.part&&downbeat!==null){
   for(const c of pod)c.cursor=music.part.time

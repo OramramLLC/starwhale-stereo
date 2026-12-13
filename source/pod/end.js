@@ -24,7 +24,7 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  park(id){const c=staying().find(q=>q.id===id);if(c)parkCalf(c)},
  unpark(id){unparkCalf(id)},
  removePen(id){removePenCalf(id)},
- hush(id){const c=staying().find(q=>q.id===id);if(c)hush(c)},
+ hush(id){const c=staying().find(q=>q.id===id)??tracks.find(q=>q.id===id);if(c)hush(c)},
  sendHome(id){sendHome(staying().find(q=>q.id===id))},
  // The whale's loop, live soloist controls, and the calf whose song is open.
  get looping(){return loopOn},get song(){return !!song},loop(value){setLoop(value)},
@@ -41,26 +41,29 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  get soloSnap(){return soloSnap},setSoloSnap,
  get soloOct(){return soloOct},setSoloOct,
  chord(){triggerChord(livePlay.active?livePlay.pitch:livePlay.hover?livePlay.hpitch:7,livePlay.active?livePlay.x:livePlay.hover?livePlay.hx:.5,livePlay.hoverStar?.hookIdx??-1)},
- voices:podVoices.map(v=>({name:v.name,tint:v.tint})),
+ voices:podVoices.map(v=>({name:v.name,tint:v.tint,kit:!!v.kit,detail:v.detail})),
  write(id){openCalf(staying().find(q=>q.id===id))},done(){closeCalf()},
  stage(top,bottom){stage[0]=top;stage[1]=bottom;if(edit)refresh()},
  get studio(){
   if(!edit)return null
   const c=edit.calf,k=edit.cursor,kit=isKit(c),s=snap(c)
   const subName=k?(['',', thirty-second',', sixteenth',', dotted sixteenth',' and a half',', half + thirty-second',', last sixteenth',', last thirty-second'][Math.round((k.j%4)*2)]??''):''
-  return {id:c.id,index:staying().indexOf(c)+1,voice:c.voice,isKit:kit,grid:edit.grid,page:edit.page,octave:c.octave,tone:c.tone,fx:c.fx,amount:c.amount,bars:c.bars,hushed:c.hushed,
+  return {id:c.id,slot:c.slot,index:staying().indexOf(c)+1,voice:c.voice,isKit:kit,grid:edit.grid,page:min(edit.page,pageCount(c)-1),pages:pageCount(c),octave:c.octave,tone:c.tone,fx:c.fx,amount:c.amount,bars:c.bars,hushed:c.hushed,
    notes:c.phrase.length,undo:edit.history.length>0&&!edit.act,
-   cursor:k?`${rowName(c,k.p)}, beat ${floor(k.j%16/4)+1}${subName}${c.bars>1?', bar '+(floor(k.j/16)+1):''}${c.phrase.some(n=>kit?(abs(n.j-k.j)<s*.9&&n.p===k.p):(n.j>=k.j&&n.j<k.j+s&&n.p===k.p))?', star':''}`:''}
+   cursor:k?`${strokeName(c,k.p)}, beat ${floor(k.j%16/4)+1}${subName}${c.bars>1?', bar '+(floor(k.j/16)+1):''}${c.phrase.some(n=>kit?(abs(n.j-k.j)<s*.9&&n.p===k.p):(n.j>=k.j&&n.j<k.j+s&&n.p===k.p))?', star':''}`:''}
  },
  // Saving and sharing.
  get code(){return podCode()},get extras(){return podExtras()},load:loadPod,findCode,
  clear(){clearPod();render(now());change()},say(text,seconds){announce(text,seconds);change()},
  // Where the pod is.
- places:places.map(p=>p.name),placeMeta:places.map(p=>({name:p.name,bpm:p.bpm,groove:p.grooveName})),setPlace,get place(){return wanted},get painting(){return !!painting},setWorld,
+ places:places.map(p=>p.name),get placeMeta(){return places.map((p,i)=>{
+  const grooves=[p.grooveName,...variants[p.style].map(g=>g.name),'My track']
+  return {name:p.name,bpm:p.bpm,grooves,groove:i===wanted?(backingOn?grooves[grooveChoice]:'Backing off'):grooves[0]}
+ })},selectBacking,editTrack,get tracks(){return trackInfo()},setPlace,get place(){return wanted},get painting(){return !!painting},setWorld,
  get world(){return world()},
  // The key, the mood, and what can sit on a calf.
  effects:fxNames.map((name,i)=>({name,note:fxNotes[i]})),setFx,setAmount,setKey,
- fxPresets:fxPresets.map(p=>p.name),applyFxPreset,
+ fxPresets:fxPresets.map(p=>p.name),fxMasks:fxPresets.map(p=>p.fx),applyFxPreset,
  drumPresets:drumPresets.map(p=>p.name),applyDrumPreset,
  setStudioGrid,setStudioPage,
  moods:moods.map(m=>m.name),roots(mood){return rootNames.map((_,i)=>noteNames(i,mood)[0])},

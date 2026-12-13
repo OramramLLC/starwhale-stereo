@@ -56,7 +56,7 @@ function capturePhrase(points,born=points[0]?.time??0){
  // Spacing in time becomes a musical subdivision.
  points.forEach((p,i)=>{
   const space=i<points.length-1?points[i+1].time-p.time:null
-  const d=space===null?6:space<.17?(i%3===2?3:1):space<.315?2:space<.5?3:space<.7?4:6
+  const d=space===null?6:soloFeel===3?clamp(Math.round(space/(step/2))*.5,.5,6):space<.17?(i%3===2?3:1):space<.315?2:space<.5?3:space<.7?4:6
   notes.push({j:at,d,p:p.pitch});at+=d
  })
  const memory=remembered(notes)
@@ -210,7 +210,16 @@ function beatLights(c,t){
  if(reduced||downbeat===null||t<downbeat)return
  const local=t-downbeat,b=floor(local/bar),stamp=local-b*bar
  const g=groove(...barAt(b))
- const hit=Math.max(0,...g.kicks.map(k=>stamp>=stepTime(k)?exp(-8*(stamp-stepTime(k))):0))
+ let hit=Math.max(0,...g.kicks.map(k=>stamp>=stepTime(k)?exp(-8*(stamp-stepTime(k))):0))
+ // Follow written kicks when the player takes the rhythm into their own hands.
+ if(!backingOn||grooveChoice===ownMix){
+  const pulse=c=>{
+   if(c.hushed||c.leaving!=null||!isKit(c))return
+   const kick=c.heard.findLast(n=>n.p<2&&n.t<=t)
+   if(kick)hit=max(hit,exp(-8*(t-kick.t)))
+  }
+  pod.forEach(pulse);if(useTracks())tracks.forEach(pulse)
+ }
  c.save();c.globalCompositeOperation='lighter'
  c.globalAlpha=g.force*hit*.46
  halo(c,boatX+46,boatY-36,89,gold,.52)

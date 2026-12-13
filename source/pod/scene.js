@@ -14,6 +14,25 @@ function drawWatermark(c){
  c.fillText(watermarkText,x,y)
  c.restore()
 }
+// Bow two fine threads between the actual note positions. The stroke is
+// warm on the way out and cool on the way back.
+function phraseStroke(c,from,x,y,tint,i,t,pulse){
+ const [ax,ay]=from,dx=x-ax,dy=y-ay,len=hypot(dx,dy)
+ if(len<1)return
+ const d=min(24,len*.18)*(i%2?1:-1),nx=-dy*d/len,ny=dx*d/len
+ const curl=.56+.37*sin((reduced?0:t)*2.3+i)
+ const strokeAt=(a,b,color,w)=>{
+  c.beginPath();c.moveTo(ax,ay)
+  c.bezierCurveTo(ax+dx*.32+nx*a,ay+dy*.32+ny*a,x-dx*.29+nx*b,y-dy*.29+ny*b,x,y)
+  c.strokeStyle=color;c.lineWidth=w;c.stroke()
+ }
+ c.globalCompositeOperation='source-over'
+ strokeAt(curl,-.4,rgb('8,24,48',.41),4.8)
+ c.globalCompositeOperation='lighter'
+ strokeAt(curl,-.4,rgb(tint,.19+pulse*.08),9)
+ strokeAt(curl,-.4,rgb(tint===gold?lemon:tint,.94),2.5)
+ strokeAt(-1,curl*1.5,rgb(tint,.48+.28*pulse),1.2)
+}
 function route(c,s,t){
  let a=s.points
  if(s.reply&&t>=s.answer-.2)reply(c,s,t)
@@ -42,7 +61,7 @@ function route(c,s,t){
   c.globalAlpha=u
   if(previous){
    let [bx,by]=previous
-   line(c,bx,by,x,y,rgb(tint,.23),5);line(c,bx,by,x,y,rgb(sing?ice:lemon,.77),1.65)
+   phraseStroke(c,previous,x,y,tint,i,t,pulse)
    if(sing&&dt<.57){
     let f=clamp(dt/.3);sparkle(c,mix(bx,x,f),mix(by,y,f),12,1)
    }
@@ -82,7 +101,7 @@ function reply(c,s,t){
   const reach=before?smooth(-.16,.02,dt):1,pulse=dt>=0?exp(-dt*2.68):0,tint=p.kept?ice:seafoam
   if(before){x=mix(before[0],x,reach);y=mix(before[1],y,reach)}
   c.globalAlpha=u
-  if(before){line(c,...before,x,y,rgb(tint,.26),6);line(c,...before,x,y,rgb(tint,.85),1.9)}
+  if(before)phraseStroke(c,before,x,y,tint,i,t,pulse)
   before=[x,y]
   if(dt<0){sparkle(c,x,y,9,1);break}
   if(pulse>.035){
@@ -105,6 +124,31 @@ function reply(c,s,t){
  }
  c.restore()
 }
+// A dark setting keeps each playable star distinct from sky dust even in
+// front of the moon. Each special note has its own silhouette.
+function hookJewel(c,x,y,k,kind,tint,power){
+ c.save();c.translate(x,y);c.scale(k,k);c.globalCompositeOperation='source-over'
+ const special=kind!=='normal',rim=rgb(tint,.95),ink='rgba(3,16,44,.78)'
+ dot(c,0,0,special?8.5:5.2,ink)
+ if(kind==='anchor'){
+  mark(c,'M0 -12 L11 0 L0 12 L-11 0Z',ink,rim,1.65)
+  for(let j=0;j<4;j++){dot(c,0,-15,1.15,lemonGold);c.rotate(PI/2)}
+ }else if(kind==='bloom'){
+  ring(c,0,0,10,ink,2.8);ring(c,0,0,10,rim,1.4)
+  for(let j=0;j<4;j++){
+   c.beginPath();c.arc(0,0,14.5,.14,PI/2-.14);c.strokeStyle=rgb(tint,.8);c.lineWidth=1;c.stroke()
+   dot(c,0,-14.5,1.65,rim);c.rotate(PI/2)
+  }
+ }else if(kind==='comet'){
+  mark(c,'M1 -11 Q-12 -2 -4 7 Q1 12 11 4 Q4 16 -7 10 Q-20 0 1 -11Z',rim,ink,1)
+  for(let j=0;j<3;j++)dot(c,9+j*3,-8-j*4,1.85-j*.4,rim)
+ }else ring(c,0,0,5,rgb(tint,.92),1)
+ c.globalCompositeOperation='lighter'
+ halo(c,0,0,15+power*10,tint,.35+.22*power)
+ star(c,0,0,(special?6.6:5.1)+power*3,tint)
+ dot(c,0,0,1.6+power,'#fffbe2')
+ c.restore()
+}
 function drawConstellationHooks(c,t){
  if(edit)return
  const hooks=getActiveHooks(t),px=W/max(1,surface.clientWidth)
@@ -113,30 +157,31 @@ function drawConstellationHooks(c,t){
   beatPulse=exp(-(((t-downbeat)/beat)%1)*4.5)
  }
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
- c.font=11.5*px+'px Georgia,"Times New Roman",serif';c.textBaseline='middle';c.textAlign='center'
+ c.font=13*px+'px Georgia,serif';c.textBaseline='middle';c.textAlign='center'
+ const k=clamp(px,.83,1.72)
  hooks.forEach((h,hIdx)=>{
   const tint=h.tint
-  let hotHook=livePlay.hoverStar?.hookIdx===hIdx
+  const target=livePlay.hoverStar
+  const hover=held===null&&target?.hookIdx===hIdx&&
+   hypot((aimX*.5+.5-target.x)*W,(aimY*.5+.5-target.y)*H)<48*px
+  let hotHook=hover
   if(!hotHook)for(const st of h.stars){
    const ps=hookPulses.get(st.uid)
    if(ps&&t-max(ps.armedAt,ps.fireAt)<1.6){hotHook=true;break}
   }
   const pts=h.stars.map(st=>({...st,pt:screen(st.x,st.y)}))
-  const baseA=(hotHook?.56:.25)+.09*beatPulse
+  const baseA=(hotHook?.68:.42)+.07*beatPulse
   for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],ps=hookPulses.get(b.uid)
    const edgeBurst=ps&&t>=ps.fireAt?exp(-(t-ps.fireAt)*3.2):0
-   line(c,...a.pt,...b.pt,rgb(tint,clamp(baseA*.35+edgeBurst*.32)),4.4+edgeBurst*2.4)
-   line(c,...a.pt,...b.pt,rgb(tint,clamp(baseA+edgeBurst*.55)),1.35+edgeBurst*.9)
+   c.globalCompositeOperation='source-over'
+   line(c,...a.pt,...b.pt,rgb('5,17,44',.19),3.1*k)
+   c.globalCompositeOperation='lighter'
+   line(c,...a.pt,...b.pt,rgb(tint,clamp(baseA*.23+edgeBurst*.32)),4.4*k+edgeBurst*2.4)
+   line(c,...a.pt,...b.pt,rgb(tint,clamp(baseA+edgeBurst*.55)),1.32*k+edgeBurst*.9)
   }
-  const cx=pts.reduce((s,p)=>s+p.pt[0],0)/pts.length
-  const minY=Math.min(...pts.map(p=>p.pt[1])),maxY=Math.max(...pts.map(p=>p.pt[1]))
-  const portrait=W/max(1,H)<.9
-  const labelY=portrait?minY-18*px:((hIdx===2||minY<Y+92*px)?maxY+24*px:minY-24*px)
-  c.fillStyle=rgb(tint,hotHook?.66:.28)
-  c.fillText(h.label,cx,clamp(labelY,Y+(portrait?62:56)*px,sea-24*px))
   for(const p of pts){
-   const [sx,sy]=p.pt,isHover=livePlay.hoverStar?.uid===p.uid,ps=hookPulses.get(p.uid)
+   const [sx,sy]=p.pt,isHover=hover&&target.uid===p.uid,ps=hookPulses.get(p.uid)
    const armed=ps&&t>=ps.armedAt&&t<ps.fireAt
    const fire=ps&&t>=ps.fireAt?exp(-(t-ps.fireAt)*3.8):0
    if(armed){
@@ -153,27 +198,20 @@ function drawConstellationHooks(c,t){
      }
     }
    }
-   const haloR=26+8*beatPulse+(isHover?18:0)+46*fire+(p.kind==='bloom'?8:0)
-   const haloA=clamp(.22+.08*beatPulse+(isHover?.28:0)+.5*fire)
-   halo(c,sx,sy,haloR,tint,haloA)
-   if(p.kind==='anchor'){
-    const dr=(9+2*beatPulse+(isHover?3:0)+12*fire)*px
-    c.beginPath();c.moveTo(sx,sy-dr);c.lineTo(sx+dr,sy);c.lineTo(sx,sy+dr);c.lineTo(sx-dr,sy);c.closePath()
-    c.strokeStyle=rgb(gold,clamp(.38+.24*beatPulse+(isHover?.34:0)+.5*fire));c.lineWidth=(1.35+fire)*px;c.stroke()
-   }else if(p.kind==='bloom'){
-    ring(c,sx,sy,(10.5+1.5*beatPulse+(isHover?2.5:0))*px,rgb(tint,clamp(.34+(isHover?.3:0)+.45*fire)),1.15*px)
-    ring(c,sx,sy,(15.5+2*beatPulse+(isHover?3:0))*px,rgb(tint,clamp(.18+(isHover?.22:0)+.4*fire)),.95*px)
-   }else if(p.kind==='comet'){
-    c.beginPath();c.arc(sx,sy,(13+3*fire)*px,.6*PI,1.35*PI)
-    c.strokeStyle=rgb(tint,clamp(.36+(isHover?.34:0)+.55*fire));c.lineWidth=(1.4+fire)*px;c.stroke()
-   }
-   sparkle(c,sx,sy,6.5+1.4*beatPulse+(isHover?3.2:0)+11*fire,hIdx===1?2:1)
-   dot(c,sx,sy,2.1+(isHover?1:0)+1.6*fire,'#fff9de')
+   const energy=(isHover?.8:0)+fire+.24*beatPulse
+   halo(c,sx,sy,(27+energy*27)*k,tint,.19+.26*energy)
+   hookJewel(c,sx,sy,k*(1+.1*energy),p.kind,tint,energy)
    if(isHover){
-    ring(c,sx,sy,15+2.5*sin(t*5),rgb(tint,.68),1.3)
-    c.fillStyle=rgb(lemon,.92)
-    const tag=p.kind==='anchor'?' · Anchor':p.kind==='bloom'?' · Bloom':p.kind==='comet'?' · Comet':''
-    c.fillText(tuning.names[p.deg%5]+tag,sx,sy-22*px)
+    const tag=p.kind==='anchor'?' Anchor':p.kind==='bloom'?' Bloom':p.kind==='comet'?' Comet':''
+    const label=h.label+'   /   '+tuning.names[p.deg%5]+tag
+    const w=c.measureText(label).width+24*px
+    const lx=clamp(sx,X+w/2+6*px,X+W-w/2-6*px)
+    const ly=sy+(sy<Y+100*px?35:-35)*px
+    c.save();c.globalCompositeOperation='source-over'
+    c.beginPath();c.roundRect(lx-w/2,ly-13*px,w,26*px,13*px)
+    c.fillStyle='rgba(3,15,37,.85)';c.fill()
+    c.strokeStyle=rgb(tint,.6);c.lineWidth=px;c.stroke()
+    c.fillStyle=rgb(lemon,1);c.fillText(label,lx,ly);c.restore()
    }
   }
  })
@@ -192,7 +230,7 @@ function drawOrbitComet(c,t){
  c.setLineDash?.([])
  const last=orbitComet.heard.findLast(h=>h.t<=t)
  if(last){
-  const oStep=orbitComet.feel===1?beat/2:orbitComet.feel===2?beat/3:step
+  const oStep=feelStep(orbitComet.feel)
   const u=clamp((t-last.t)/max(.04,oStep))
   const curPt=pts[last.idx],nextPt=pts[(last.idx+1)%pts.length]
   const cx=mix(curPt[0],nextPt[0],u),cy=mix(curPt[1],nextPt[1],u)
@@ -226,6 +264,63 @@ function drawLiveAura(c,t){
  }
  c.restore()
 }
+// Like her calves, the mother wears the tune. Read the scheduled notes here
+// so the art also follows a replay, a duet, and the saved pod's own song.
+const firstSong=etude[0].map(([,pitch])=>pitch)
+function singingMarks(c,bend,phase,voice){
+ const call=trails.findLast(s=>s.born<=current&&current<s.stop+1.4)
+ const echo=call?.reply&&current>=call.answer
+ const notes=echo?call.reply:call?.points??lastPhrase?.memory??song?.notes??
+  pod.findLast(q=>!q.custom&&q.leaving===null&&q.phrase.length)?.phrase??firstSong
+ if(!notes.length)return
+ const age=current-echoAt
+ const crest=reduced?-1:age*1.06
+ const tint=echo?ice:lemon
+ let prior
+ for(let i=0;i<notes.length;i++){
+  const n=notes[i],pitch=n.pitch??n.p??n
+  if(call&&current<(echo?n.begin:n.born??n.time))break
+  const u=notes.length===1?.5:i/(notes.length-1)
+  const x=365+u*550
+  const middle=10+53*smooth(.02,.84,u)-23*smooth(.87,1,u)
+  const y=middle+(7-pitch)*(5.7-3.8*smooth(.38,1,u))+bend(x)
+  const pulse=crest<0?0:exp(-(((u-crest)/.15)**2))
+  if(prior)line(c,...prior,x,y,rgb(tint,.54+.38*pulse),1.25+1.6*pulse)
+  prior=[x,y]
+  const jewel=notes.length<=12&&i%4===0
+  if(jewel)ring(c,x,y,10+3*pulse,rgb(gold,.6),1.3)
+  const r=(jewel?8:notes.length<15?4.2:3.3)+5*pulse+voice
+  sparkle(c,x,y,r+.9*cos(phase*2.2+i),echo?1:0)
+  dot(c,x,y,1.9+pulse,'#fff5cb')
+ }
+ if(!reduced){
+  const shut=1-smooth(0,.19,abs((current+2.5)%10.8-5))
+  if(shut>0){
+   c.save();c.globalCompositeOperation='source-over';c.globalAlpha=shut
+   mark(c,'M255 102 Q275 83 301 100 Q281 118 255 102Z','#11233d')
+   mark(c,'M254 101 Q275 112 301 99',null,lemonGold,2)
+   c.restore()
+  }
+ }
+}
+// The current unwinds from the actual fluke tips in local swimming
+// coordinates. Let it recede when the player lifts their hand.
+function flukeCurrent(c,bend,phase,voice){
+ if(reduced||voice<.035)return
+ const tint=podVoices[soloVoiceIds[soloVoice]].tint
+ c.save();c.globalCompositeOperation='lighter'
+ for(const [x,y,length] of [[884,-190,515],[1215,-156,360]]){
+  const start=y+bend(x)
+  const g=linear(c,x,0,x+length,0,rgb(lemon,.86*voice),rgb(tint,.65*voice),rgb(tint,0))
+  for(let j=-1;j<=1;j++){
+   const p=new Path2D();p.moveTo(x,start)
+   p.bezierCurveTo(x+123,start-85+26*j,x+length*.55,start+130*sin(phase+j*.27),x+length,start-40+j*13)
+   stroke(c,p,g,j?1.1:2.35)
+  }
+  sparkle(c,x,start,voice*14,1)
+ }
+ c.restore()
+}
 function mother(c,t,a){
  const z=clamp(min(W/1470,H/1040),.46,1.06)
  const ph=1.81+t*.687
@@ -248,10 +343,37 @@ function mother(c,t,a){
  swim(c,x,y,scale,roll,ph,glowA)
  if(glowA>.015){
   c.save();c.globalCompositeOperation='lighter'
-  halo(c,faceX,faceY,144*z,gold,glowA*.33)
+  halo(c,faceX,faceY,144*z,gold,glowA*.17)
   c.restore()
  }
  return [faceX,faceY]
+}
+// A note touches down directly under its star. High pitches fall close
+// to the horizon. No particle clock or second set of performance events.
+function noteRipples(c,t){
+ if(reduced||edit)return
+ c.save();c.globalCompositeOperation='lighter'
+ const drop=(p,at,tint)=>{
+  const u=(t-at)/1.85
+  if(u<0||u>1)return
+  const x=X+W*p.x,y=sea+D*(.08+.42*(1-p.pitch/15)+u*.09)
+  const r=(8+u*139)*clamp(W/1400,.6,1.1),alpha=(1-u)**2
+  halo(c,x,y,r+38,tint,alpha*.49,14+u*15)
+  for(let j=0;j<2;j++){
+   c.beginPath();c.ellipse(x,y,r*(1+j*.4),r*(.09+j*.04),0,0,TAU)
+   c.strokeStyle=rgb(tint,alpha*(j?.48:.87));c.lineWidth=1.6;c.stroke()
+  }
+  sparkle(c,x,y,9*alpha,tint===gold?2:1)
+ }
+ for(const s of trails){
+  if(t<s.born||t>s.stop+1.85)continue
+  for(const p of s.points){
+   drop(p,p.time,gold)
+   if(p.begin!=null)drop(p,p.begin,ice)
+  }
+  if(s.reply)for(const p of s.reply)drop(p,p.begin,p.kept?ice:seafoam)
+ }
+ c.restore()
 }
 function render(t){
  current=t;tendCrossing();frame();queue(t);tendPod(t)
@@ -284,6 +406,7 @@ function render(t){
  drawShore(c,step)
  drawPod(c,t,step)
  drawWater(c,step)
+ noteRipples(c,t)
  drawBoat(c,step,respond);drawFront(c,step);drift(c,step);beatLights(c,t)
  drawConstellationHooks(c,t)
  drawOrbitComet(c,t)

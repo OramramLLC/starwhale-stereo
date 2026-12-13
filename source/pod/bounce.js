@@ -1,4 +1,4 @@
-const choir=()=>!stepNotes().length&&(looping()||staying().some(c=>!c.hushed&&c.phrase.length))
+const choir=()=>!stepNotes().length&&(hasTracks()||looping()||staying().some(c=>!c.hushed&&c.phrase.length))
 async function offline(rate=44100){
  // What you hear is what you keep: the awake calves, or a single phrase if there are none.
  fixedVoice=stepNotes().length?null:lastVoice

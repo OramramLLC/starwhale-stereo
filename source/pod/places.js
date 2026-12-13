@@ -15,7 +15,9 @@ const places=[
   front:(c,S,t,a)=>{jellies(c,S,t,a);bubbles(c,S,t,a)},beat:(c,S,hit,a,t)=>jellies(c,S,reduced?0:t,a,hit),water:lakeWater},
  {name:'Ringed world',bpm:122,swing:.005,grooveName:'Orbital pulse',style:'ringed',light:[548,248,150],sky:paintRingedSky,shore:paintRingedShore,veiled:true,meteors:true,shoreLife:rocks,
   beat:(c,S,hit,a)=>{for(const [x,y,r,tint] of S.glow)if(x>X-140&&x<X+W+140)halo(c,x,y,r*1.3,tint,.6*hit*a,r*.8)},
-  water:{base:[18,74,78],mirror:.86,glow:[255,206,140],foam:[150,255,226],shade:[[0,26,84,84,.08],[.14,18,66,74,.32],[.45,10,38,56,.5],[1,4,12,30,.95]]}}
+  water:{base:[18,74,78],mirror:.86,glow:[255,206,140],foam:[150,255,226],shade:[[0,26,84,84,.08],[.14,18,66,74,.32],[.45,10,38,56,.5],[1,4,12,30,.95]]}},
+ {name:'Bass rift',bpm:140,swing:.002,grooveName:'Fault line',style:'fault',light:[540,262,151],sky:riftSky,shore:riftShore,beat:riftBeat,meteors:true,veiled:true,
+  water:{base:[42,20,86],mirror:.94,glow:[136,255,212],foam:[212,148,255],shade:[[0,67,19,94,.11],[.14,55,17,94,.27],[.45,22,14,60,.53],[1,5,5,28,.96]]}}
 ]
 // The place on screen, the one arriving over it, and the one still being painted.
 let here=null,coming=null,crossAt=0,painting=null,wanted=0,water=lakeWater
@@ -78,7 +80,7 @@ function tendPainting(){
 // Opens where the link, or the saved pod, says it should, so no other place is painted first.
 function openFirst(){
  const first=(options.first??[]).map(w=>typeof w==='string'?readCode(findCode(w)??w)?.world:w).find(w=>places[w?.place])
- if(first){wanted=first.place;if(moods[first.mood])setKey(first.root,first.mood)}
+ if(first){wanted=first.place;configureBacking(first.groove,first.backing);if(moods[first.mood])setKey(first.root,first.mood)}
  applyWorldGroove(wanted,false)
  const run=paintScene(wanted)
  let r;do r=run.next();while(!r.done)
@@ -97,7 +99,7 @@ function drawSky(c,t){
   const [lx,ly,lr]=S.place.light
   for(const [x,y,r,k,p] of S.stars){
    if(x<X||x>X+W||y<Y||hypot(lx-x,ly-y)<lr)continue
-   sparkle(c,x,y,r*(1+.6*sin(t*1.63+p)),k===ice?1:0)
+   sparkle(c,x,y,r*(.74+.37*sin(t*1.63+p)),k===ice?1:0)
   }
   if(S.place.meteors)for(let i=0;i<3;i++){
    const q=(t*.095+.13+i*.33)%1,x=340+((i*757+floor(t*.095+i*.33+.13)*421)%1300)-q*1110,y=24+((i*121)%403)+q*520

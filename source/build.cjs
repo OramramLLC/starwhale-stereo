@@ -4,14 +4,15 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {writeIcons}=require('./icons.cjs')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
-const engine=[...['world','whale','ocean'].map(k=>'shared/'+k),...['painters','places','tuning','effects','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'pod/'+k)]
+const engine=[...['world','whale','ocean'].map(k=>'shared/'+k),...['painters','rift','places','tuning','effects','instruments','current','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'pod/'+k)]
  .map(k=>read(k+'.js')).join('\n')
+ .replace('/* VCSL */{}',()=>JSON.stringify(require('./sounds/pack.cjs')()))
 const page=read('pod/player.html')
 if(page.split('/* ENGINE */').length!==2)throw new Error('player.html needs exactly one engine insertion point')
 if(page.split('<!-- PWA_HEAD -->').length!==2)throw new Error('player.html needs exactly one PWA_HEAD insertion point')
 if(page.split('/* PWA_SW */').length!==2)throw new Error('player.html needs exactly one PWA_SW insertion point')
 // Small pictures of each place for the panel, kept beside the source as JPEGs.
-const thumbs=[0,1,2,3,4,5].map(i=>path.join(__dirname,'pod/thumbs',i+'.jpg')).filter(f=>fs.existsSync(f)).map(f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64'))
+const thumbs=[0,1,2,3,4,5,6].map(i=>path.join(__dirname,'pod/thumbs',i+'.jpg')).filter(f=>fs.existsSync(f)).map(f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64'))
 const home=fs.existsSync(path.join(__dirname,'home.txt'))?read('home.txt').trim():''
 if(home&&!/^https:\/\/[\w./-]+$/.test(home))throw new Error('home.txt should hold one https address')
 

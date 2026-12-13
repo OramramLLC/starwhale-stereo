@@ -1,0 +1,566 @@
+{
+  "kick": [
+    {
+      "file": "BDrumNew_hit_v5_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 22491
+    },
+    {
+      "file": "BDrumNew_hit_v5_rr2_Sum.wav",
+      "rate": 44100,
+      "frames": 22491
+    }
+  ],
+  "snare": [
+    {
+      "file": "Snare4_HitSN_v4_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 19845
+    },
+    {
+      "file": "Snare4_HitSN_v4_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 19845
+    }
+  ],
+  "ghost": [
+    {
+      "file": "Snare4_HitSN_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 12789
+    },
+    {
+      "file": "Snare4_HitSN_v2_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 12789
+    }
+  ],
+  "floor": [
+    {
+      "file": "TomL_HitS_v3_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 32193
+    },
+    {
+      "file": "TomL_HitS_v3_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 32193
+    }
+  ],
+  "rack": [
+    {
+      "file": "TomH_HitS_v4_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 29988
+    },
+    {
+      "file": "TomH_HitS_v4_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 29988
+    }
+  ],
+  "conga": [
+    {
+      "file": "Conga_HitN_v3_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 23373
+    },
+    {
+      "file": "Conga_HitN_v3_rr2_Sum.wav",
+      "rate": 44100,
+      "frames": 23373
+    }
+  ],
+  "quinto": [
+    {
+      "file": "Quinto_HitN_v3_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 20727
+    },
+    {
+      "file": "Quinto_HitN_v3_rr2_Sum.wav",
+      "rate": 44100,
+      "frames": 20727
+    }
+  ],
+  "rim": [
+    {
+      "file": "Snare4_Xstick_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 14994
+    },
+    {
+      "file": "Snare4_Xstick_v2_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 14994
+    }
+  ],
+  "shot": [
+    {
+      "file": "Snare4_rimshot_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 18963
+    },
+    {
+      "file": "Snare4_rimshot_v2_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 18963
+    }
+  ],
+  "clap": [
+    {
+      "file": "Clap_rr1.wav",
+      "rate": 48000,
+      "frames": 18720
+    },
+    {
+      "file": "Clap_rr2.wav",
+      "rate": 48000,
+      "frames": 18720
+    },
+    {
+      "file": "Clap_rr3.wav",
+      "rate": 48000,
+      "frames": 18720
+    }
+  ],
+  "hat": [
+    {
+      "file": "HiHat_HitC_v3_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 10143
+    },
+    {
+      "file": "HiHat_HitC_v3_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 10143
+    }
+  ],
+  "tip": [
+    {
+      "file": "HiHat_HitC_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 7497
+    },
+    {
+      "file": "HiHat_HitC_v2_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 7497
+    }
+  ],
+  "open": [
+    {
+      "file": "HiHat_HitO_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 38367
+    },
+    {
+      "file": "HiHat_HitO_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 38367
+    }
+  ],
+  "loose": [
+    {
+      "file": "HiHat_HitLoose_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 14994
+    },
+    {
+      "file": "HiHat_HitLoose_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 14994
+    }
+  ],
+  "shaker": [
+    {
+      "file": "Mid_ShakerHighFaster_Down_rr1.wav",
+      "rate": 44100,
+      "frames": 7877
+    },
+    {
+      "file": "Mid_ShakerHighFaster_Down_rr2.wav",
+      "rate": 44100,
+      "frames": 5991
+    }
+  ],
+  "sand": [
+    {
+      "file": "LShaker_Shake1U_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 14112
+    }
+  ],
+  "frame": [
+    {
+      "file": "HDrumL_Hit_v3_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 32634
+    },
+    {
+      "file": "HDrumL_Hit_v3_rr2_Sum.wav",
+      "rate": 44100,
+      "frames": 32634
+    }
+  ],
+  "cajon": [
+    {
+      "file": "Cajon_hit1_f_rr1.wav",
+      "rate": 44100,
+      "frames": 18522
+    },
+    {
+      "file": "Cajon_hit1_f_rr2.wav",
+      "rate": 44100,
+      "frames": 18522
+    }
+  ],
+  "log": [
+    {
+      "file": "LogDrumLo_MedM_v2_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 22932
+    }
+  ],
+  "wood": [
+    {
+      "file": "LogDrumHi_MedM_v2_rr1_Sum.wav",
+      "rate": 44100,
+      "frames": 22050
+    }
+  ],
+  "bongo": [
+    {
+      "file": "BongoL_Hit1_v3_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 17199
+    },
+    {
+      "file": "BongoL_Hit1_v3_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 17199
+    }
+  ],
+  "bongoHi": [
+    {
+      "file": "BongoH_Hit1_v3_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 16317
+    },
+    {
+      "file": "BongoH_Hit1_v3_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 16317
+    }
+  ],
+  "clave": [
+    {
+      "file": "Claves1_Hit_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 11466
+    }
+  ],
+  "tamb": [
+    {
+      "file": "Tamb1_Hit_v2_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 14553
+    }
+  ],
+  "jingles": [
+    {
+      "file": "Tamb1_Shake_rr1_Mid.wav",
+      "rate": 44100,
+      "frames": 18081
+    },
+    {
+      "file": "Tamb1_Shake_rr2_Mid.wav",
+      "rate": 44100,
+      "frames": 18081
+    }
+  ],
+  "piano": [
+    {
+      "file": "JHPiano_NoSus_Close_E2_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 40
+    },
+    {
+      "file": "JHPiano_NoSus_Close_G#2_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 44
+    },
+    {
+      "file": "JHPiano_NoSus_Close_C3_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 48
+    },
+    {
+      "file": "JHPiano_NoSus_Close_E3_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 52
+    },
+    {
+      "file": "JHPiano_NoSus_Close_G#3_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 56
+    },
+    {
+      "file": "JHPiano_NoSus_Close_C4_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 60
+    },
+    {
+      "file": "JHPiano_NoSus_Close_E4_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 64
+    },
+    {
+      "file": "JHPiano_NoSus_Close_G#4_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 68
+    },
+    {
+      "file": "JHPiano_NoSus_Close_C5_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 72
+    },
+    {
+      "file": "JHPiano_NoSus_Close_E5_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 76
+    },
+    {
+      "file": "JHPiano_NoSus_Close_G#5_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 80
+    },
+    {
+      "file": "JHPiano_NoSus_Close_C6_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 84
+    },
+    {
+      "file": "JHPiano_NoSus_Close_E6_vl3_rr1.wav",
+      "rate": 22050,
+      "frames": 56228,
+      "root": 88
+    }
+  ],
+  "vibes": [
+    {
+      "file": "Vibes_soft_F2_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 53
+    },
+    {
+      "file": "Vibes_soft_A2_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 57
+    },
+    {
+      "file": "Vibes_soft_C3_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 60
+    },
+    {
+      "file": "Vibes_soft_E3_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 64
+    },
+    {
+      "file": "Vibes_soft_G3_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 67
+    },
+    {
+      "file": "Vibes_soft_B3_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 71
+    },
+    {
+      "file": "Vibes_soft_D4_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 74
+    },
+    {
+      "file": "Vibes_soft_F4_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 77
+    },
+    {
+      "file": "Vibes_soft_A4_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 81
+    },
+    {
+      "file": "Vibes_soft_C5_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 84
+    },
+    {
+      "file": "Vibes_soft_E5_v2_rr1_Main.wav",
+      "rate": 22050,
+      "frames": 53361,
+      "root": 88
+    }
+  ],
+  "harp": [
+    {
+      "file": "KSHarp_A2_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 45
+    },
+    {
+      "file": "KSHarp_E3_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 51.97
+    },
+    {
+      "file": "KSHarp_G3_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 54.92
+    },
+    {
+      "file": "KSHarp_B3_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 58.88
+    },
+    {
+      "file": "KSHarp_D4_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 61.88
+    },
+    {
+      "file": "KSHarp_F4_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 65
+    },
+    {
+      "file": "KSHarp_A4_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 68.9
+    },
+    {
+      "file": "KSHarp_C5_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 71.89
+    },
+    {
+      "file": "KSHarp_E5_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 75.89
+    },
+    {
+      "file": "KSHarp_G5_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 78.95
+    },
+    {
+      "file": "KSHarp_B5_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 82.92
+    },
+    {
+      "file": "KSHarp_D6_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 85.93
+    },
+    {
+      "file": "KSHarp_F6_mf1.wav",
+      "rate": 22050,
+      "frames": 48510,
+      "root": 88.94
+    }
+  ],
+  "marimba": [
+    {
+      "file": "Marimba_hit_Outrigger_F1_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 41
+    },
+    {
+      "file": "Marimba_hit_Outrigger_C2_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 48
+    },
+    {
+      "file": "Marimba_hit_Outrigger_G2_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 55
+    },
+    {
+      "file": "Marimba_hit_Outrigger_B2_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 59
+    },
+    {
+      "file": "Marimba_hit_Outrigger_F3_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 65
+    },
+    {
+      "file": "Marimba_hit_Outrigger_C4_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 72
+    },
+    {
+      "file": "Marimba_hit_Outrigger_G4_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 79
+    },
+    {
+      "file": "Marimba_hit_Outrigger_B4_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 83
+    },
+    {
+      "file": "Marimba_hit_Outrigger_F5_med_01.wav",
+      "rate": 22050,
+      "frames": 30429,
+      "root": 89
+    }
+  ]
+}

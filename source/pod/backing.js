@@ -1,0 +1,35 @@
+// The backing shares the pod's bar clock. Each place has three arrangements,
+// followed by a player-written rhythm section with three independent parts.
+const ownMix=3
+let grooveChoice=0,backingOn=true,tracks=[]
+const useTracks=()=>grooveChoice===ownMix&&backingOn
+const hasTracks=()=>useTracks()&&tracks.some(c=>!c.hushed&&c.phrase.length)
+const trackDefaults=[15,8,7]
+function configureBacking(choice,on){
+ grooveChoice=Number.isInteger(choice)&&choice>=0&&choice<=ownMix?choice:0
+ backingOn=on!==false
+ music?.part?.mixBacking()
+}
+function selectBacking(choice,on=true){
+ configureBacking(choice,on)
+ change()
+}
+function editTrack(slot){
+ if(draft||!Number.isInteger(slot)||slot<0||slot>=3)return
+ let c=tracks.find(q=>q.slot===slot)
+ if(!c){
+  const voice=trackDefaults[slot],id=++calfSerial
+  c={slot,id,key:'track '+id,voice,custom:true,place:[3,5,2][slot],bars:1,phrase:[],answer:[],
+   home:0,octave:0,shift:0,tone:.5,...plain,hushed:false,leaving:null,heard:[],cursor:0,
+   focus:0,ex:0,ey:0,quiet:0,born:now()-100,from:[.5,.8],debut:-1,busy:0,x:0,y:0,size:.2}
+  tuneVoice(c,voice);tracks.push(c)
+ }
+ configureBacking(ownMix,true)
+ openCalf(c)
+}
+function trackInfo(){
+ return trackDefaults.map((v,slot)=>{
+  const c=tracks.find(q=>q.slot===slot)
+  return {name:podVoices[c?.voice??v].name,notes:c?.phrase.length??0,hushed:!!c?.hushed}
+ })
+}

@@ -1,15 +1,16 @@
 // EFFECTS
 // Any mix of these can sit on a calf, in this order, with one amount for all of them.
 // Each builder returns its way in, its way out, and a set() that follows the amount.
-const fxNames=['Dust','Underwater','Pulse','Shimmer','Echo','Cathedral','Gate','Modulate']
-const fxNotes=['An old, worn recording','A slow, watery filter','Throbs in time with the beat','Wide and glassy','Repeats in time with the beat','A huge, slow space','Sharp 16th-note rhythmic gate','Swirling stereo phaser and rotary']
+const fxNames=['Dust','Underwater','Pulse','Shimmer','Echo','Cathedral','Gate','Modulate','Grind','Wah']
+const fxNotes=['An old, worn recording','A slow, watery filter','Throbs in time with the beat','Wide and glassy','Repeats in time with the beat','A huge, slow space','Sharp 16th-note rhythmic gate','Swirling stereo phaser and rotary','Parallel distortion with a clean low end','Resonant filter locked to eighth notes']
 const fxPresets=[
  {name:'Clean',fx:0,amount:.5},
  {name:'Gated Pulse',fx:(1<<6)|(1<<4),amount:.75},
  {name:'Lush Mod',fx:(1<<7)|(1<<3)|(1<<5),amount:.65},
  {name:'Deep Dub',fx:(1<<1)|(1<<4),amount:.7},
  {name:'Tape Warble',fx:(1<<0)|(1<<2)|(1<<7),amount:.6},
- {name:'Chopper Wash',fx:(1<<6)|(1<<7)|(1<<5),amount:.8}
+ {name:'Chopper Wash',fx:(1<<6)|(1<<7)|(1<<5),amount:.8},
+ {name:'Riptide',fx:(1<<8)|(1<<9),amount:.72}
 ]
 const dustCurve=Float32Array.from({length:2049},(_,i)=>{
  const x=i/1024-1,y=Math.tanh(1.7*x)/Math.tanh(1.7)
@@ -68,6 +69,16 @@ function fxUnit(ac,kind,hall,origin,bounce){
   gateWave.connect(smoothG);smoothG.connect(deep);deep.connect(level.gain)
   chain(enter,level,leave)
   follow(level.gain,a=>1-.48*a);follow(deep.gain,a=>.48*a)
+ }else if(kind===8){
+  const dry=gain(),drive=gain(),wet=gain(),clip=ac.createWaveShaper()
+  clip.curve=driveCurve;clip.oversample='2x';nodes.push(clip)
+  chain(enter,dry,leave)
+  chain(enter,filter('highpass',108),drive,clip,filter('lowpass',6200),wet,leave)
+  follow(dry.gain,a=>1-.45*a);follow(drive.gain,a=>1+9*a);follow(wet.gain,a=>.25*a)
+ }else if(kind===9){
+  const low=filter('lowpass',780,3.8),sweep=wave(2/beat,onBeat(beat/2,0)),depth=gain()
+  chain(enter,low,leave);sweep.connect(depth);depth.connect(low.detune)
+  follow(low.frequency,a=>mix(11000,520,sqrt(a)));follow(depth.gain,a=>a*3250)
  }else{
   const dry=gain(),wet=gain(),ap1=filter('allpass',520,2.4),ap2=filter('allpass',1450,2.4)
   const modLfo=wave(1/(beat*2)),phDepth=gain(),panNode=pan(0),panDepth=gain()

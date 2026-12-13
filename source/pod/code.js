@@ -1,7 +1,7 @@
 // THE POD CODE
 // A whole pod fits in a short string of letters and digits, so a link can carry the song itself.
 // Codes may come from anyone. Reading one either gives a pod that is valid in every detail, or null.
-const codeDigits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',codeVersion=4
+const codeDigits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',codeVersion=5
 // The first links held only the calves and the song. They open in the key and place they were made in.
 const firstWorld={root:2,mood:0,place:0}
 const barSizes=[1,2,4]
@@ -14,25 +14,42 @@ function codeCheck(text){
  return out
 }
 const needsFine=c=>!!(c.custom&&c.phrase.some((n,i)=>(n.j%1)||(i&&n.j<=c.phrase[i-1].j)))
-function writeCode({calves,pen=[],song,loop,world}){
+function writeCode({calves,pen=[],song,loop,world,tracks=[]}){
  let v=1n
  const put=(n,bits)=>{
   if(!Number.isInteger(n)||n<0||n>=2**bits)throw new RangeError('pod code '+n+' in '+bits)
   v=v<<BigInt(bits)|BigInt(n)
  }
- const hasFine=calves.some(needsFine)||pen.some(needsFine),ver=hasFine?codeVersion:pen.length?3:2
- const tune=(list,lengths)=>{put(list.length,7);for(const n of list){put(n.j,6);put(n.p,4);if(lengths)put(clamp(n.d,1,8)-1,3)}}
- const fineTune=list=>{
-  const notes=list.slice(0,255);put(notes.length,8)
-  for(const n of notes){put(Math.round(n.j*2),7);put(n.p,4)}
+ const all=[...calves,...pen,...tracks]
+ const fractional=list=>list?.some(n=>n.j%1||n.d%1)
+ const expanded=world.groove||world.backing===false||tracks.length||fractional(song?.notes)||
+  all.some(c=>c.fx>255||c.phrase.length>255||(!c.custom&&(fractional(c.phrase)||fractional(c.answer))))
+ const ver=expanded?codeVersion:all.some(needsFine)?4:pen.length?3:2,hasFine=ver>=4
+ const unit=ver>=5?2:1
+ const tune=(list,lengths)=>{
+  put(list.length,7)
+  for(const n of list){put(n.j*unit,ver>=5?7:6);put(n.p,4);if(lengths)put(clamp(n.d*unit,1,8*unit)-1,ver>=5?4:3)}
+ }
+ const fineTune=(notes,bars)=>{
+  // A filled 32nd-note kit can exceed 255 hits. Use a bit per cell for dense patterns.
+  const dense=ver>=5&&notes.length*11>bars*512
+  if(ver>=5)put(dense?1:0,1)
+  if(dense){
+   const cells=new Uint8Array(bars*512)
+   for(const n of notes)cells[Math.round(n.j*2)*16+n.p]=1
+   for(const cell of cells)put(cell,1)
+  }else{
+   put(notes.length,8)
+   for(const n of notes){put(Math.round(n.j*2),7);put(n.p,4)}
+  }
  }
  const putCalf=(c,placeVal)=>{
   const fine=hasFine&&needsFine(c)
   put(c.custom?1:0,1);if(hasFine)put(fine?1:0,1)
   put(barSizes.indexOf(c.bars),2);put(c.voice,5);put(c.shift/12+4,3);put(c.octave+1,2)
   put(Math.round(c.tone*50),6);put(c.hushed?1:0,1);put(placeVal,3);put(c.home,3)
-  put(c.fx,8);put(Math.round(c.amount*20),5)
-  if(fine)fineTune(c.phrase);else{tune(c.phrase,!c.custom);if(!c.custom)tune(c.answer,true)}
+  put(c.fx,ver>=5?10:8);put(Math.round(c.amount*20),5)
+  if(fine)fineTune(c.phrase,c.bars);else{tune(c.phrase,!c.custom);if(!c.custom)tune(c.answer,true)}
  }
  put(ver,4);put(loop?1:0,1)
  put(world.root,4);put(world.mood,3);put(world.place,4);put(calves.length,3)
@@ -48,12 +65,19 @@ function writeCode({calves,pen=[],song,loop,world}){
   put(pen.length,4)
   for(const c of pen)putCalf({...c,hushed:false},0)
  }
+ if(ver>=5){
+  put(world.groove??0,2);put(world.backing===false?0:1,1)
+  for(let i=0;i<3;i++){
+   const track=tracks.find(c=>c.slot===i)
+   put(track?1:0,1);if(track)putCalf(track,track.place)
+  }
+ }
  let text=''
  for(;v>0n;v/=62n)text=codeDigits[Number(v%62n)]+text
  return text+codeCheck(text)
 }
 function readCode(code){
- if(typeof code!=='string'||!/^[0-9A-Za-z]{5,6400}$/.test(code)||codeCheck(code.slice(0,-3))!==code.slice(-3))return null
+ if(typeof code!=='string'||!/^[0-9A-Za-z]{5,12288}$/.test(code)||codeCheck(code.slice(0,-3))!==code.slice(-3))return null
  let v=0n
  for(const ch of code.slice(0,-3))v=v*62n+BigInt(codeDigits.indexOf(ch))
  const bits=v.toString(2).slice(1)
@@ -61,12 +85,20 @@ function readCode(code){
  const fail=()=>{throw new RangeError('not a pod')}
  const get=n=>{if(at+n>bits.length)fail();const x=parseInt(bits.slice(at,at+n),2);at+=n;return x}
  const under=(x,limit)=>x<limit?x:fail()
+ if(bits.length<4)return null
+ const version=get(4)
+ const unit=version>=5?2:1
  const tune=(limit,lengths,least)=>{
-  const list=Array.from({length:get(7)},()=>({j:get(6),p:get(4),...(lengths?{d:get(3)+1}:{})}))
+  const list=Array.from({length:get(7)},()=>({j:get(version>=5?7:6)/unit,p:get(4),...(lengths?{d:(get(version>=5?4:3)+1)/unit}:{})}))
   if(list.length<least||list.some((n,i)=>n.j>=limit||(i&&n.j<=list[i-1].j)))fail()
   return list
  }
  const fineTune=limit=>{
+  if(version>=5&&get(1)){
+   const list=[]
+   for(let j=0;j<limit;j+=.5)for(let p=0;p<16;p++)if(get(1))list.push({j,p,d:1})
+   return list
+  }
   const list=Array.from({length:get(8)},()=>({j:get(7)/2,p:get(4),d:1}))
   if(list.some((n,i)=>n.j>=limit||(i&&(n.j<list[i-1].j||(n.j===list[i-1].j&&n.p<=list[i-1].p)))))fail()
   return list
@@ -76,14 +108,14 @@ function readCode(code){
   const bars=barSizes[under(get(2),3)],voice=under(get(first?4:5),podVoices.length)
   const shift=12*(get(3)-4),octave=under(get(2),3)-1,tone=under(get(6),51)/50
   const hushed=get(1)===1,place=under(get(3),6),home=get(3)
-  const fx=first?0:under(get(8),2**fxNames.length),amount=first?.5:under(get(5),21)/20
+  const fx=first?0:under(get(ver>=5?10:8),2**fxNames.length),amount=first?.5:under(get(5),21)/20
   if(fine&&!custom)fail()
   const phrase=fine?fineTune(bars*16):tune(custom?bars*16:64,!custom,custom?0:1),answer=custom?null:tune(64,true,1)
   return {custom,bars,voice,shift,octave,tone,hushed,place,home,fx,amount,phrase,answer}
  }
  try{
-  const version=get(4),first=version===1
-  if(!first&&version!==2&&version!==3&&version!==codeVersion)return null
+  const first=version===1
+  if(version<1||version>codeVersion)return null
   const loop=get(1)===1,calves=[]
   const world=first?{...firstWorld}:{root:under(get(4),12),mood:under(get(3),moods.length),place:under(get(4),places.length)}
   for(let k=under(get(3),7);k>0;k--){
@@ -100,8 +132,17 @@ function readCode(code){
   if(version>=3){
    for(let k=under(get(4),13);k>0;k--)pen.push(readCalf(false,version))
   }
-  return at===bits.length?{loop,world,calves,pen,song}:null
+  const tracks=[]
+  if(version>=5){
+   world.groove=get(2);world.backing=!!get(1)
+   for(let slot=0;slot<3;slot++)if(get(1)){
+    const track=readCalf(false,version)
+    if(!track.custom)fail()
+    tracks.push({...track,slot})
+   }
+  }
+  return at===bits.length?{loop,world,calves,pen,song,...(version>=5?{tracks}:{})}:null
  }catch{return null}
 }
 // Finds a code in a link, or in a message with a link somewhere in it.
-const findCode=text=>String(text).match(/\bpod-([0-9A-Za-z]{5,6400})/)?.[1]??null
+const findCode=text=>String(text).match(/\bpod-([0-9A-Za-z]{5,12288})/)?.[1]??null

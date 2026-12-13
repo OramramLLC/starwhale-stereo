@@ -20,6 +20,7 @@ function stroke(c,p,color,w){c.lineWidth=w;c.strokeStyle=color;c.stroke(p)}
 function mark(c,p,f,s,w=1){if(typeof p==='string')p=new Path2D(p);if(f){c.fillStyle=f;c.fill(p)}if(s)stroke(c,p,s,w);return p}
 function line(c,x,y,X,Y,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
 function ring(c,x,y,r,color,width=1){c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+const lemonGold='#ffe2a1'
 const gold='255,190,90', lemon='255,234,174',ice='109,236,255',skyBlue='57,171,247',seafoam='104,255,212'
 function star(c,x,y,r,k=lemon,ratio=1.4){
  halo(c,x,y,r*2.6,k,.29)
@@ -65,140 +66,192 @@ function* moonFace(){
  moon.putImageData(mp,0,0)
  return moonArt=moon.canvas
 }
-function* heavens(S){
- const {stars}=S,[mx,my,mr]=S.place.light
- rand=seed(5414)
- let c=paper(sw,sh),small=paper(sw*.59,sh*.59),w=small.canvas.width,h=small.canvas.height
- const px=small.createImageData(w,h),d=px.data
- let idx=0
- for(let j=0;j<h;j++){
-  if(j%4===3)yield
-  const y=j*sh/h+top
-  for(let i=0;i<w;i++){
-   const x=i*sw/w+left,rad=(x-690)/1120
-   const a=fract(x*.003+30,y*.003),b=fract(x*.007+a*2,y*.009+a*2),e=fract(x*.0053,y*.033+b*.7,5)
-   const t=(y-68*rad*rad+86*b+32*a)/sea
-   const dawn=smooth(.39,1.04,t),band=smooth(.72,.98,t), blue=smooth(-.25,.91,t)
-   const path=y-540+sin((x+160)*.003)*84+(x-30)*.31+238*a+52*b
-   const milky=exp(-path*path/35500)*(.93+1.8*a)*(.7+b*1.9)
-   const veil=pow(max(.0, .53+a*1.6+b*1.5),2.3)*(.27+milky)
-   const cloud=max(0,e*1.8+a*.6+b*.8+.36)*smooth(.5,.82,t)
-   const radiance=exp(-((x-531)*(x-531)/251000+(y-654)*(y-654)/64600))
-   const mottle=(rand()-.5)*5+e*3
-   const warm=band*(.38+.6*radiance)+radiance*.7+cloud*.26
-   const surf=blue*.85+veil*.17+milky*.48+cloud*.3
-   const dusk=isLight?1.06:1
-   d[idx++]=(4+surf*9+dawn*26+warm*146+veil*26+milky*8+mottle)*dusk
-   d[idx++]=(9+surf*56+dawn*50+warm*58+veil*27+milky*14+mottle)*dusk
-   d[idx++]=(30+surf*78+dawn*31+warm*12+veil*36+milky*24+mottle)*dusk
-   d[idx++]=255
+// Fine rays mark the twelve positions of the beat light. The longer leaves
+// form a compass rose, with the old clock ring left clear for the moving star.
+function sunburst(c,[x,y,r],color,alpha){
+ c.save();c.translate(x,y);c.globalAlpha*=alpha
+ const g=linear(c,0,-r,0,-r-130,rgb(color,.94),rgb(color,.18),rgb(color,0))
+ for(let j=0;j<96;j++){
+  const len=j%8===0?129:j%4===0?85:j%2===0?67:39
+  const b=j%4===0?4:1.4
+  mark(c,`M0 ${-r-5} l${-b} -29 L0 ${-r-len} L${b} ${-r-34} Z`,g)
+  if(j%8===0){
+   const v=-r-74
+   mark(c,`M0 ${v-23} l6 23 -6 12 -6 -12Z`,null,rgb(color,.78),1.2)
+   dot(c,0,v,3,rgb(color,.95));dot(c,0,v-32,2,rgb(color,.88))
+   star(c,0,-r-48,j%24?5:10,color)
   }
+  c.rotate(TAU/96)
  }
- small.putImageData(px,0,0);c.drawImage(small.canvas,0,0,sw,sh);c.translate(-left,-top)
- c.globalCompositeOperation='lighter'
- halo(c,1170,460,625,'0,117,140',.34,388)
- halo(c,523,572,710,'255,115,64',.12,263)
- for(let i=0;i<21800;i++){
-  if(i%900===899)yield
-  const x=R(left,left+sw),y=i<10900?R(top,sea):540-sin((x+160)*.003)*84-(x-30)*.31+R(-1,1)*R(18,410)
-  if(y>650||y<top)continue
-  const z=rand()**8,r=.35+z*1.5,a=R(.12,.77)*(1-smooth(410,655,y))*(.63+z)
-  let cl=pick([ice,lemon,lemon,'219,231,255','179,222,255'])
-  if(i%170===0){stars.push([x,y,R(1.9,6),cl,R(0,TAU)]);continue}
-  if(z>.68&&rand()<.42){halo(c,x,y,r*4,cl,a*.42);dot(c,x,y,r*.54,rgb(cl,a))}
-  else {c.fillStyle=rgb(cl,a);c.fillRect(x,y,r,r)}
- }
- for(let i=0;i<78;i++){
-  let x=R(left,left+sw), y=R(552,742),l=R(16,165)
-  halo(c,x,y,l,'255,154,93',R(.014,.077),R(1.3,10))
- }
- // A thin band of sunlit cirrus
- for(let i=0;i<350;i++){
-  let y=R(532,724),x=R(left,1700),l=R(30,320)
-  if(noise(x*.008,y*.09)<.53)continue
-  c.fillStyle=linear(c,x,y,x+l,y,rgb(gold,0),rgb('255,181,132',R(.04,.17)),rgb(gold,0))
-  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.64,y-R(1,6),x+l,y+R(-4,2));c.fill()
- }
- c.globalCompositeOperation='source-over'
- halo(c,mx,my,620,'255,182,116',.38)
- halo(c,mx,my,mr*1.56,'255,211,137',.48)
- // Engraved brass limb
- c.save();c.translate(mx,my)
- for(let rr of [mr+15,mr+23,mr+48,mr+115])ring(c,0,0,rr,rgb(lemon,rr>mr+34?.23:.54),rr===mr+15?1.25:.82)
- for(let i=0;i<180;i++){
-  let a=TAU*i/180,r=mr+23,l=i%15===0?25:i%5===0?10:3
-  line(c,r*cos(a),r*sin(a),(r+l)*cos(a),(r+l)*sin(a),rgb(lemon,i%5===0?.75:.44),1)
-  if(i%15===0){dot(c,(r+25)*cos(a),(r+25)*sin(a),2.4,'#ffdd91');ring(c,(r+25)*cos(a),(r+25)*sin(a),5,rgb(lemon,.6))}
- }
- star(c,0,-mr-48,13,lemon)
  c.restore()
+}
+// Swept banks of cloud, like the curled tips of the waves on the whale.
+function cloudBank(c,x,y,k,h,colors,edge,alpha){
+ c.save();c.translate(x,y);c.scale(k,h);c.globalAlpha*=alpha
+ const hair='M-110 5 Q5 -81 120 -62 C200 -49 205 -163 313 -136 C373 -121 346 -57 443 -73 C527 -88 537 -2 629 -20 Q673 -30 743 4'
+ const bank=mark(c,hair+' Q818 24 944 8 C693 84 98 84 -138 52Z',
+  linear(c,0,-141,0,68,colors[0],colors[1],colors[2]),null)
+ c.save();c.clip(bank)
+ for(let i=0;i<22;i++){
+  c.translate(0,3+i*.22)
+  mark(c,hair,null,rgb(edge,i%5===0?.37:.14),i%5===0?1.45:.65)
+ }
+ c.restore()
+ mark(c,hair,null,rgb(edge,.88),2)
+ mark(c,'M25 -60 Q79 -85 130 -74 C193 -63 204 -179 311 -147 M400 -80 C512 -115 535 -4 607 -30 M534 17 C668 -39 752 56 928 8 M494 32 Q597 7 662 21',null,rgb(edge,.67),1.3)
+ for(const [a,b,r] of [[285,-93,34],[452,-41,22],[166,-22,17]]){
+  scrollTip(c,a,b,r,0,rgb(edge,.85),1.8)
+  mark(c,`M${a-r*1.17} ${b} q${r} ${-r*2.42} ${r*2.45} 0`,null,rgb(edge,.36),.9)
+ }
+ c.restore()
+}
+function* heavens(S){
+ const [mx,my,mr]=S.place.light
+ rand=seed(5414)
+ const dusk=grade([[-.55,5,9,32],[-.04,10,20,55],[.29,16,48,91],[.51,39,81,124],
+  [.64,114,99,147],[.76,235,118,113],[.88,255,180,91],[1.03,255,237,155]])
+ const c=yield* skyField(.59,(x,y)=>{
+  const a=fract(x*.003+30,y*.003),b=fract(x*.006+a*2,y*.008+a*2),e=fract(x*.0053,y*.033+b*.7,4)
+  const path=y-570+sin((x+160)*.003)*84+(x-30)*.31+214*a+52*b
+  const milky=exp(-path*path/34000)*max(0,.84+1.5*a)*max(0,.68+b*1.9)
+  const veil=pow(max(0,.53+a*1.6+b*1.5),2.3)*(.22+milky)
+  const t=(y-76*((x-690)/930)**2+49*b+38*a+22*e)/sea
+  const p=dusk(t),mist=(milky*.6+veil*.3)*(1-smooth(.37,.79,t))
+  p[0]+=mist*22+e*9;p[1]+=mist*83+e*12;p[2]+=mist*95+e*15
+  if(isLight)for(let i=0;i<3;i++)p[i]*=1.06
+  return p
+ })
+ yield* starfield(S,c,12500,590,[ice,lemon,lemon,'219,231,255'],.82)
+ halo(c,1070,180,500,'12,156,162',.15,330)
+ halo(c,595,592,729,'255,140,76',.31,238)
+ for(let i=0;i<165;i++){
+  const y=R(455,704),x=R(left,1800),l=R(30,350)
+  if(noise(x*.008,y*.09)<.5)continue
+  c.fillStyle=linear(c,x,y,x+l,y,rgb(gold,0),rgb('255,192,141',R(.09,.46)),rgb(gold,0))
+  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.64,y-R(1,8),x+l,y+R(-5,2));c.fill()
+ }
+ halo(c,mx,my,585,'255,149,99',.42)
+ halo(c,mx,my,mr*1.57,'255,190,96',.61)
+ sunburst(c,S.place.light,lemon,.88)
+ dial(c,S.place.light,lemon,1)
+ for(const off of [7,15,77,118])ring(c,mx,my,mr+off,rgb(lemon,off>70?.22:.82),off===7?2:1)
  const moon=yield* moonFace()
  c.drawImage(moon,mx-mr,my-mr,mr*2,mr*2)
  ring(c,mx,my,mr,'#fff4cb',2.8)
  c.globalCompositeOperation='lighter'
- halo(c,mx-mr*.63,my-mr*.67,154,gold,.34)
- // Dust on the ecliptic
- for(let i=0;i<3600;i++){
-  let a=R(0,TAU),p=mr+R(8,100)*R(.1,2)
-  c.fillStyle=rgb(lemon,R(.08,.56));c.fillRect(mx+cos(a)*p,my+sin(a)*p,R(.4,1.8),R(.4,1.8))
+ for(let i=0;i<1450;i++){
+  const a=R(0,TAU),p=mr+R(8,121)*R(.1,2)
+  c.fillStyle=rgb(lemon,R(.09,.64));c.fillRect(mx+cos(a)*p,my+sin(a)*p,R(.5,2.1),R(.5,1.9))
  }
  c.globalCompositeOperation='source-over'
+ yield
+ const blue=['#5d74a4','#52588c','rgba(81,53,106,0)'],plum=['#cc7193','#a25278','rgba(144,63,93,0)']
+ cloudBank(c,-245,439,.76,1.06,blue,'255,199,151',.75)
+ cloudBank(c,1790,395,-.95,.89,blue,'255,184,132',.73)
+ cloudBank(c,1621,542,-.71,.69,plum,'255,197,120',.84)
+ cloudBank(c,-91,511,.88,.48,plum,'255,220,148',.81)
+ cloudBank(c,1850,234,-.77,.63,blue,'99,201,211',.45)
  return c.canvas
 }
 function* scenery(S){
- const {distant}=S
+ const c=shorePaper()
  rand=seed(198)
- const c=paper(sw,sh);c.translate(-left,-top)
- function pine(x,y,h,col){
-  let dx=R(-.12,.12)*h
-  line(c,x,y,x+dx,y-h,col,max(.35,h*.023))
-  c.fillStyle=col;c.beginPath()
-  for(let i=0;i<11;i++){
-   let q=i/13,l=h*(.018+q*.161)*R(.68,1.28),a=x+dx*(1-q),b=y-h*(1-q)
-   c.moveTo(a,b-h*.11);c.lineTo(a-l,b+l*.47);c.lineTo(a,b+l*.26);c.lineTo(a+l*R(.64,1.13),b+l*.64)
-  }
-  c.fill()
- }
- let ranges=[
-  ['#504f77','#cc8f85',108,43,55,98],
-  ['#254b68','#718397',131,52,29,40],
-  ['#103854','#375b72',178,65,12,33],
-  ['#092540','#1e435f',239,56,-8,75],
-  ['#07162c','#0c253c',306,68,-45,91]]
- for(const [i,[co,hi,H,rough,base,s]] of ranges.entries()){
+ // Cut the lit and shaded faces of the high peaks separately. Run the
+ // hatching downhill on each face and let the valley fill with sunset.
+ for(const [x,y,w] of [[413,656,255],[815,674,217],[1296,487,298],[1023,597,201],[1137,523,235],[222,544,235]]){
   yield
-  let path=new Path2D();path.moveTo(left,sea+6)
-  let hts=[]
-  for(let x=left;x<=left+sw;x+=1){
-   if(x%220===0)yield
-   let ed=abs(x-748)/800
-   let height=base+H*(.58+fract(x/202,s,5))*smooth(.16+i*.102,1.04,ed)+rough*fract(x/80,s+4,6)+R(0,i>2?4:1)
-   if(i===0)height+=sin(x/72)*11+27*exp(-(((x-981)/150)**2))
-   let y=sea-height
-   hts.push(y);path.lineTo(x,y)
-   if(i>=2&&rand()>.57&&height>4)pine(x,y+4,R(3,(i-1)**2*5)*(.35+.65*min(1,ed)),co)
+  const peak=new Path2D()
+  peak.moveTo(x-w,sea+3)
+  const incline=.65+.23*sin(x*.37)
+  const crest=d=>{
+   const slope=incline+.17*Math.sign(d)*cos(y*.19)
+   const z=y+abs(d)*slope+smooth(0,36,abs(d))*(fract((x+d)/65,y)*79+fract(d/23,y)*17)
+   return mix(z,max(sea+12,z),smooth(.57,1,abs(d)/w))
   }
-  path.lineTo(left+sw,sea+6);path.closePath()
-  c.save();c.clip(path)
-  c.fillStyle=linear(c,0,sea-H*.56,0,sea,co,hi);c.fillRect(left,sea-500,sw,506)
-  for(let j=0;j<3900;j++){
-   if(j%400===399)yield
-   let x=floor(R(left,left+sw)),y=hts[x-left]+R(0,24),l=R(4,78),dr=x<570?-1:1
-   let p=new Path2D();p.moveTo(x,y);p.lineTo(x+dr*l,y+l*.92);p.lineTo(x+dr*l*.32,y+l*.52)
-   mark(c,p,rgb(j%2?'10,10,46':lemon,R(.006,.065)))
+  for(let d=-w;d<=w;d++)peak.lineTo(x+d,crest(d))
+  peak.lineTo(x+w,sea+3);peak.closePath()
+  c.save();c.clip(peak)
+  mark(c,peak,linear(c,0,y,0,sea,'#634679','#c16a88','#ffb274'))
+  const side=x<600?-1:1
+  c.translate(x,y);c.scale(side,1)
+  const face=new Path2D()
+  face.moveTo(0,-4)
+  for(let j=0;j<=255;j+=3)face.lineTo(-j*.25+fract(x+j/72,y)*min(j,97)+R(-3,3),j)
+  face.lineTo(422,265);face.lineTo(422,-6)
+  mark(c,face,linear(c,0,0,0,256,'#363a70','#754674','#e38179'))
+  for(let i=0;i<400;i++){
+   const d=R(-w,w),h=crest(side*d)-y+R(0,112),l=R(15,132)
+   const xx=(d<0?-.74:.63)*l+R(-12,12)
+   line(c,d,h,d+xx,h+l,rgb(i%3?'255,187,113':'29,24,72',R(.04,.19)),R(.35,1.7))
   }
-  if(i===0)halo(c,571,699,488,'255,174,107',.62,156)
+  for(let i=0;i<340;i++){
+   const d=R(-w,w),h=crest(side*d)-y,l=R(5,103)
+   const xx=d<0?-l*.79:l*.72
+   const p=new Path2D()
+   p.moveTo(d,h);p.lineTo(d+xx,h+l);p.lineTo(d+xx*.33+R(-6,6),h+l*.42)
+   mark(c,p,rgb(i%2?'58,28,75':'255,193,121',R(.06,.28)))
+  }
+  for(let j=0;j<160;j++){
+   const d=R(-102,68),h=crest(side*d)-y,l=R(6,70)*clamp(1-abs(d)/112)
+   const p=new Path2D()
+   p.moveTo(d,h-3);p.lineTo(d+(d>0?.62:-.95)*l,h+l);p.lineTo(d+R(-7,4),h+4)
+   mark(c,p,rgb(d<0?'255,221,144':'255,136,112',R(.29,.95)))
+  }
   c.restore()
+  stroke(c,peak,'#ffc285',1.25)
+ }
+ halo(c,656,701,598,'255,161,87',.84,111)
+ const ranges=[
+  ['#633765','#de7173',154,45],['#363566','#986181',190,18],
+  ['#1b315b','#46577a',227,2],['#092144','#16506a',260,-23],['#05162e','#0b2c43',308,-47]]
+ for(const [i,[co,hi,h,base]] of ranges.entries()){
+  yield
+  const hts=yield* ridge(c,{tall:h*.84,fill:[co,hi],strokes:1300,deep:28,long:95,light:'255,168,100',dark:'6,17,54',
+   height:x=>{
+    const edge=abs(x-710)/800
+    return base+h*(.77+fract(x/245,60+i*7,4)*.68)*smooth(.04+i*.128,1.12,edge)+fract(x/105,25+i,5)*32+sin(x/64+i*2)*11
+   }})
+  if(i>=2){
+   for(let x=left;x<left+sw;x+=R(1.7,4.5)){
+    const y=hts[floor(x-left)]
+    if(y>=sea-1)continue
+    const H=R(.15,1)*(i-1)**2*8*min(1,(sea-y)/67),dx=R(-.105,.105)*H
+    const p=new Path2D()
+    for(let j=0;j<13;j++){
+     const v=j/12,b=y+3-H*(1-v),a=x+dx*(1-v),l=H*(.02+.145*v)*R(.48,1.28)
+     p.moveTo(a,b-.22*H);p.lineTo(a-l,b);p.lineTo(a,b-l*.33);p.lineTo(a+l,b+l*.2)
+    }
+    mark(c,p,co)
+   }
+  }
   if(i===3){
-   for(let j=0;j<14;j++){
-    let x=pick([R(-100,341),R(1193,1695)]),y=R(718,744)
-    for(let u=0;u<18;u++){
-     let ax=x+R(-35,35),ay=y+R(-4,5)
-     if(hts[floor(ax-left)]>ay-7)continue
-     halo(c,ax,ay,7,gold,.34);dot(c,ax,ay,R(.45,1.7),rgb(lemon,.9))
-     distant.push([ax,ay])
+   // Lanterns in the fishing villages along the shore.
+   for(const [x0,n] of [[291,15],[411,9],[1066,8],[1247,22],[1576,12]]){
+    for(let j=0;j<n;j++){
+     const x=x0+R(-63,63),y=sea-R(0,12)*(1-abs(x-x0)/70),k=R(.39,.91)
+     c.save();c.translate(x,y);c.scale(k,k)
+     mark(c,'M-9 5 V-9 L-12 -9 L-4 -17 H4 L11 -9 H8 V5Z','#0c2441')
+     line(c,-11,-9,-4,-17,'#f89258',1.4)
+     for(let f=-5;f<=5;f+=5)if(rand()>.23){
+      halo(c,f,-5,11,gold,.62);c.fillStyle='#ffe087';c.fillRect(f,-7,2,4)
+      S.distant.push([x+k*f,y-k*5])
+     }
+     c.restore()
     }
    }
+   // A watch light on a wooded point.
+   const bx=1343,by=hts[bx-left]+8
+   c.save();c.translate(bx,by)
+   mark(c,'M-89 54 L-55 23 L-31 16 L-20 4 L4 3 L29 -3 L59 20 L80 65Z',linear(c,0,2,0,59,'#0a223e','rgba(11,39,65,0)'))
+   mark(c,'M0 -76 L-286 -60 L-283 -15 Z',linear(c,0,-76,-283,-34,rgb(lemon,.27),rgb(gold,0)))
+   mark(c,'M-14 5 L-8 -68 H8 L14 5Z','#122343','#13213a')
+   mark(c,'M-14 5 L-8 -68 H1 L-4 5Z',linear(c,0,-68,0,12,'#ffbf77','#9c5662','#162949'))
+   mark(c,'M-14 -64 V-68 H-9 V-84 H-13 L0 -94 L13 -84 H9 V-68 H14 V-64Z','#071631')
+   line(c,0,-101,0,-92,'#071631',1.7)
+   c.fillStyle=lemonGold;c.fillRect(-7,-82,14,12);c.fillRect(-5,-50,3,7)
+   halo(c,0,-76,69,gold,.72);halo(c,0,-76,113,lemon,.64,5)
+   star(c,0,-76,9,lemon)
+   c.restore()
   }
  }
  return c.canvas

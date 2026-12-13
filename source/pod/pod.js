@@ -4,14 +4,15 @@
 // on the same eight-bar cycle as the chords.
 const podMax=6,penMax=12,podSongBars=16
 // Each voice has its own register, so calves stack like parts in an arrangement.
+const drumRows=['Kick','Snare','Tom','Conga','Rim','Clap','Hat','Shaker']
 const podVoices=[
  {name:'Whale',tint:ice,center:65,level:.12,rise:.075,fall:.38,glide:2.2,space:.85,echo:.22,filter:'whale',partials:[[.5,.22],[1,1],[2,.36],[3,.14],[4,.05]]},
- {name:'Harp',tint:'255,206,120',center:73,level:.145,sample:'harp',base:69,zones:[57,69,81],rise:.003,fall:.72,space:.74,echo:.24,filter:'pluck',partials:[[1,.14]]},
+ {name:'Harp',tint:'255,206,120',center:73,level:.185,sample:'harp',rise:.003,fall:.72,space:.74,echo:.24,filter:'pluck',partials:[[1,.14]]},
  {name:'Strings',tint:'196,160,255',center:53,level:.155,sample:'silk',base:59,zones:[47,59,71],rise:.09,fall:.48,space:.82,echo:.16,filter:'warm',partials:[[1,.2]]},
  {name:'Whistle',tint:'255,158,186',center:79,level:.088,rise:.055,fall:.36,glide:3.0,breath:.09,space:.78,echo:.26,partials:[[1,1],[2,.08],[3,.02]]},
  {name:'Bells',tint:seafoam,center:83,level:.125,sample:'glass',base:76,zones:[64,76,88],rise:.002,fall:.72,space:.82,echo:.28,filter:'pluck',partials:[[.5,.15]]},
  {name:'Choir',tint:'255,165,112',center:69,level:.14,sample:'choir',base:64,zones:[52,64,76],rise:.11,fall:.5,glide:1.3,space:.9,echo:.22,filter:'warm',partials:[[1,.22]]},
- {name:'Marimba',tint:'196,238,122',center:62,level:.185,sample:'marimba',base:62,zones:[50,62,74],rise:.002,fall:.34,space:.46,echo:.14,filter:'pluck',partials:[]},
+ {name:'Marimba',tint:'196,238,122',center:62,level:.19,sample:'marimba',rise:.002,fall:.34,space:.46,echo:.14,filter:'pluck',partials:[]},
  {name:'Keys',tint:'232,232,238',wash:.94,center:66,level:.15,sample:'key',base:64,zones:[52,64,76],rise:.003,fall:.44,space:.56,echo:.16,filter:'pluck',partials:[]},
  {name:'Bass',tint:'112,128,255',center:41,level:.29,sample:'bass',base:35,zones:[28,35,47],rise:.003,fall:.24,space:.14,echo:0,filter:'bass',partials:[]},
  {name:'Guitar',tint:'240,120,88',center:59,level:.175,sample:'guitar',base:57,zones:[45,57,69],rise:.002,fall:.52,space:.52,echo:.18,filter:'pluck',partials:[]},
@@ -20,9 +21,30 @@ const podVoices=[
  {name:'Organ',tint:'224,108,238',center:60,level:.13,sample:'organ',base:60,zones:[48,60,72],rise:.006,fall:.14,space:.54,echo:.1,filter:'warm',partials:[]},
  {name:'Kalimba',tint:'74,206,160',center:69,level:.155,sample:'kalimba',base:69,zones:[57,69,81],rise:.002,fall:.52,space:.54,echo:.2,filter:'pluck',partials:[]},
  {name:'Synth',tint:'255,96,158',center:71,level:.135,sample:'synth',base:69,zones:[57,69,81],rise:.004,fall:.34,space:.58,echo:.2,filter:'synth',partials:[]},
- // A drum kit has no notes to be out of key. Each pair of rows is one drum, low and high.
- {name:'Drums',tint:'198,160,130',center:67,level:1.18,space:.18,echo:.04,partials:[],kit:[['kick',.56,.92,1.08,0],['snare',.54,.92,1.1,-.04],['tom',.44,.86,1.12,-.28],['conga',.38,.88,1.15,.24],['rim',.36,.94,1.1,-.14],['clap',.38,.95,1.08,.14],['hat',.28,.92,1.12,.28],['shaker',.28,.93,1.1,-.22]],
-  rows:['Kick','Snare','Tom','Conga','Rim','Clap','Hat','Shaker']}
+ // Each pair of rows shares a label. Entries give the two strokes, volume,
+ // two playback rates and stereo position. Keep the original voice IDs stable.
+ {name:'Drums',detail:'Acoustic drums · lower hat closed, upper hat open',tint:'239,166,121',center:67,level:1.12,space:.18,echo:.025,rows:drumRows,kit:[
+  ['kick','kick',.67,.97,1.1,0],['snare','snare',.54,.96,1.1,-.045],
+  ['floor','rack',.46,1,1.12,-.23],['conga','quinto',.37,.94,1,.24],
+  ['rim','shot',.34,.98,.95,-.14],['clap','clap',.39,.96,1.07,.14],
+  ['hat','open',.22,1,.97,.26],['shaker','sand',.24,.95,1.04,-.28]]},
+ {name:'Piano',detail:'Grand piano',tint:'255,239,197',center:64,level:.205,sample:'piano',rise:.002,fall:.81,space:.51,echo:.095,filter:'pluck',partials:[]},
+ {name:'Vibes',detail:'Vibraphone',tint:'122,246,221',center:72,level:.158,sample:'vibes',rise:.002,fall:1.12,space:.68,echo:.17,filter:'pluck',partials:[]},
+ {name:'Reef',detail:'Hand percussion · frame drum, cajón and bongos',tint:'255,138,101',center:67,level:1.12,space:.34,echo:.072,
+  rows:['Frame','Cajón','Log','Bongo','Clave','Clap','Tamb.','Shaker'],kit:[
+  ['frame','frame',.57,.78,1,0],['cajon','cajon',.54,.97,1.17,-.06],
+  ['log','wood',.42,.98,1.06,-.27],['bongo','bongoHi',.42,.96,1,.24],
+  ['clave','clave',.27,.87,1.1,-.24],['clap','clap',.36,.87,1.03,.16],
+  ['tamb','jingles',.19,.92,1,.26],['sand','shaker',.22,.95,1.1,-.28]]},
+ {name:'Electro',detail:'Original electronic drum kit',tint:'205,140,255',center:67,level:1.18,space:.18,echo:.04,rows:drumRows,electronic:true,kit:[
+  ['kick','kick',.56,.92,1.08,0],['snare','snare',.54,.92,1.1,-.04],
+  ['tom','tom',.44,.86,1.12,-.28],['conga','conga',.38,.88,1.15,.24],
+  ['rim','rim',.36,.94,1.1,-.14],['clap','clap',.38,.95,1.08,.14],
+  ['hat','hat',.28,.92,1.12,.28],['shaker','shaker',.28,.93,1.1,-.22]]},
+ {name:'Wobble',detail:'Pulsing low bass · two sweeps per beat',tint:'113,248,194',center:40,level:.26,electric:'wobble',rise:.005,fall:.21,space:.09,echo:0,partials:[]},
+ {name:'Growl',detail:'FM bass with a shifting vowel',tint:'250,97,165',center:41,level:.24,electric:'growl',rise:.005,fall:.23,space:.13,echo:.04,partials:[]},
+ {name:'Laser',detail:'Short sliding FM pluck',tint:'243,225,107',center:72,level:.145,electric:'laser',rise:.002,fall:.23,space:.43,echo:.18,filter:'pluck',partials:[]},
+ {name:'Surge',detail:'Wide detuned saw lead',tint:'141,165,255',center:62,level:.165,electric:'surge',rise:.012,fall:.34,space:.49,echo:.13,partials:[]}
 ]
 // How a calf with nothing on it starts out.
 const plain={fx:0,amount:.5}
@@ -34,8 +56,8 @@ const podPlaces={
 }
 let pod=[],pen=[],calfSerial=0,lastTurn=null,lastPhrase=null,notice=null,hovered=null
 // The whale can loop a shared melody, and the sky holds glowing Constellation Hooks.
-const soloVoiceIds=[0,14,9,10,11,1,7]
-const rhythmFeels=[{name:'1/16',label:'1/16 Pocket'},{name:'1/8',label:'1/8 Flow'},{name:'Trip',label:'Triplet Cascade'}]
+const soloVoiceIds=[0,14,9,10,11,1,7,16,17,20,21,22,23]
+const rhythmFeels=[{name:'1/16',label:'1/16 Pocket'},{name:'1/8',label:'1/8 Flow'},{name:'Trip',label:'Triplet Cascade'},{name:'1/32',label:'1/32 Runs'}]
 const pinTint='236,158,255'
 const hookSets=[
  {name:'Drift',hooks:[
@@ -134,7 +156,7 @@ const hookPulses=new Map()
 const livePlay={active:false,hover:false,x:.5,y:.5,hx:.5,hy:.5,pitch:7,hpitch:7,speed:0,wiggle:0,harm:false,hoverStar:null,glow:0,lift:0,tilt:0,energy:0,ringAt:-1e3}
 const effectiveHarm=()=>whaleHarm||shiftHeld
 const effectiveOct=()=>clamp(soloOct+(octUpKey?1:0)-(octDownKey?1:0),-1,1)
-const feelStep=()=>soloFeel===1?beat/2:soloFeel===2?beat/3:step
+const feelStep=(feel=soloFeel)=>feel===1?beat/2:feel===2?beat/3:feel===3?step/2:step
 const currentBarIdx=(atTime=now())=>downbeat===null?0:max(0,floor((atTime-downbeat)/bar+1e-4))
 function activeChordDegrees(barIdx=currentBarIdx()){
  const [n,show]=barAt(barIdx),{b}=groove(n,show),{scale:S,chords}=tuningAt(barIdx),key=chords[changes[b]]
@@ -459,7 +481,7 @@ function keepPhraseCalf(){
   tuneVoice(c,voice)
   pod.push(c)
   if(loopOn&&song&&lastPhrase&&song.key===lastPhrase.key)setLoop(false)
-  announce('Added to your pod. Tap it to edit its song.')
+  announce('Calf added. Hold it or choose Edit in your pod.')
   refresh();change()
  }else if(pen.length<penMax){
   const p={id,key:'calf '+id,phrase,answer,bars,home:0,voice,shift:0,octave:0,tone:.5,...plain,custom:false,hushed:false}

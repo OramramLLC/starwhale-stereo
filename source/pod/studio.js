@@ -6,8 +6,21 @@ let edit=null,veil=0
 const stage=[.13,.7]
 const isKit=c=>!!podVoices[c?.voice]?.kit
 const rowName=(c,p)=>podVoices[c.voice].rows?.[floor(p/2)]??tuning.names[p%5]
+function strokeName(c,p){
+ const v=podVoices[c.voice]
+ if(v.kit?.[floor(p/2)][1]==='open')return p%2?'Open hat':'Closed hat'
+ return rowName(c,p)
+}
 const steps=c=>c.bars*16,snap=c=>edit?.calf===c?edit.grid:(c.bars===1?1:2)
-const viewRange=c=>(edit?.calf===c&&c.bars===4&&snap(c)===.5)?[(edit.page?32:0),32]:[0,steps(c)]
+// On narrow screens keep no more than 32 columns under a fingertip.
+function pageCount(c){
+ const columns=surface.clientWidth<=700?32:64
+ return max(1,steps(c)/(columns*snap(c)))
+}
+function viewRange(c){
+ const pages=pageCount(c),span=steps(c)/pages
+ return [min(edit?.page??0,pages-1)*span,span]
+}
 const gridLeft=.085,gridWide=.865
 const gridX=(c,j)=>{const [v0,span]=viewRange(c);return gridLeft+gridWide*(j-v0+snap(c)/2)/span}
 const gridY=p=>stage[1]-(p+.5)/16*(stage[1]-stage[0])
@@ -26,8 +39,9 @@ function phrased(list,total,poly=false){
   }
   return out.sort((u,v)=>u.j-v.j||u.p-v.p)
  }
- const a=list.map(({j,p})=>({j,p})).sort((u,v)=>u.j-v.j)
- a.forEach((n,i)=>{n.d=clamp((a[i+1]?.j??a[0].j+total)-n.j,1,6)})
+ // A drum chord switched to a melodic voice becomes one pitch at that instant.
+ const a=[...new Map(list.map(({j,p})=>[j,{j,p}])).values()].sort((u,v)=>u.j-v.j)
+ a.forEach((n,i)=>{n.d=clamp((a[i+1]?.j??a[0].j+total)-n.j,.5,6)})
  return a
 }
 const drumPresets=[
@@ -35,9 +49,10 @@ const drumPresets=[
  {name:'Snare Roll',notes:[[0,0],[0,12],[2,12],[4,3],[4,12],[6,0],[6,12],[8,0],[8,12],[10,12],[12,3],[12.5,3],[13,2],[13.5,3],[14,3],[14.5,2],[15,3],[15.5,3]]},
  {name:'Trap 32nd',notes:[[0,0],[0,12],[2,12],[3,12],[3.5,12],[4,12],[6,0],[6,12],[7,12],[7.5,12],[8,3],[8,11],[8,12],[10,0],[10,12],[11,12],[11.5,12],[12,12],[13,12],[13.5,12],[14,0],[14,12],[14.5,12],[15,12],[15.5,13]]},
  {name:'4-Floor',notes:[[0,0],[0,12],[2,13],[2,14],[4,0],[4,2],[4,10],[4,12],[6,13],[6,14],[8,0],[8,12],[10,13],[10,14],[12,0],[12,2],[12,10],[12,12],[14,13],[14,14],[15,4]]},
- {name:'Breakbeat',notes:[[0,0],[0,12],[2,0],[2,12],[4,3],[4,12],[6,12],[7,2],[8,12],[9,3],[10,0],[10,13],[12,3],[12,10],[14,5],[14,12],[15,2],[15.5,12]]}
+ {name:'Breakbeat',notes:[[0,0],[0,12],[2,0],[2,12],[4,3],[4,12],[6,12],[7,2],[8,12],[9,3],[10,0],[10,13],[12,3],[12,10],[14,5],[14,12],[15,2],[15.5,12]]},
+ {name:'Tidepool',notes:[[0,0],[0,12],[1,14],[2,6],[3,8],[4,2],[4,12],[5,15],[6,0],[6,7],[7.5,2],[8,12],[9,1],[9,8],[10,6],[11,14],[12,2],[12,13],[13,7],[14,5],[14,12],[15,4],[15.5,7]]}
 ]
-function refresh(){if(paused||reduced)render(now())}
+function refresh(){if(here&&(paused||reduced))render(now())}
 function openCalf(c){
  if(draft||!c||c.leaving!==null||edit?.calf===c)return
  music?.part?.soloRelease(true,true);orbitComet=null;livePlay.active=false;livePlay.hover=false;livePlay.hoverStar=null
@@ -47,7 +62,7 @@ function openCalf(c){
  hovered=null;surface.style.cursor=''
  notice=null
  const fine=c.phrase.some(n=>n.j%1)
- edit={calf:c,history:[],cursor:null,hover:null,act:null,skip:null,grid:fine?.5:isKit(c)?1:(c.bars===1?1:2),page:0}
+ edit={calf:c,history:[],cursor:null,hover:null,act:null,skip:null,grid:fine?.5:isKit(c)||c.bars===1||c.phrase.some(n=>n.j%2)?1:2,page:0}
  if(c.hushed)hush(c,false,true)
  c.heard.length=0
  music?.part?.refocus(c)
@@ -58,7 +73,7 @@ function closeCalf(){
  const c=edit.calf
  edit=null;surface.style.cursor=''
  music?.part?.rejoin(c)
- if(c.leaving===null)announce(c.phrase.length?'Back in the loop.':'This calf is resting. Tap it to give it a song.',4)
+ if(c.slot==null&&c.leaving===null)announce(c.phrase.length?'Back in the loop.':'This calf is resting. Hold it to give it a song.',4)
  refresh();change()
 }
 function remember(){
@@ -70,6 +85,7 @@ function remember(){
 function write(notes,bars=edit.calf.bars){
  const c=edit.calf
  c.bars=bars;c.phrase=phrased(notes,bars*16,isKit(c));c.answer=c.phrase
+ edit.page=min(edit.page,pageCount(c)-1)
  if(!c.custom){c.custom=true;c.key='own '+c.id;c.home=0}
  refresh();change()
 }
@@ -77,7 +93,7 @@ function setStudioGrid(g){
  const c=edit?.calf
  if(!c||![2,1,.5].includes(g)||edit.grid===g)return
  edit.grid=g
- if(!(c.bars===4&&g===.5))edit.page=0
+ edit.page=0
  if(edit.cursor){
   const [v0,span]=viewRange(c)
   edit.cursor.j=clamp(v0+Math.round((edit.cursor.j-v0)/g)*g,v0,v0+span-g)
@@ -86,8 +102,8 @@ function setStudioGrid(g){
 }
 function setStudioPage(pg){
  const c=edit?.calf
- if(!c||!(c.bars===4&&edit.grid===.5))return
- edit.page=pg?1:0;refresh();change()
+ if(!c||!Number.isInteger(pg)||pg<0||pg>=pageCount(c))return
+ edit.page=pg;edit.hover=null;edit.cursor=null;refresh();change()
 }
 function applyFxPreset(idx){
  const c=edit?.calf,p=fxPresets[idx]
@@ -118,7 +134,7 @@ function setBars(bars){
  let list=c.phrase.filter(n=>n.j<bars*16)
  // A longer page begins with the tune repeated, so the music carries on while you vary it.
  for(let k=c.bars;k<bars;k+=c.bars)list=list.concat(c.phrase.map(n=>({...n,j:n.j+k*16})))
- if(bars!==4)edit.page=0
+ edit.page=0;edit.cursor=null
  write(list,bars)
 }
 function setVoice(i){
@@ -143,7 +159,9 @@ function preview(p){if(!paused)music?.part?.chirp(edit.calf,{p})}
 // Where the groove is within this calf's loop, in sixteenths.
 function playhead(c,t){
  const local=max(0,t-downbeat),n=floor(local/bar)
- return barAt(n)[0]%c.bars*16+(local-n*bar)/step
+ const pair=floor((local-n*bar)/(2*step)),within=local-n*bar-pair*2*step
+ const j=within<step+swing?within/(step+swing):1+(within-step-swing)/(step-swing)
+ return barAt(n)[0]%c.bars*16+pair*2+j
 }
 
 // Pointer: touch empty sky to add, keep going to paint, drag a star to move it, tap it to remove.
@@ -153,7 +171,7 @@ function studioPoint(ev){
 }
 function starAt(ev){
  const c=edit.calf,[x,y,r]=studioPoint(ev),[v0,span]=viewRange(c)
- const rx=clamp(gridWide*r.width*snap(c)/span*.8,8,24),ry=clamp((stage[1]-stage[0])*r.height/16*.95,10,22)
+ const rx=min(24,gridWide*r.width*snap(c)/span*.64),ry=min(22,(stage[1]-stage[0])*r.height/16*.75)
  let best=null,near=1
  for(const n of c.phrase){
   if(n.j<v0||n.j>=v0+span)continue
@@ -260,7 +278,7 @@ function studioSeat(q,t,size){
 }
 function drawStudio(c,t,time){
  veil+=((edit?1:0)-veil)*(reduced||paused?1:.13)
- const swimmers=pod.filter(q=>q.focus>.004||edit?.calf===q)
+ const swimmers=[...pod,...tracks].filter(q=>q.focus>.004||edit?.calf===q)
  if(veil>.004){c.fillStyle=rgb('2,9,29',.6*veil);c.fillRect(X,Y,W,H)}
  if(edit)drawPage(c,t)
  for(const q of swimmers)podCalf(c,q,t,time)
@@ -275,12 +293,14 @@ function drawPage(c,t){
  for(let p=0;p<16;p++){
   const kit=isKit(q),[,y]=screen(0,gridY(p)),home=kit?p%2===0:p%5===0
   line(c,x0,y,x1,y,rgb(home?tone:ice,home?.34:.11),home?1.3:.9)
-  if((small||kit)&&!home)continue
+  const hats=kit&&podVoices[q.voice].kit[floor(p/2)][1]==='open'&&(y1-y0)>300*px&&surface.clientWidth>760
+  if(!hats&&(small||kit)&&!home)continue
   c.font=(home?'600 ':'')+(home?13:12)*px+'px "Segoe UI",Arial,sans-serif'
   if(kit)c.font=(small?10:11.5)*px+'px "Segoe UI",Arial,sans-serif'
   c.fillStyle=rgb(home?lemon:'190,214,240',home?.95:.66);
   // Drum names are long, so on a narrow screen they sit inside the page.
-  if(kit&&surface.clientWidth<700){c.textAlign='left';c.fillText(rowName(q,p),x0+5*px,y-(y1-y0)/32)}
+  if(hats)c.fillText(strokeName(q,p),x0-9*px,y)
+  else if(kit&&surface.clientWidth<700){c.textAlign='left';c.fillText(rowName(q,p),x0+5*px,y-(y1-y0)/32)}
   else c.fillText(rowName(q,p),x0-9*px,kit?y-(y1-y0)/32:y)
  }
  const cols=roundToInt(span/s)
