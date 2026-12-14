@@ -21,6 +21,9 @@ public class MainActivity extends BridgeActivity {
             webView.setBackgroundColor(Color.parseColor("#02091b"));
             webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
             webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            webView.getSettings().setSupportZoom(false);
+            webView.getSettings().setBuiltInZoomControls(false);
+            webView.getSettings().setDisplayZoomControls(false);
         }
     }
 

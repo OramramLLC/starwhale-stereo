@@ -287,7 +287,7 @@ function getActiveHooks(t=current,barIdx=currentBarIdx(t)){
  return list
 }
 function starRadiusNorm(radiusPx=42){
- const r=surface.getBoundingClientRect(),w=max(1,r.width),h=max(1,r.height)
+ const r=typeof getSurfRect==='function'?getSurfRect():surface.getBoundingClientRect(),w=max(1,r.width),h=max(1,r.height)
  return [radiusPx/w,radiusPx/h]
 }
 function findHookStar(x,y,t=current,radiusPx=42){
@@ -840,7 +840,7 @@ function drawHold(c){
  c.strokeStyle=rgb(lemon,.95);c.lineWidth=3;c.stroke();c.restore()
 }
 const toPage=q=>{
- const r=surface.getBoundingClientRect()
+ const r=typeof getSurfRect==='function'?getSurfRect():surface.getBoundingClientRect()
  return [r.left+(q.x-X)/W*r.width,r.top+(q.y-Y)/H*r.height,q.size/W*r.width]
 }
 function calfAt(cx,cy){

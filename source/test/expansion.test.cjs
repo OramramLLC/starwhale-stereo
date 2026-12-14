@@ -127,17 +127,46 @@ billing.registerProvider({
  assert.equal(backEnv.blockedNew,false)
  assert.equal(backEnv.grooveChoice,4)
 
- // 4. Verify halo() guards against invalid geometry and render() restores composite state on error
+ // 4. Verify halo(), clamp(), smooth(), rgb(), aurora() NaN/Infinity safety and render() composite reset
  const worldSrc=fs.readFileSync(path.join(__dirname,'../shared/world.js'),'utf8').replace(/^[\s\S]*?function nightSea\([^)]*\)\{/,'')
  const fakeCv=()=>({width:0,height:0,getContext:()=>({createRadialGradient:()=>{throw new Error('should not be called')},fillRect(){},drawImage(){}})})
- const {halo}=new Function('document','surface','options',worldSrc+'\nreturn {halo}')(
+ const {halo,clamp,smooth,rgb}=new Function('document','surface','options',worldSrc+'\nreturn {halo,clamp,smooth,rgb}')(
   {createElement:fakeCv},{getContext:()=>({})},{}
  )
+ assert.equal(clamp(NaN,0,1),0)
+ assert.equal(clamp(Infinity,0,1),1)
+ assert.equal(clamp(-Infinity,0,1),0)
+ assert.equal(smooth(Infinity+.15,Infinity+1.8,10),0)
+ assert.equal(1-smooth(Infinity+.15,Infinity+1.8,10),1)
+ const revSmooth=smooth(5.2,4.4,4.8)
+ assert(Number.isFinite(revSmooth)&&revSmooth>0&&revSmooth<1,'reverse finite smooth preserved')
+ assert.equal(rgb('14,0,47',NaN),'rgba(14,0,47,0)')
  const dummyCtx={globalAlpha:1,drawImage(){throw new Error('should not draw invalid halo')}}
  for(const args of [[dummyCtx,NaN,0,10,'255,0,0',1],[dummyCtx,0,0,0,'255,0,0',1],[dummyCtx,0,0,-5,'255,0,0',1],[dummyCtx,0,0,10,'255,0,0',0],[dummyCtx,0,0,10,'255,0,0',1,0]]){
   halo(...args)
  }
+ const oceanSrc=fs.readFileSync(path.join(__dirname,'../shared/ocean.js'),'utf8')
  const sceneSrc=fs.readFileSync(path.join(__dirname,'../pod/scene.js'),'utf8')
+ const gesturesSrc=read('gestures.js')
+ assert(/function aurora[\s\S]*?!Number\.isFinite\(a\)/.test(oceanSrc),'aurora guards non-finite alpha')
+ assert(/function aurora[\s\S]*?try\{[\s\S]*?finally\{\s*c\.restore\(\)/.test(oceanSrc),'aurora balances save/restore in finally')
+ assert(/!Number\.isFinite\(s\.stop\)/.test(sceneSrc),'scene.js guards non-finite s.stop')
+ assert(/resetLiveKeys[\s\S]*?finalizeOpenTrails/.test(gesturesSrc),'resetLiveKeys finalizes open trails')
+ assert(/capPointer=.*type!=='touch'/.test(gesturesSrc),'capPointer skips setPointerCapture on touch')
+
+ let auroraSaves=0,auroraRestores=0
+ const {aurora}=new Function('W','H','X','Y','sea','TAU','sin','cos','clamp','rgb','linear','halo','mx','my','mr','ribbons','coming','here','nearest',
+  oceanSrc.slice(oceanSrc.indexOf('function aurora('),oceanSrc.indexOf('function sparkle('))+'\nreturn {aurora}'
+ )(1600,1000,0,0,747,Math.PI*2,Math.sin,Math.cos,clamp,rgb,()=>({}),()=>{},500,300,190,[{},{}],null,{place:{veiled:true},sky:{}},()=>({place:{hush:1}}))
+ const auroraCtx={
+  save(){auroraSaves++},restore(){auroraRestores++},
+  fillRect(){},drawImage(){},beginPath(){},arc(){},clip(){},
+  globalCompositeOperation:'source-over',globalAlpha:1,fillStyle:''
+ }
+ aurora(auroraCtx,1,NaN)
+ aurora(auroraCtx,1,.5)
+ assert.equal(auroraSaves,auroraRestores,'aurora never leaks ctx.save stack')
+
  const mockCtx={globalCompositeOperation:'lighter',globalAlpha:.1,shadowBlur:9,save(){},restore(){this.globalCompositeOperation='lighter';this.globalAlpha=.25},setTransform(){},setLineDash(){}}
  const {render}=new Function('ctx','etude','mix','clamp','smooth','exp','max','min','hypot','sin','cos','abs','sqrt','isMobile',
   `let current=0,px=0,py=0,aimX=0,aimY=0,paused=false,reduced=false,songForce=0,echoAt=-1e3,echoNote=0,respond=0;
@@ -153,5 +182,84 @@ billing.registerProvider({
  assert.equal(mockCtx.globalAlpha,1)
  assert.equal(mockCtx.shadowBlur,0)
 
- console.log('ok tier gating, billing hooks, 45 voices, 12 worlds, 60 grooves, and all sample references')
+ // 5. Full-engine two-hand multi-touch simulation (reproduces the Chromium NaN/save-stack whiteout)
+ const engineFiles=[...['world','whale','ocean'].map(k=>'../shared/'+k),...['tier','painters','rift','worlds_pro','places','tuning','effects','instruments','current','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'../pod/'+k)]
+ const fullSrc=engineFiles.map(f=>fs.readFileSync(path.join(__dirname,f+'.js'),'utf8')).join('\n').replace('/* VCSL */{}','{}')
+ let fakeNow=1000,capturedTouch=false,saveDepth=0,rafQueue=[],renderErrCount=0
+ const makeMockCtx=(canvas)=>{
+  let _fill='#000',_stroke='#000'
+  const checkColor=v=>{if(typeof v==='string'&&/NaN|undefined/.test(v))throw new SyntaxError('Invalid color: '+v)}
+  const c={
+   canvas,globalAlpha:1,globalCompositeOperation:'source-over',shadowBlur:0,lineWidth:1,lineCap:'butt',font:'',textAlign:'left',textBaseline:'alphabetic',
+   get fillStyle(){return _fill},set fillStyle(v){checkColor(v);_fill=v},
+   get strokeStyle(){return _stroke},set strokeStyle(v){checkColor(v);_stroke=v},
+   save(){if(canvas===mockSurface)saveDepth++},
+   restore(){if(canvas===mockSurface){saveDepth--;assert(saveDepth>=0,'unmatched restore()')}},
+   setTransform(){},transform(){},translate(){},scale(){},rotate(){},
+   beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},arc(){},ellipse(){},rect(){},roundRect(){},clip(){},setLineDash(){},
+   fill(){},stroke(){},fillRect(){},strokeRect(){},fillText(){},measureText:s=>({width:s.length*7}),drawImage(){},
+   createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+   createLinearGradient:(x0,y0,x1,y1)=>{assert([x0,y0,x1,y1].every(Number.isFinite),'finite gradient coords');return {addColorStop:(_,col)=>checkColor(col)}},
+   createRadialGradient:(x0,y0,r0,x1,y1,r1)=>{assert([x0,y0,r0,x1,y1,r1].every(Number.isFinite),'finite radial coords');return {addColorStop:(_,col)=>checkColor(col)}}
+  }
+  return c
+ }
+ const listeners={},winListeners={}
+ const mkCanvas=()=>{const cv={width:390,height:844,style:{},isConnected:true};const c=makeMockCtx(cv);cv.getContext=()=>c;return cv}
+ const mockSurface={
+  width:780,height:1688,clientWidth:390,clientHeight:844,style:{cursor:''},isConnected:true,
+  getBoundingClientRect:()=>({left:0,top:0,width:390,height:844}),
+  setPointerCapture(){capturedTouch=true},
+  addEventListener(ev,fn){(listeners[ev]??=[]).push(fn)}
+ }
+ mockSurface.getContext=()=>makeMockCtx(mockSurface)
+ const winEnv={
+  document:{createElement:()=>mkCanvas(),addEventListener(){},hidden:false},
+  addEventListener(ev,fn){(winListeners[ev]??=[]).push(fn)},
+  matchMedia:q=>({matches:q.includes('coarse')}),
+  ResizeObserver:class{observe(){}},
+  Path2D:class{moveTo(){}lineTo(){}bezierCurveTo(){}quadraticCurveTo(){}closePath(){}},
+  localStorage:fakeStorage,
+  devicePixelRatio:2,
+  AudioContext:function(){throw new Error('headless')},
+  performance:{now:()=>fakeNow},
+  requestAnimationFrame:fn=>{rafQueue.push(fn);return rafQueue.length},
+  cancelAnimationFrame:()=>{},
+  setTimeout,clearTimeout,setInterval:()=>0,clearInterval:()=>{},
+  console:{...console,error:(...a)=>{renderErrCount++;throw new Error('Unexpected render console.error: '+a.join(' '))}},
+  globalThis:{screen:{width:390,height:844}}
+ }
+ winEnv.window=winEnv
+ const nightSea=new Function('env',`with(env){${fullSrc}\nreturn nightSea}`)(winEnv)
+ nightSea(mockSurface,{})
+ const emit=(ev,props)=>{
+  fakeNow+=32
+  const e={button:0,isPrimary:true,pointerType:'touch',preventDefault(){},...props}
+  for(const fn of listeners[ev]??[])fn(e)
+  for(let k=0,n=rafQueue.length;k<n;k++){
+   const fn=rafQueue.shift();saveDepth=0;fn(fakeNow);assert.equal(saveDepth,0,`balanced ctx.save/restore after ${ev}`)
+  }
+ }
+ // Two simultaneous hands dragging across 16 frames + non-primary lift + cancel + fresh 2-hand drag
+ emit('pointerdown',{pointerId:101,isPrimary:true,clientX:85,clientY:340})
+ emit('pointerdown',{pointerId:102,isPrimary:false,clientX:295,clientY:290})
+ for(let i=1;i<=16;i++){
+  emit('pointermove',{pointerId:101,isPrimary:true,clientX:85+i*5,clientY:340-i*7})
+  emit('pointermove',{pointerId:102,isPrimary:false,clientX:295-i*4,clientY:290+i*7})
+ }
+ assert.equal(capturedTouch,false,'touch pointers must not call setPointerCapture')
+ emit('pointerup',{pointerId:101,isPrimary:true,clientX:165,clientY:228})
+ for(let i=1;i<=8;i++)emit('pointermove',{pointerId:102,isPrimary:false,clientX:231-i*4,clientY:402-i*5})
+ emit('pointercancel',{pointerId:102,isPrimary:false,clientX:199,clientY:362})
+ emit('pointerdown',{pointerId:201,isPrimary:true,clientX:100,clientY:300})
+ emit('pointerdown',{pointerId:202,isPrimary:false,clientX:280,clientY:300})
+ for(let i=1;i<=8;i++){
+  emit('pointermove',{pointerId:201,isPrimary:true,clientX:100+i*6,clientY:300-i*4})
+  emit('pointermove',{pointerId:202,isPrimary:false,clientX:280-i*6,clientY:300+i*4})
+ }
+ emit('pointerup',{pointerId:202,isPrimary:false,clientX:232,clientY:332})
+ emit('pointerup',{pointerId:201,isPrimary:true,clientX:148,clientY:268})
+ assert.equal(renderErrCount,0,'zero render errors during full two-hand simulation')
+
+ console.log('ok tier gating, billing hooks, 45 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and sample references')
 })

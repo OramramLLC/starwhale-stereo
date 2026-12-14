@@ -4,14 +4,18 @@ const PI = Math.PI, TAU=2*PI, {sin,cos,abs,sqrt,floor,min,max,pow,exp,atan2,hypo
 const isMobile=typeof matchMedia==='function'&&(matchMedia('(pointer:coarse)').matches||(typeof globalThis!=='undefined'&&globalThis.screen&&min(globalThis.screen.width||9999,globalThis.screen.height||9999)<=820))
 const paintScale=isMobile?.55:1
 const dropCanvas=cv=>{if(cv){cv.width=0;cv.height=0}}
-const mix=(a,b,t)=>a+(b-a)*t, clamp=(n,a=0,b=1)=>min(b,max(a,n))
-function smooth(a,b,v){let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
+const mix=(a,b,t)=>a+(b-a)*t, clamp=(n,a=0,b=1)=>Number.isFinite(n)?min(b,max(a,n)):n===Infinity?b:a
+function smooth(a,b,v){
+ if(!Number.isFinite(v))return v===Infinity?1:0
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a===b)return v<a?0:1
+ let x=clamp((v-a)/(b-a));return x*x*(3-2*x)
+}
 function seed(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
 let rand=seed(37567)
 const R=(a=0,b=1)=>a+(b-a)*rand(), pick=a=>a[floor(a.length*rand())]
 const paper=(w,h)=>{let c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c.getContext('2d')}
 function stops(g,a){a.forEach((c,i)=>Array.isArray(c)?g.addColorStop(...c):g.addColorStop(i/(a.length-1),c));return g}
-const linear=(c,x,y,X,Y,...colors)=>stops(c.createLinearGradient(x,y,X,Y),colors)
+const linear=(c,x,y,X,Y,...colors)=>stops(c.createLinearGradient(Number.isFinite(x)?x:0,Number.isFinite(y)?y:0,Number.isFinite(X)?X:0,Number.isFinite(Y)?Y:0),colors)
 const rgb=(c,a)=>'rgba('+c+','+clamp(a)+')'
 function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
 const haloSprites=new Map()

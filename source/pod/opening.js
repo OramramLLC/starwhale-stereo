@@ -31,10 +31,13 @@ const degree=y=>clamp(Math.round((.86-y)*16)+1,0,15)
 const rowY=p=>.86-(p-1)/16
 function createTrail(t){
  if(demoBar!==null&&autoEnd)silenceShow()
- const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false},maxTrails=isMobile?5:8
+ const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false},maxTrails=isMobile?6:8
  if(trails.length>=maxTrails){
-  const oldIdx=trails.findIndex(q=>q!==draft&&q.stop<t)
-  trails.splice(oldIdx>=0?oldIdx:0,1)
+  const live=new Set(draft?[draft]:[])
+  if(typeof strokes!=='undefined')for(const g of strokes.values())if(g.trail)live.add(g.trail)
+  let oldIdx=trails.findIndex(q=>!live.has(q)&&Number.isFinite(q.stop)&&q.stop<t)
+  if(oldIdx<0)oldIdx=trails.findIndex(q=>!live.has(q))
+  if(oldIdx>=0)trails.splice(oldIdx,1)
  }
  trails.push(s)
  return s

@@ -2,9 +2,20 @@
 let W=1600,H=1000,X=0,Y=0,S=1,D=253,scaleY=1,boatX=0,boatY=0
 const rippleW=isMobile?512:1024,rippleH=isMobile?256:512
 let ripple=paper(rippleW,rippleH),shade
+let surfRect=null
+function getSurfRect(){
+ const r=surfRect&&surfRect.width>=1&&surfRect.height>=1?surfRect:surface.getBoundingClientRect()
+ if(r.width>=1&&r.height>=1)surfRect=r
+ return r
+}
+if(typeof addEventListener==='function'){
+ addEventListener('resize',()=>{surfRect=null},{passive:true})
+ addEventListener('orientationchange',()=>{surfRect=null},{passive:true})
+}
 function frame(){
  const f=surface.getBoundingClientRect()
  if(f.width<1||f.height<1)return
+ surfRect=f
  let width=max(f.width,1),height=max(f.height,1)
  const maxPix=isMobile?1150000:3500000
  let s=isMobile?min(1.85,max(1,devicePixelRatio),sqrt(maxPix/(width*height))):min(2.5,max(devicePixelRatio,1520/width),2410/width,2048/height,sqrt(maxPix/(width*height)))
@@ -53,26 +64,30 @@ function curtain(warm){
 const ribbons=[curtain(0),curtain(1)]
 function aurora(c,t,a){
  a*=nearest().place.hush??1
- if(a<.003)return
+ if(!Number.isFinite(a)||a<.003)return
+ a=clamp(a)
  c.save()
- c.globalCompositeOperation='source-atop'
- c.fillStyle=linear(c,0,Y,0,sea,rgb('14,0,47',.38*a),rgb('38,3,63',.57*a),rgb('5,33,84',.36*a))
- c.fillRect(X,Y,W,sea-Y)
- c.globalCompositeOperation='lighter'
- for(let j=0;j<3;j++){
-  c.globalAlpha=(j===0?.57:j===1?.51:.32)*a
-  let offset=cos(t*.14+j*5.2)*.16
-  c.drawImage(ribbons[j%2],X-(.42+offset)*W,Y+H*(-.331+.18*j+sin(t*.23+j)*.049),W*1.89,H*.638)
+ try{
+  c.globalCompositeOperation='source-atop'
+  c.fillStyle=linear(c,0,Y,0,sea,rgb('14,0,47',.38*a),rgb('38,3,63',.57*a),rgb('5,33,84',.36*a))
+  c.fillRect(X,Y,W,sea-Y)
+  c.globalCompositeOperation='lighter'
+  for(let j=0;j<3;j++){
+   c.globalAlpha=(j===0?.57:j===1?.51:.32)*a
+   let offset=cos(t*.14+j*5.2)*.16
+   c.drawImage(ribbons[j%2],X-(.42+offset)*W,Y+H*(-.331+.18*j+sin(t*.23+j)*.049),W*1.89,H*.638)
+  }
+  c.globalAlpha=1
+  halo(c,mx,my,mr*1.09,'255,199,128',.52*a)
+  halo(c,670,619,572,'195,52,114',.29*a,166)
+  c.globalCompositeOperation='source-over'
+  if(coming||here.place.veiled)return
+  c.beginPath();c.arc(mx,my,mr,0,TAU);c.clip()
+  c.globalAlpha=.81
+  c.drawImage(here.sky,left,top,sw,sh)
+ }finally{
+  c.restore()
  }
- c.globalAlpha=1
- halo(c,mx,my,mr*1.09,'255,199,128',.52*a)
- halo(c,670,619,572,'195,52,114',.29*a,166)
- c.globalCompositeOperation='source-over'
- if(coming||here.place.veiled){c.restore();return}
- c.beginPath();c.arc(mx,my,mr,0,TAU);c.clip()
- c.globalAlpha=.81
- c.drawImage(here.sky,left,top,sw,sh)
- c.restore()
 }
 function sparkle(c,x,y,r,n=0){if(r>.1)c.drawImage(sprites[n],x-r*2.6,y-r*2.6,r*5.2,r*5.2)}
 function ravens(c,t){
@@ -90,7 +105,7 @@ function seaSurface(c,t){
  if(w>0&&h>0)ripple.drawImage(surface,0,0,w,h,0,0,rippleW,rippleH)
  c.fillStyle=`rgb(${water.base})`;c.fillRect(X,sea-1,W,D+4)
  c.save();c.globalAlpha=water.mirror;c.imageSmoothingEnabled=true
- const n=isMobile?min(92,Math.ceil(D*.55)):Math.ceil(D*min(scaleY,1.4))
+ const n=isMobile?min(60,Math.ceil(D*.42)):Math.ceil(D*min(scaleY,1.4))
  for(let i=0;i<=n;i++){
   let v=i/n,u=v*D,y=u+sea,k=.5+v*2.8
   let phase=u*1.21-t*2.7+4*sin(.21*u+t)+2.8*cos(u*.094-t*1.62)
@@ -103,7 +118,7 @@ function seaSurface(c,t){
  c.fillStyle=shade;c.fillRect(X,sea-1,W,D+1)
  halo(c,mx,sea+6,345,water.glow.map(Math.round)+'',.45,67)
  c.globalCompositeOperation='lighter'
- for(let i=0,stepIdx=isMobile?2:1;i<shimmers.length;i+=stepIdx){
+ for(let i=0,stepIdx=isMobile?3:1;i<shimmers.length;i+=stepIdx){
   const [x,v,p,z,l,a]=shimmers[i]
   if(x<X-72||x>X+W+25)continue
   let y=v*D+sea,z1=sin(p+t*z),z2=cos(p*2.63+t*1.41)
@@ -112,7 +127,8 @@ function seaSurface(c,t){
   c.fillStyle=rgb(cl,a*max(0,z1)*(.17+z*.046))
   c.fillRect(dx,y+z2*v*3,l*(v+.21)*(.92+z2*.49),z*(v+.24))
  }
- for(let [k,v,p,l,b] of wake){
+ for(let i=0,wakeStep=isMobile?2:1;i<wake.length;i+=wakeStep){
+  let [k,v,p,l,b]=wake[i]
   let x=mx+(.5+v)*k*145+7*sin(t+p),y=sea+v*(D*.83)
   let a=(1-v)*(.25+.68*sin(b+v*19+t*2+p)),len=l*(.8+1.61*v)
   if(a<=0)continue
@@ -161,15 +177,15 @@ function sailing(c,t,a,vessel=ship,shown=1){
  c.save();c.translate(x,y);c.scale(size,size)
  c.save();c.rotate(angle);c.globalAlpha=shown;c.drawImage(vessel,-100,-150,200,172);c.restore()
  c.globalAlpha=.7
- for(let j=0;j<(under?0:110);j+=2){
+ for(let j=0,rStep=isMobile?4:2;j<(under?0:110);j+=rStep){
   let u=j/110,dy=3*j*.39
   c.globalAlpha=(.79-u*.77)*shown
   let dx=(3+26*u)*(sin(t*2.03+j)*.51+.6*cos(t*1.24+j*.41))
-  c.drawImage(vessel,0,388-dy*2.5,500,5,-100+dx,10+j,200,2.29)
+  c.drawImage(vessel,0,388-dy*2.5,500,5,-100+dx,10+j,200,isMobile?4.4:2.29)
  }
  c.globalAlpha=shown;c.globalCompositeOperation='lighter'
  halo(c,47,-36,38+22*a,gold,.86);halo(c,47,-36,11,lemon,.94);if(!under){halo(c,0,-55,100,gold,.19);halo(c,0,23,84,'255,116,32',.22,42)}
- for(let i=0;i<(under?0:70);i++){
+ for(let i=0,lStep=isMobile?2:1;i<(under?0:70);i+=lStep){
   let f=i/70
   c.fillStyle=rgb(gold,(1-f)*(.38+.31*cos(t*2+i*50)))
   c.fillRect(sin(i*7.8+t*1.56)*(28+20*f)+3,11+f*91,14-6*cos(i),1.46)
@@ -184,7 +200,8 @@ function sailing(c,t,a,vessel=ship,shown=1){
    c.lineWidth=1+u;c.stroke()
   }
  }
- for(let [p,v,b,r] of embers){
+ for(let i=0,eStep=isMobile?2:1;i<embers.length;i+=eStep){
+  let [p,v,b,r]=embers[i]
   let u=(v+t*.074)%1,w=1-u
   let px=46+p*(16+146*u)+24*cos(t*.47+b)*u,py=-34-u*265
   if(r>.96)sparkle(c,px,py,w*3.7,2)
@@ -194,7 +211,7 @@ function sailing(c,t,a,vessel=ship,shown=1){
 }
 function drift(c,t){
  c.globalCompositeOperation='lighter'
- for(let i=0,stepIdx=isMobile?2:1;i<grain.length;i+=stepIdx){
+ for(let i=0,stepIdx=isMobile?3:1;i<grain.length;i+=stepIdx){
   const [u,v,a,b,z]=grain[i]
   let x=X+W*((u+t*.004*b)%1),y=Y+H*((v+1-(t*.012*z)%1)%1)+18*cos(a+t*b*.62)
   let f=clamp(.4+.58*sin(t*b+a))

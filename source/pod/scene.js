@@ -48,7 +48,7 @@ function route(c,s,t){
   c.restore()
  }
  if(!a.length||t<s.born||t>s.stop+(s.reply?4.5:1.4))return
- let u=isLive?1:1-smooth(s.stop+(s.reply?.29:0),s.stop+(s.reply?3.88:1.15),t)
+ let u=isLive||!Number.isFinite(s.stop)?1:1-smooth(s.stop+(s.reply?.29:0),s.stop+(s.reply?3.88:1.15),t)
  // Your line stays as a faint guide while the whale sings its own version over it.
  if(s.reply)u*=1-.62*smooth(s.answer-.3,s.answer+.5,t)
  let previous=null
@@ -96,7 +96,7 @@ function route(c,s,t){
  c.restore()
 }
 function reply(c,s,t){
- const u=1-smooth(s.stop+.29,s.stop+3.88,t),a=s.reply
+ const u=!Number.isFinite(s.stop)?1:1-smooth(s.stop+.29,s.stop+3.88,t),a=s.reply
  if(u<=0)return
  let before=null
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
@@ -347,7 +347,7 @@ function mother(c,t,a){
  const glowA=clamp(a+max(livePlay.glow,livePlay.energy*.8)*.65)
  c.save();c.globalCompositeOperation='lighter'
  // Fine particles stream behind the animal, flowing away from the beating tail.
- for(let j=0,tailCount=isMobile?72:178;j<tailCount;j++){
+ for(let j=0,tailCount=isMobile?48:178;j<tailCount;j++){
   let v=(j*.2787+t*.087)%1,aa=.14+v*5+j*.83
   let ox=x+z*(206+1113*v),oy=y+z*(138+sin(v*6.4+t*.73)*64+(65+112*v)*cos(j*15.625)-86*v)
   let sz=(1.3+sin(aa+t))*min(1,3*(1-v))
@@ -419,7 +419,7 @@ function render(t){
   drawSky(c,step)
   const worldEnergy=max(livePlay.glow,livePlay.energy*.8)
   let glimmer=worldEnergy*(.45+.55*max(livePlay.speed,livePlay.wiggle))
-  for(let s of trails)if(t>s.born)glimmer+=smooth(s.born,s.born+4.1,t)*(s===draft?1:1-smooth(s.stop+(s.reply?3:.15),s.stop+(s.reply?9:1.8),t))
+  for(let s of trails)if(t>s.born)glimmer+=smooth(s.born,s.born+4.1,t)*(!Number.isFinite(s.stop)||s===draft?1:1-smooth(s.stop+(s.reply?3:.15),s.stop+(s.reply?9:1.8),t))
   aurora(c,step,clamp(.87*glimmer))
   let face=mother(c,step,respond)
   if(t-echoAt<1.5&&t>=echoAt){
@@ -447,8 +447,8 @@ function render(t){
  }
 }
 function pos(ev){
- const r=surface.getBoundingClientRect()
- let x=clamp((ev.clientX-r.left)/r.width,.018,.982),y=clamp((ev.clientY-r.top)/r.height,.025,.977)
+ const r=typeof getSurfRect==='function'?getSurfRect():surface.getBoundingClientRect()
+ let x=clamp((ev.clientX-r.left)/max(1,r.width),.018,.982),y=clamp((ev.clientY-r.top)/max(1,r.height),.025,.977)
  aimX=x*2-1;aimY=y*2-1
  return [x,y]
 }

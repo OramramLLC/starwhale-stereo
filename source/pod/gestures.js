@@ -18,7 +18,20 @@ function haptic(kind='normal'){
  if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return
  try{navigator.vibrate(kind==='bloom'?[10,24,10]:kind==='anchor'?16:kind==='comet'?[8,18,6]:8)}catch{}
 }
-const capPointer=id=>{try{surface.setPointerCapture(id)}catch{}}
+const capPointer=(id,type)=>{if(type!=='touch')try{surface.setPointerCapture(id)}catch{}}
+function finishTrail(tr,tNow){
+ if(!tr)return
+ tr.answer=tNow;tr.reply=null
+ tr.stop=max(tNow,tr.points.at(-1)?.time??tNow)+.22
+}
+function promoteDraft(){
+ for(const rem of strokes.values())if(rem.trail){draft=rem.trail;return}
+ draft=null
+}
+function finalizeOpenTrails(tNow){
+ for(const s of trails)if(!Number.isFinite(s.stop))finishTrail(s,tNow)
+ draft=null
+}
 function press(ev){
  if(ev.button!==0&&ev.button!==2)return
  if(ev.pointerType!=='touch'&&ev.isPrimary===false)return
@@ -32,7 +45,7 @@ function press(ev){
  const hitStar=findHookStar(px,py,now(),hitRadius)
  const calf=strokes.size||draft||ev.button===2||hitStar?null:calfAt(ev.clientX,ev.clientY)
  if(calf){
-  capPointer(ev.pointerId)
+  capPointer(ev.pointerId,ev.pointerType)
   touch={calf,id:ev.pointerId,x:ev.clientX,y:ev.clientY,pointerType:ev.pointerType,began:performance.now(),opened:false,timer:setTimeout(()=>{
    const tState=touch
    if(tState?.calf){
@@ -70,7 +83,7 @@ function startStroke(ev){
  const t=now(),[x,y]=pos(ev),hitRadius=ev.pointerType==='touch'?touchHitRadius():42,star=findHookStar(x,y,t,hitRadius)
   if(ev.button===2){
   if(strokes.size)return
-  capPointer(ev.pointerId)
+  capPointer(ev.pointerId,ev.pointerType)
   const pitch=star?star.deg:nearestChordDegree(y,currentBarIdx(t))
   const g={id:ev.pointerId,pointerType:ev.pointerType,trail:null,x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:performance.now(),vx:0,vy:0,wiggle:0,speed:.5,drawn:true,first:0,pitch,rightChord:true,began:t,lastHookIdx:star?.hookIdx??-1}
   strokes.set(ev.pointerId,g);syncPrimaryStroke()
@@ -82,7 +95,7 @@ function startStroke(ev){
  if(isFirst){sessionPoints=[];if(!draft)begin(t)}
  const trail=isFirst?draft:createTrail(t)
  if(!trail||trail.points.length>=maxNotes)return
- capPointer(ev.pointerId)
+ capPointer(ev.pointerId,ev.pointerType)
  const sx=star?star.x:x,sy=star?star.y:y,nowMs=performance.now()
  const firstIdx=trail.points.length
  const res=triggerSoloStar({x:sx,y:sy,slot:star?star.slot:null,vel:.92,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail})
@@ -141,7 +154,9 @@ function move(ev){
   g.drawn=true
   change()
  }
- const nowMs=performance.now(),dt=max(8,nowMs-g.lt)/1000
+ const nowMs=performance.now()
+ if(ev.type==='pointermove'&&ev.pointerType==='touch'&&nowMs-g.lt<12&&hypot(ev.clientX-g.lx,ev.clientY-g.ly)<14)return
+ const dt=max(8,nowMs-g.lt)/1000
  const dx=ev.clientX-g.lx,dy=ev.clientY-g.ly,distPx=hypot(dx,dy)
  const instSpeed=clamp(distPx/(dt*950),0,1)
  g.speed=mix(g.speed,instSpeed,.28)
@@ -201,6 +216,7 @@ function release(e){
  }
  const g=strokes.get(e.pointerId)
  if(!g)return
+ if(e.type==='lostpointercapture'&&g.pointerType==='touch')return
  if(g.rightChord){
   strokes.delete(e.pointerId);livePlay.pointers.delete(e.pointerId);syncPrimaryStroke();return
  }
@@ -216,22 +232,26 @@ function release(e){
    g.trail.points.length=g.first
    if(!g.trail.points.length){
     trails=trails.filter(s=>s!==g.trail)
-    if(g.trail===draft)draft=null
+    if(g.trail===draft)promoteDraft()
+   }else if(g.trail===draft){
+    finishTrail(g.trail,tNow);promoteDraft()
+   }else{
+    finishTrail(g.trail,tNow)
    }
   }
+  if(strokes.size===0){finalizeOpenTrails(tNow);sessionPoints=[]}
   syncPrimaryStroke();change()
   return
  }
- if(g.trail&&g.trail!==draft){
-  g.trail.answer=tNow;g.trail.reply=null
-  g.trail.stop=max(tNow,g.trail.points.at(-1)?.time??tNow)+.22
- }
+ if(g.trail&&(strokes.size>0||g.trail!==draft))finishTrail(g.trail,tNow)
+ if(g.trail===draft&&strokes.size>0)promoteDraft()
  if(strokes.size>0){
   syncPrimaryStroke();change()
   return
  }
  const combined=sessionPoints.length>1?[...sessionPoints].sort((a,b)=>a.time-b.time):null
  close(tNow,shortTap,combined)
+ finalizeOpenTrails(tNow)
  sessionPoints=[]
  if(wantOrbit)launchOrbit(lastTrace)
  syncPrimaryStroke()
@@ -287,6 +307,7 @@ function keyUp(k){
 }
 function resetLiveKeys(){
  activeKey=null;setShift(false);setOctKey(1,false);setOctKey(-1,false)
+ finalizeOpenTrails(now())
  strokes.clear();livePlay.pointers.clear();sessionPoints=[];syncPrimaryStroke()
  music?.part?.soloRelease(true,true);livePlay.hover=false;livePlay.hoverStar=null
 }
@@ -322,7 +343,7 @@ function hint(){
  if(c&&c.leaving===null)return 'Hold to edit this calf.'
  return notice?.text??''
 }
-let lastStatus=''
+let lastStatus='',renderErrs=0
 function tick(stamp){
  if(!surface.isConnected){music?.dispose();return}
  raf=requestAnimationFrame(tick)
@@ -336,5 +357,8 @@ function tick(stamp){
    let currentStatus=status()+'|'+hint()
    if(currentStatus!==lastStatus){lastStatus=currentStatus;change()}
   }
- }catch{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+ }catch(err){
+  if(renderErrs<3){renderErrs++;console.error('Starwhale render error:',err)}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
+ }
 }
