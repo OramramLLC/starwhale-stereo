@@ -4,7 +4,7 @@ function podCode(){
  const calves=staying()
  return calves.length||pen.length||song||tracks.length?writeCode({calves,pen,song,tracks,loop:loopOn,world:world()}):''
 }
-const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted,groove:grooveChoice,backing:backingOn})
+const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted,groove:grooveChoice,backing:backingOn,...(customBpm!=null?{bpm:customBpm}:{}),...(customSwing!=null?{swing:customSwing}:{})})
 // The last phrase is kept beside the code, so its calf still knows it after a reload.
 const podExtras=()=>({last:cache,key:song?.key??null,world:world(),soloVoice,whaleHarm,soloOct,hookSet,soloSnap,soloFeel,pinnedHook:pinnedHook?{stars:pinnedHook.stars}:null})
 function clearPod(){
@@ -19,6 +19,7 @@ function clearPod(){
  silenceShow()
  for(const c of [...pod,...tracks])music?.part?.unseat(c)
  tracks=[];configureBacking(0,true)
+ customBpm=null;customSwing=null
  if(song)music?.part?.unseat(song)
  trails=[];pod=[];pen=[];song=null;songLevel=null;hovered=null;notice=null;lastPhrase=null;tapChain=[];cache=[]
  surface.style.cursor=''
@@ -29,7 +30,10 @@ function setWorld(w,opts={}){
  if(Number.isInteger(w.root)&&moods[w.mood])setKey(w.root,w.mood)
  if(!opts.keepPlace&&places[w.place]){
   configureBacking(w.groove,w.backing)
-  setPlace(w.place,opts)
+  customBpm=w.bpm!=null?clamp(Math.round(w.bpm),60,180):null
+  customSwing=w.swing!=null?clamp(w.swing):null
+  if(w.place===wanted)applyWorldGroove(wanted,true,{...opts,silent:true})
+  else setPlace(w.place,{...opts,keepTempo:true})
  }
 }
 function restorePinnedHook(p){

@@ -3,10 +3,18 @@ if(!options.testing){
  render(0);start=previous=performance.now()
  raf=requestAnimationFrame(tick)
  new ResizeObserver(()=>{if(paused||reduced)render(now())}).observe(surface)
+ surface.addEventListener('contextlost',e=>e.preventDefault())
+ surface.addEventListener('contextrestored',()=>{
+  if(typeof resetScenes==='function')resetScenes()
+  render(now())
+ })
  let resume=false
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&!paused){resume=true;pause(true)}
-  else if(!document.hidden&&resume){resume=false;pause(false)}
+  else if(!document.hidden){
+   if(resume){resume=false;pause(false)}
+   else render(now())
+  }
  })
 }
 return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,silenceShow,transport,submit,undo,status,
@@ -16,7 +24,9 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  // Calves are also buttons, for anyone playing from the keyboard.
  get pod(){return staying().map(c=>{const [x,y,k]=toPage(c);return {id:c.id,hushed:c.hushed,voice:podVoices[c.voice].name,tint:podVoices[c.voice].tint,notes:c.phrase.length,bars:c.bars,custom:c.custom,x,y,w:max(44,1180*k),h:max(44,520*k)}})},
  get pen(){return pen.map(c=>({id:c.id,voice:podVoices[c.voice].name,tint:podVoices[c.voice].tint,notes:c.phrase.length,bars:c.bars,custom:c.custom}))},
- podMax,penMax,
+ get podMax(){return podLimit()},get penMax(){return penLimit()},get libMax(){return tierLimits().libMax},
+ get tier(){return tierState()},setProPreview,isVoicePro,canUseVoice,isPlacePro,canUsePlace,isGroovePro,canUseGroove,
+ auditionVoice,
  get canKeep(){return !!(lastPhrase||song)},
  addCalf:addBlankCalf,
  addDrumCalf,
@@ -28,7 +38,7 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  sendHome(id){sendHome(staying().find(q=>q.id===id))},
  // The whale's loop, live soloist controls, and the calf whose song is open.
  get looping(){return loopOn},get song(){return !!song},loop(value){setLoop(value)},
- soloVoices:soloVoiceIds.map(i=>({id:i,name:podVoices[i].name,tint:podVoices[i].tint})),
+ soloVoices:soloVoiceIds.map(i=>({id:i,name:podVoices[i].name,cat:podVoices[i].cat,pro:!!podVoices[i].pro,tint:podVoices[i].tint})),
  get soloVoice(){return soloVoice},setSoloVoice,
  get whaleHarm(){return whaleHarm},setWhaleHarm,
  hookSets:hookSets.map(h=>h.name),
@@ -41,7 +51,8 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  get soloSnap(){return soloSnap},setSoloSnap,
  get soloOct(){return soloOct},setSoloOct,
  chord(){triggerChord(livePlay.active?livePlay.pitch:livePlay.hover?livePlay.hpitch:7,livePlay.active?livePlay.x:livePlay.hover?livePlay.hx:.5,livePlay.hoverStar?.hookIdx??-1)},
- voices:podVoices.map(v=>({name:v.name,tint:v.tint,kit:!!v.kit,detail:v.detail})),
+ voices:podVoices.map(v=>({name:v.name,cat:v.cat,pro:!!v.pro,tint:v.tint,kit:!!v.kit,detail:v.detail})),
+ voiceCategories,
  write(id){openCalf(staying().find(q=>q.id===id))},done(){closeCalf()},
  stage(top,bottom){stage[0]=top;stage[1]=bottom;if(edit)refresh()},
  get studio(){
@@ -57,9 +68,15 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  clear(){clearPod();render(now());change()},say(text,seconds){announce(text,seconds);change()},
  // Where the pod is.
  places:places.map(p=>p.name),get placeMeta(){return places.map((p,i)=>{
-  const grooves=[p.grooveName,...variants[p.style].map(g=>g.name),'My track']
-  return {name:p.name,bpm:p.bpm,grooves,groove:i===wanted?(backingOn?grooves[grooveChoice]:'Backing off'):grooves[0]}
- })},selectBacking,editTrack,get tracks(){return trackInfo()},setPlace,get place(){return wanted},get painting(){return !!painting},setWorld,
+  const v=variants[p.style]
+  const byChoice={0:p.grooveName,1:v[0].name,2:v[1].name,4:v[2].name,5:v[3].name,3:'My track'}
+  const grooveItems=grooveOrder.map(choice=>({choice,name:byChoice[choice],pro:isGroovePro(i,choice)}))
+  const grooves=grooveItems.map(g=>g.name)
+  const activeName=i===wanted?(backingOn?byChoice[grooveChoice]:'Backing off'):p.grooveName
+  return {name:p.name,pro:!!p.pro,defaultBpm:p.bpm,bpm:i===wanted?activeBpm():p.bpm,grooves,grooveItems,groove:activeName}
+ })},grooveOrder,placeThumb:drawPlaceThumb,
+ get tempo(){return {bpm:activeBpm(),defaultBpm:defaultBpm(),custom:customBpm!=null,swing:customSwing!=null?customSwing:defaultSwingPct(),defaultSwing:defaultSwingPct(),customSwing:customSwing!=null}},
+ setTempo,setSwing,selectBacking,editTrack,get tracks(){return trackInfo()},setPlace,get place(){return wanted},get painting(){return !!painting},setWorld,
  get world(){return world()},
  // The key, the mood, and what can sit on a calf.
  effects:fxNames.map((name,i)=>({name,note:fxNotes[i]})),setFx,setAmount,setKey,

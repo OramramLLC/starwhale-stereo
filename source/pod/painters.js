@@ -13,7 +13,7 @@ const grade=stops=>{
  }
 }
 function* skyField(scale,colour){
- const c=paper(sw,sh),small=paper(sw*scale,sh*scale),w=small.canvas.width,h=small.canvas.height
+ const c=paper(sw*paintScale,sh*paintScale),small=paper(sw*scale*paintScale,sh*scale*paintScale),w=small.canvas.width,h=small.canvas.height
  const px=small.createImageData(w,h),d=px.data
  let n=0
  for(let j=0;j<h;j++){
@@ -25,7 +25,8 @@ function* skyField(scale,colour){
   }
  }
  small.putImageData(px,0,0)
- c.imageSmoothingQuality='high';c.drawImage(small.canvas,0,0,sw,sh);c.translate(-left,-top)
+ c.imageSmoothingQuality='high';c.drawImage(small.canvas,0,0,c.canvas.width,c.canvas.height);dropCanvas(small.canvas)
+ c.scale(paintScale,paintScale);c.translate(-left,-top)
  return c
 }
 function* starfield(S,c,count,floorY,tints,strength=1){
@@ -74,7 +75,7 @@ function* ridge(c,o){
  c.restore()
  return hts
 }
-const shorePaper=()=>{const c=paper(sw,sh);c.translate(-left,-top);return c}
+const shorePaper=()=>{const c=paper(sw*paintScale,sh*paintScale);c.scale(paintScale,paintScale);c.translate(-left,-top);return c}
 
 // POLAR ICE
 const polarSky=grade([[-.55,3,7,28],[0,5,18,50],[.34,8,48,82],[.62,20,96,122],[.82,76,158,168],[.95,166,204,204],[1.06,240,208,198]])
@@ -464,7 +465,7 @@ function* paintDeepShore(S){
  }
  for(let i=0;i<90;i++){const x=R(left,left+sw),r=R(5,20);halo(c,x,sea+2,r,pick(['60,190,180','150,90,190','220,110,120']),.5,r*.6)}
  // The floor takes the place of the water.
- const f=paper(sw,420);rand=seed(31)
+ const f=paper(sw*paintScale,420*paintScale);f.scale(paintScale,paintScale);rand=seed(31)
  f.fillStyle=linear(f,0,0,0,420,'#0c4a66',[.2,'#0a3a58'],[.5,'#072a47'],'#03142a');f.fillRect(0,0,sw,420)
  for(let i=0;i<2600;i++){
   if(i%500===499)yield
@@ -633,7 +634,7 @@ function* paintRingedSky(S){
  }
  c.restore()
  rings(false);yield
- c.drawImage(ball,x0-r,y0-r,r*2,r*2)
+ c.drawImage(ball,x0-r,y0-r,r*2,r*2);dropCanvas(ball)
  c.save();c.beginPath();c.arc(x0,y0,r,0,TAU);c.clip();c.translate(x0,y0-r*.1);c.rotate(tilt);c.beginPath();c.ellipse(0,0,r*1.7,r*.42,0,0,PI);c.lineWidth=r*.1;c.strokeStyle=rgb('60,16,40',.34);c.stroke();c.restore()
  rings(true)
  const moon=yield* moonFace()

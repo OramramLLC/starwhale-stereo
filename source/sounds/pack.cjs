@@ -3,17 +3,22 @@ const fs=require('node:fs'),path=require('node:path')
 
 // Encode each take separately. A note only has to decode its own few KB.
 module.exports=function pack(){
- const index=JSON.parse(fs.readFileSync(path.join(__dirname,'index.json'),'utf8'))
- const pcm=fs.readFileSync(path.join(__dirname,'instruments.pcm'))
- let pos=0
  const bank={}
- for(const [name,entries] of Object.entries(index)){
-  bank[name]=entries.map(({frames,rate,root})=>{
-   const start=pos
-   pos+=frames*2
-   return {rate,root,pcm:pcm.toString('base64',start,pos)}
-  })
+ for(const [idxFile,pcmFile] of [['index.json','instruments.pcm'],['pro-index.json','pro.pcm']]){
+  const idxPath=path.join(__dirname,idxFile),pcmPath=path.join(__dirname,pcmFile)
+  if(!fs.existsSync(idxPath)||!fs.existsSync(pcmPath))continue
+  const index=JSON.parse(fs.readFileSync(idxPath,'utf8'))
+  const pcm=fs.readFileSync(pcmPath)
+  let pos=0
+  for(const [name,entries] of Object.entries(index)){
+   if(bank[name])throw new Error('Duplicate instrument key in sound bank: '+name)
+   bank[name]=entries.map(({frames,rate,root})=>{
+    const start=pos
+    pos+=frames*2
+    return {rate,root,pcm:pcm.toString('base64',start,pos)}
+   })
+  }
+  if(pos!==pcm.length)throw new Error(idxFile+' and '+pcmFile+' disagree')
  }
- if(pos!==pcm.length)throw new Error('Instrument bank and index disagree')
  return bank
 }

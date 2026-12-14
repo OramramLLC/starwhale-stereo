@@ -2,9 +2,13 @@
 // Raw PCM keeps a first strike synchronous, even on a phone in airplane mode.
 const takes=/* VCSL */{}
 function instruments(ac){
- const buffers=new Map()
+ const buffers=new Map(),mobile=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
  function buffer(take){
-  if(buffers.has(take))return buffers.get(take)
+  if(buffers.has(take)){
+   const hit=buffers.get(take)
+   if(mobile){buffers.delete(take);buffers.set(take,hit)}
+   return hit
+  }
   const bytes=atob(take.pcm),buf=ac.createBuffer(1,bytes.length/2,take.rate)
   const wave=buf.getChannelData(0)
   for(let i=0,j=0;i<wave.length;i++,j+=2){
@@ -12,6 +16,7 @@ function instruments(ac){
    wave[i]=(word>=32768?word-65536:word)/32768
   }
   buffers.set(take,buf)
+  if(mobile&&buffers.size>96){buffers.delete(buffers.keys().next().value)}
   return buf
  }
  function pitched(name,midi){
@@ -39,5 +44,5 @@ function hatPedal(seat,articulation,src,g,t){
   old.src.stop(t+.026)
   seat.ringing=null
  }
- if(articulation==='open')seat.ringing={src,g,t}
+ if(articulation.startsWith('open'))seat.ringing={src,g,t}
 }

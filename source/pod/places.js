@@ -17,7 +17,17 @@ const places=[
   beat:(c,S,hit,a)=>{for(const [x,y,r,tint] of S.glow)if(x>X-140&&x<X+W+140)halo(c,x,y,r*1.3,tint,.6*hit*a,r*.8)},
   water:{base:[18,74,78],mirror:.86,glow:[255,206,140],foam:[150,255,226],shade:[[0,26,84,84,.08],[.14,18,66,74,.32],[.45,10,38,56,.5],[1,4,12,30,.95]]}},
  {name:'Bass rift',bpm:140,swing:.002,grooveName:'Fault line',style:'fault',light:[540,262,151],sky:riftSky,shore:riftShore,beat:riftBeat,meteors:true,veiled:true,
-  water:{base:[42,20,86],mirror:.94,glow:[136,255,212],foam:[212,148,255],shade:[[0,67,19,94,.11],[.14,55,17,94,.27],[.45,22,14,60,.53],[1,5,5,28,.96]]}}
+  water:{base:[42,20,86],mirror:.94,glow:[136,255,212],foam:[212,148,255],shade:[[0,67,19,94,.11],[.14,55,17,94,.27],[.45,22,14,60,.53],[1,5,5,28,.96]]}},
+ {name:'Rainy Kyoto',bpm:78,swing:.024,grooveName:'Lantern drift',style:'kyoto',pro:true,light:[516,250,118],sky:kyotoSky,shore:kyotoShore,air:kyotoRain,beat:kyotoBeat,veiled:true,
+  water:{base:[20,22,52],mirror:.88,glow:[255,186,120],foam:[255,176,136],shade:[[0,28,24,62,.1],[.14,20,18,52,.34],[.45,10,10,36,.55],[1,4,4,18,.95]]}},
+ {name:'Neon Coast',bpm:118,swing:.004,grooveName:'Sunset drive',style:'coast',pro:true,light:[550,355,168],sky:coastSky,shore:coastShore,beat:coastBeat,meteors:true,veiled:true,
+  water:{base:[34,12,68],mirror:.92,glow:[255,120,188],foam:[110,242,255],shade:[[0,58,14,90,.1],[.14,44,12,78,.32],[.45,20,8,52,.54],[1,6,4,24,.95]]}},
+ {name:'Amber Oasis',bpm:106,swing:.015,grooveName:'Dune caravan',style:'oasis',pro:true,light:[530,240,128],sky:oasisSky,shore:oasisShore,air:oasisAir,beat:oasisBeat,meteors:true,
+  water:{base:[58,28,46],mirror:.86,glow:[255,196,112],foam:[255,214,148],shade:[[0,84,38,56,.1],[.14,64,28,48,.32],[.45,34,16,34,.54],[1,10,6,18,.95]]}},
+ {name:'Ion Nebula',bpm:170,swing:.001,grooveName:'Hyper stream',style:'nebula',pro:true,light:[548,256,134],sky:nebulaSky,shore:nebulaShore,front:nebulaFront,beat:nebulaBeat,meteors:true,veiled:true,
+  water:{base:[12,42,68],mirror:.91,glow:[104,255,212],foam:[164,236,255],shade:[[0,18,64,96,.1],[.14,14,48,80,.32],[.45,8,26,52,.54],[1,3,8,24,.96]]}},
+ {name:'Firefly Pond',bpm:96,swing:.012,grooveName:'Willow waltz',style:'firefly',pro:true,light:[512,270,146],sky:fireflySky,shore:fireflyShore,front:fireflyFront,beat:fireflyBeat,
+  water:{base:[14,44,58],mirror:.88,glow:[255,224,142],foam:[214,255,148],shade:[[0,20,58,72,.1],[.14,14,44,62,.32],[.45,8,24,42,.54],[1,3,8,20,.95]]}}
 ]
 // The place on screen, the one arriving over it, and the one still being painted.
 let here=null,coming=null,crossAt=0,painting=null,wanted=0,water=lakeWater
@@ -32,15 +42,23 @@ function* paintScene(i){
  S.vessel=S.place.vessel?.()
  return S
 }
-function arrive(S){here=S;coming=null;[mx,my,mr]=S.place.light;water=S.place.water}
+function freeScene(S){
+ if(!S)return
+ dropCanvas(S.sky);dropCanvas(S.shore);dropCanvas(S.floor)
+ if(S.vessel&&S.vessel!==ship)dropCanvas(S.vessel)
+ if(S.stone)for(const st of S.stone)dropCanvas(st)
+}
+function arrive(S){
+ const prev=here
+ here=S;coming=null;[mx,my,mr]=S.place.light;water=S.place.water
+ if(isMobile&&prev&&prev!==S){painted.delete(prev.i);freeScene(prev)}
+}
 function enter(S){
- // Hold 2 painted places on mobile (3 on desktop) and release evicted canvas GPU buffers at once.
- const maxPainted=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?2:3
+ // Hold 1 painted place on mobile (3 on desktop) and release evicted canvas GPU buffers at once.
+ const maxPainted=isMobile?1:3
  painted.delete(S.i);painted.set(S.i,S)
  for(const [i,old] of painted)if(painted.size>maxPainted&&old!==here&&old!==coming&&old!==S){
-  if(old.sky){old.sky.width=0;old.sky.height=0}
-  if(old.shore){old.shore.width=0;old.shore.height=0}
-  if(old.vessel&&old.vessel!==ship){old.vessel.width=0;old.vessel.height=0}
+  freeScene(old)
   painted.delete(i)
  }
  if(!here){arrive(S);return}
@@ -65,6 +83,7 @@ function tendCrossing(){
 function setPlace(i,opts={}){
  if(!places[i]||i===wanted)return
  if(opts.fresh)clearPod()
+ if(!opts.keepTempo){customBpm=null;customSwing=null}
  wanted=i;painting=null
  applyWorldGroove(i,true,opts)
  if(painted.has(i))enter(painted.get(i))
@@ -86,7 +105,12 @@ function tendPainting(){
 // Opens where the link, or the saved pod, says it should, so no other place is painted first.
 function openFirst(){
  const first=(options.first??[]).map(w=>typeof w==='string'?readCode(findCode(w)??w)?.world:w).find(w=>places[w?.place])
- if(first){wanted=first.place;configureBacking(first.groove,first.backing);if(moods[first.mood])setKey(first.root,first.mood)}
+ if(first){
+  wanted=first.place;configureBacking(first.groove,first.backing)
+  if(first.bpm!=null)customBpm=clamp(Math.round(first.bpm),60,180)
+  if(first.swing!=null)customSwing=clamp(first.swing)
+  if(moods[first.mood])setKey(first.root,first.mood)
+ }
  applyWorldGroove(wanted,false)
  const run=paintScene(wanted)
  let r;do r=run.next();while(!r.done)
@@ -100,7 +124,7 @@ function layers(draw){
 }
 function drawSky(c,t){
  layers((S,a)=>{
-  c.globalAlpha=coming&&S===here?1:a;c.drawImage(S.sky,left,top)
+  c.globalAlpha=coming&&S===here?1:a;c.drawImage(S.sky,left,top,sw,sh)
   c.globalCompositeOperation='lighter';c.globalAlpha=a
   const [lx,ly,lr]=S.place.light
   for(const [x,y,r,k,p] of S.stars){
@@ -125,7 +149,7 @@ function drawShore(c,t){
  layers((S,a)=>{
   c.globalAlpha=a
   if(S.place.birds)ravens(c,t)
-  c.drawImage(S.shore,left,top);c.globalAlpha=1
+  c.drawImage(S.shore,left,top,sw,sh);c.globalAlpha=1
   S.place.shoreLife?.(c,S,t,a)
  })
 }
@@ -141,6 +165,12 @@ function drawBoat(c,t,a){
  sailing(c,t,a,nearest().vessel,changing?abs(1-2*blend()):1)
 }
 function drawFront(c,t){layers((S,a)=>{S.place.front?.(c,S,t,a);S.place.air?.(c,S,t,a)})}
+function resetScenes(){
+ for(const [,s] of painted)freeScene(s)
+ painted.clear();here=null;coming=null;painting=null
+ if(moonArt){dropCanvas(moonArt);moonArt=null}
+ openFirst()
+}
 function beatPlace(c,hit,t){
  if(hit<.02)return
  const S=nearest()

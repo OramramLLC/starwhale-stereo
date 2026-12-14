@@ -2,61 +2,108 @@
 // THE POD
 // Each finished phrase leaves a calf that keeps singing it, then the whale's answer to it,
 // on the same eight-bar cycle as the chords.
-const podMax=6,penMax=12,podSongBars=16
+const podLimit=()=>typeof tierLimits==='function'?tierLimits().podMax:6
+const penLimit=()=>typeof tierLimits==='function'?tierLimits().penMax:12
+const podSongBars=16
 // Each voice has its own register, so calves stack like parts in an arrangement.
 const drumRows=['Kick','Snare','Tom','Conga','Rim','Clap','Hat','Shaker']
+const voiceCategories=[
+ {id:'keys',name:'Keys & Mallets',short:'Keys'},
+ {id:'strings',name:'Strings & Plucked',short:'Strings'},
+ {id:'winds',name:'Winds & Voices',short:'Winds'},
+ {id:'synth',name:'Synths & Leads',short:'Synths'},
+ {id:'bass',name:'Bass & Sub',short:'Bass'},
+ {id:'drums',name:'Drums & Kits',short:'Drums'}
+]
 const podVoices=[
- {name:'Whale',tint:ice,center:65,level:.12,rise:.075,fall:.38,glide:2.2,space:.85,echo:.22,filter:'whale',partials:[[.5,.22],[1,1],[2,.36],[3,.14],[4,.05]]},
- {name:'Harp',tint:'255,206,120',center:73,level:.185,sample:'harp',rise:.003,fall:.72,space:.74,echo:.24,filter:'pluck',partials:[[1,.14]]},
- {name:'Strings',tint:'196,160,255',center:53,level:.155,sample:'silk',base:59,zones:[47,59,71],rise:.09,fall:.48,space:.82,echo:.16,filter:'warm',partials:[[1,.2]]},
- {name:'Whistle',tint:'255,158,186',center:79,level:.088,rise:.055,fall:.36,glide:3.0,breath:.09,space:.78,echo:.26,partials:[[1,1],[2,.08],[3,.02]]},
- {name:'Bells',tint:seafoam,center:83,level:.125,sample:'glass',base:76,zones:[64,76,88],rise:.002,fall:.72,space:.82,echo:.28,filter:'pluck',partials:[[.5,.15]]},
- {name:'Choir',tint:'255,165,112',center:69,level:.14,sample:'choir',base:64,zones:[52,64,76],rise:.11,fall:.5,glide:1.3,space:.9,echo:.22,filter:'warm',partials:[[1,.22]]},
- {name:'Marimba',tint:'196,238,122',center:62,level:.19,sample:'marimba',rise:.002,fall:.34,space:.46,echo:.14,filter:'pluck',partials:[]},
- {name:'Keys',tint:'232,232,238',wash:.94,center:66,level:.15,sample:'key',base:64,zones:[52,64,76],rise:.003,fall:.44,space:.56,echo:.16,filter:'pluck',partials:[]},
- {name:'Bass',tint:'112,128,255',center:41,level:.29,sample:'bass',base:35,zones:[28,35,47],rise:.003,fall:.24,space:.14,echo:0,filter:'bass',partials:[]},
- {name:'Guitar',tint:'240,120,88',center:59,level:.175,sample:'guitar',base:57,zones:[45,57,69],rise:.002,fall:.52,space:.52,echo:.18,filter:'pluck',partials:[]},
- {name:'Flute',tint:'206,250,190',center:76,level:.135,sample:'flute',base:76,zones:[64,76,88],rise:.045,fall:.28,space:.76,echo:.22,filter:'warm',partials:[]},
- {name:'Horn',tint:'255,216,72',center:55,level:.155,sample:'horn',base:57,zones:[45,57,69],rise:.032,fall:.26,space:.64,echo:.14,filter:'brass',partials:[]},
- {name:'Organ',tint:'224,108,238',center:60,level:.13,sample:'organ',base:60,zones:[48,60,72],rise:.006,fall:.14,space:.54,echo:.1,filter:'warm',partials:[]},
- {name:'Kalimba',tint:'74,206,160',center:69,level:.155,sample:'kalimba',base:69,zones:[57,69,81],rise:.002,fall:.52,space:.54,echo:.2,filter:'pluck',partials:[]},
- {name:'Synth',tint:'255,96,158',center:71,level:.135,sample:'synth',base:69,zones:[57,69,81],rise:.004,fall:.34,space:.58,echo:.2,filter:'synth',partials:[]},
+ {name:'Whale',cat:'winds',tint:ice,center:65,level:.12,rise:.075,fall:.38,glide:2.2,space:.85,echo:.22,filter:'whale',partials:[[.5,.22],[1,1],[2,.36],[3,.14],[4,.05]]},
+ {name:'Harp',cat:'strings',tint:'255,206,120',center:73,level:.185,sample:'harp',rise:.003,fall:.72,space:.74,echo:.24,filter:'pluck',partials:[[1,.14]]},
+ {name:'Strings',cat:'strings',tint:'196,160,255',center:53,level:.155,sample:'silk',base:59,zones:[47,59,71],rise:.09,fall:.48,space:.82,echo:.16,filter:'warm',partials:[[1,.2]]},
+ {name:'Whistle',cat:'winds',tint:'255,158,186',center:79,level:.088,rise:.055,fall:.36,glide:3.0,breath:.09,space:.78,echo:.26,partials:[[1,1],[2,.08],[3,.02]]},
+ {name:'Bells',cat:'keys',tint:seafoam,center:83,level:.125,sample:'glass',base:76,zones:[64,76,88],rise:.002,fall:.72,space:.82,echo:.28,filter:'pluck',partials:[[.5,.15]]},
+ {name:'Choir',cat:'winds',tint:'255,165,112',center:69,level:.14,sample:'choir',base:64,zones:[52,64,76],rise:.11,fall:.5,glide:1.3,space:.9,echo:.22,filter:'warm',partials:[[1,.22]]},
+ {name:'Marimba',cat:'keys',tint:'196,238,122',center:62,level:.19,sample:'marimba',rise:.002,fall:.34,space:.46,echo:.14,filter:'pluck',partials:[]},
+ {name:'Keys',cat:'keys',tint:'232,232,238',wash:.94,center:66,level:.15,sample:'key',base:64,zones:[52,64,76],rise:.003,fall:.44,space:.56,echo:.16,filter:'pluck',partials:[]},
+ {name:'Bass',cat:'bass',tint:'112,128,255',center:41,level:.29,sample:'bass',base:35,zones:[28,35,47],rise:.003,fall:.24,space:.14,echo:0,filter:'bass',partials:[]},
+ {name:'Guitar',cat:'strings',tint:'240,120,88',center:59,level:.175,sample:'guitar',base:57,zones:[45,57,69],rise:.002,fall:.52,space:.52,echo:.18,filter:'pluck',partials:[]},
+ {name:'Flute',cat:'winds',tint:'206,250,190',center:76,level:.135,sample:'flute',base:76,zones:[64,76,88],rise:.045,fall:.28,space:.76,echo:.22,filter:'warm',partials:[]},
+ {name:'Horn',cat:'winds',tint:'255,216,72',center:55,level:.155,sample:'horn',base:57,zones:[45,57,69],rise:.032,fall:.26,space:.64,echo:.14,filter:'brass',partials:[]},
+ {name:'Organ',cat:'keys',tint:'224,108,238',center:60,level:.13,sample:'organ',base:60,zones:[48,60,72],rise:.006,fall:.14,space:.54,echo:.1,filter:'warm',partials:[]},
+ {name:'Kalimba',cat:'keys',tint:'74,206,160',center:69,level:.155,sample:'kalimba',base:69,zones:[57,69,81],rise:.002,fall:.52,space:.54,echo:.2,filter:'pluck',partials:[]},
+ {name:'Synth',cat:'synth',tint:'255,96,158',center:71,level:.135,sample:'synth',base:69,zones:[57,69,81],rise:.004,fall:.34,space:.58,echo:.2,filter:'synth',partials:[]},
  // Each pair of rows shares a label. Entries give the two strokes, volume,
  // two playback rates and stereo position. Keep the original voice IDs stable.
- {name:'Drums',detail:'Acoustic drums · lower hat closed, upper hat open',tint:'239,166,121',center:67,level:1.12,space:.18,echo:.025,rows:drumRows,kit:[
+ {name:'Drums',cat:'drums',detail:'Acoustic drums · lower hat closed, upper hat open',tint:'239,166,121',center:67,level:1.12,space:.18,echo:.025,rows:drumRows,kit:[
   ['kick','kick',.67,.97,1.1,0],['snare','snare',.54,.96,1.1,-.045],
   ['floor','rack',.46,1,1.12,-.23],['conga','quinto',.37,.94,1,.24],
   ['rim','shot',.34,.98,.95,-.14],['clap','clap',.39,.96,1.07,.14],
   ['hat','open',.22,1,.97,.26],['shaker','sand',.24,.95,1.04,-.28]]},
- {name:'Piano',detail:'Grand piano',tint:'255,239,197',center:64,level:.205,sample:'piano',rise:.002,fall:.81,space:.51,echo:.095,filter:'pluck',partials:[]},
- {name:'Vibes',detail:'Vibraphone',tint:'122,246,221',center:72,level:.158,sample:'vibes',rise:.002,fall:1.12,space:.68,echo:.17,filter:'pluck',partials:[]},
- {name:'Reef',detail:'Hand percussion · frame drum, cajón and bongos',tint:'255,138,101',center:67,level:1.12,space:.34,echo:.072,
+ {name:'Piano',cat:'keys',detail:'Grand piano',tint:'255,239,197',center:64,level:.205,sample:'piano',rise:.002,fall:.81,space:.51,echo:.095,filter:'pluck',partials:[]},
+ {name:'Vibes',cat:'keys',detail:'Vibraphone',tint:'122,246,221',center:72,level:.158,sample:'vibes',rise:.002,fall:1.12,space:.68,echo:.17,filter:'pluck',partials:[]},
+ {name:'Reef',cat:'drums',detail:'Hand percussion · frame drum, cajón and bongos',tint:'255,138,101',center:67,level:1.12,space:.34,echo:.072,
   rows:['Frame','Cajón','Log','Bongo','Clave','Clap','Tamb.','Shaker'],kit:[
   ['frame','frame',.57,.78,1,0],['cajon','cajon',.54,.97,1.17,-.06],
   ['log','wood',.42,.98,1.06,-.27],['bongo','bongoHi',.42,.96,1,.24],
   ['clave','clave',.27,.87,1.1,-.24],['clap','clap',.36,.87,1.03,.16],
   ['tamb','jingles',.19,.92,1,.26],['sand','shaker',.22,.95,1.1,-.28]]},
- {name:'Electro',detail:'Original electronic drum kit',tint:'205,140,255',center:67,level:1.18,space:.18,echo:.04,rows:drumRows,electronic:true,kit:[
+ {name:'Electro',cat:'drums',detail:'Original electronic drum kit',tint:'205,140,255',center:67,level:1.18,space:.18,echo:.04,rows:drumRows,electronic:true,kit:[
   ['kick','kick',.56,.92,1.08,0],['snare','snare',.54,.92,1.1,-.04],
   ['tom','tom',.44,.86,1.12,-.28],['conga','conga',.38,.88,1.15,.24],
   ['rim','rim',.36,.94,1.1,-.14],['clap','clap',.38,.95,1.08,.14],
   ['hat','hat',.28,.92,1.12,.28],['shaker','shaker',.28,.93,1.1,-.22]]},
- {name:'Wobble',detail:'Pulsing low bass · two sweeps per beat',tint:'113,248,194',center:40,level:.26,electric:'wobble',rise:.005,fall:.21,space:.09,echo:0,partials:[]},
- {name:'Growl',detail:'FM bass with a shifting vowel',tint:'250,97,165',center:41,level:.24,electric:'growl',rise:.005,fall:.23,space:.13,echo:.04,partials:[]},
- {name:'Laser',detail:'Short sliding FM pluck',tint:'243,225,107',center:72,level:.145,electric:'laser',rise:.002,fall:.23,space:.43,echo:.18,filter:'pluck',partials:[]},
- {name:'Surge',detail:'Wide detuned saw lead',tint:'141,165,255',center:62,level:.165,electric:'surge',rise:.012,fall:.34,space:.49,echo:.13,partials:[]}
+ {name:'Wobble',cat:'bass',detail:'Pulsing low bass · two sweeps per beat',tint:'113,248,194',center:40,level:.26,electric:'wobble',rise:.005,fall:.21,space:.09,echo:0,partials:[]},
+ {name:'Growl',cat:'bass',detail:'FM bass with a shifting vowel',tint:'250,97,165',center:41,level:.24,electric:'growl',rise:.005,fall:.23,space:.13,echo:.04,partials:[]},
+ {name:'Laser',cat:'synth',detail:'Short sliding FM pluck',tint:'243,225,107',center:72,level:.145,electric:'laser',rise:.002,fall:.23,space:.43,echo:.18,filter:'pluck',partials:[]},
+ {name:'Surge',cat:'synth',detail:'Wide detuned saw lead',tint:'141,165,255',center:62,level:.165,electric:'surge',rise:.012,fall:.34,space:.49,echo:.13,partials:[]},
+ // Starwhale Pro voices (24..44)
+ {name:'Rhodes',cat:'keys',pro:true,detail:'Warm vintage tine electric piano',tint:'255,212,138',center:63,level:.195,sample:'rhodes',rise:.002,fall:.62,space:.58,echo:.16,filter:'pluck',partials:[]},
+ {name:'Celesta',cat:'keys',pro:true,detail:'Crystalline bell-keyboard chime',tint:'208,246,255',center:80,level:.165,sample:'celesta',rise:.002,fall:.72,space:.74,echo:.24,filter:'pluck',partials:[]},
+ {name:'Steelpan',cat:'keys',pro:true,detail:'Resonant steel handpan drum',tint:'120,248,200',center:68,level:.185,sample:'steelpan',rise:.002,fall:.6,space:.56,echo:.18,filter:'pluck',partials:[]},
+ {name:'Clavinet',cat:'keys',pro:true,detail:'Funky percussive string keyboard',tint:'255,180,104',center:60,level:.18,sample:'clav',rise:.002,fall:.34,space:.4,echo:.12,filter:'pluck',partials:[]},
+ {name:'Cello',cat:'strings',pro:true,detail:'Expressive bowed low strings',tint:'186,142,255',center:50,level:.19,sample:'cello',rise:.05,fall:.48,glide:1.1,space:.76,echo:.15,partials:[]},
+ {name:'Pizzicato',cat:'strings',pro:true,detail:'Short plucked orchestral strings',tint:'255,176,196',center:63,level:.21,sample:'pizz',rise:.002,fall:.4,space:.56,echo:.16,filter:'pluck',partials:[]},
+ {name:'Koto',cat:'strings',pro:true,detail:'Silk-stringed zither pluck',tint:'255,198,148',center:66,level:.195,sample:'koto',rise:.002,fall:.56,space:.64,echo:.2,filter:'pluck',partials:[]},
+ {name:'Sitar',cat:'strings',pro:true,detail:'Buzzing jawari drone strings',tint:'255,162,92',center:58,level:.19,sample:'sitar',rise:.002,fall:.62,glide:1.6,space:.66,echo:.22,filter:'pluck',partials:[]},
+ {name:'Trumpet',cat:'winds',pro:true,detail:'Warm muted jazz horn',tint:'255,214,96',center:68,level:.17,sample:'trumpet',rise:.018,fall:.28,glide:.9,space:.66,echo:.18,partials:[]},
+ {name:'Sax',cat:'winds',pro:true,detail:'Velvet smoky tenor saxophone',tint:'255,172,118',center:60,level:.18,sample:'sax',rise:.025,fall:.32,glide:1.2,space:.68,echo:.2,partials:[]},
+ {name:'Panflute',cat:'winds',pro:true,detail:'Airy recorded vessel flute',tint:'168,248,214',center:74,level:.17,sample:'panflute',rise:.028,fall:.34,space:.78,echo:.24,partials:[]},
+ {name:'Chiptune',cat:'synth',pro:true,detail:'8-bit retro arpeggiated pulse wave',tint:'132,255,158',center:72,level:.135,electric:'chip',rise:.002,fall:.18,space:.36,echo:.16,partials:[]},
+ {name:'DreamPad',cat:'synth',pro:true,detail:'Shimmering singing crystal glass pad',tint:'190,152,255',center:76,level:.19,sample:'dreampad',rise:.14,fall:.88,space:.88,echo:.24,partials:[]},
+ {name:'Pluck',cat:'synth',pro:true,detail:'Crisp trance & house poly synth',tint:'104,236,255',center:68,level:.15,electric:'pluck',rise:.002,fall:.28,space:.52,echo:.2,filter:'pluck',partials:[]},
+ {name:'GlassBell',cat:'synth',pro:true,detail:'Resonant studio handchime bells',tint:'164,250,255',center:76,level:.175,sample:'glassbell',rise:.002,fall:.82,space:.78,echo:.25,filter:'pluck',partials:[]},
+ {name:'Sub 808',cat:'bass',pro:true,detail:'Deep pitch-dropped boom bass',tint:'255,112,138',center:38,level:.27,electric:'sub808',rise:.004,fall:.36,space:.08,echo:0,partials:[]},
+ {name:'Acid 303',cat:'bass',pro:true,detail:'Squeltchy resonant analog acid bass',tint:'198,255,96',center:42,level:.22,electric:'acid',rise:.003,fall:.24,space:.18,echo:.06,partials:[]},
+ {name:'Reese',cat:'bass',pro:true,detail:'Detuned liquid drum-and-bass growl',tint:'152,148,255',center:40,level:.225,electric:'reese',rise:.012,fall:.32,space:.2,echo:.04,partials:[]},
+ {name:'808 Kit',cat:'drums',pro:true,detail:'Authentic Roland TR-808 recordings · lower hat closed, upper hat open',tint:'255,126,148',center:67,level:1.15,space:.16,echo:.03,
+  rows:['808 Kick','808 Snare','Low Tom','Cowbell','Rim','808 Clap','Hi-Hat','Maraca'],kit:[
+  ['kick808','kick808',.64,.96,1.06,0],['snare808','snare808',.52,.94,1.08,-.04],
+  ['tom808','tom808',.46,.84,1.14,-.24],['cowbell808','cowbell808',.34,.98,1.04,.22],
+  ['rim808','rim808',.38,.95,1.08,-.14],['clap808','clap808',.42,.96,1.06,.16],
+  ['hat808','open808',.25,1,.96,.26],['maraca808','maraca808',.26,.94,1.08,-.24]]},
+ {name:'Lo-Fi Kit',cat:'drums',pro:true,detail:'Dusty vintage tape drums · lower hat closed, upper hat open',tint:'236,196,138',center:67,level:1.14,space:.24,echo:.05,
+  rows:['Vinyl Kick','Dust Snare','Lo-Fi Tom','808 Sub','Rim','Vinyl Clap','Brush Hat','Cymbal'],kit:[
+  ['kickLofi','kickLofi',.62,.94,1.05,0],['snareLofi','snareLofi',.5,.92,1.08,-.05],
+  ['rimLofi','rimLofi',.38,.92,1.06,-.2],['foleyLofi','foleyLofi',.36,.95,1.08,.22],
+  ['snapLofi','snapLofi',.34,.96,1.06,-.16],['clapLofi','clapLofi',.38,.94,1.06,.14],
+  ['hatLofi','openLofi',.24,1,.96,.24],['crackleLofi','crackleLofi',.24,.92,1.08,-.26]]},
+ {name:'Taiko',cat:'drums',pro:true,detail:'Recorded world & orchestral percussion ensemble',tint:'255,156,96',center:67,level:1.16,space:.38,echo:.07,
+  rows:['Odaiko','Shime','Rim/Ka','Tsuzumi','Hyoshigi','Bell','Chappa','Wind'],kit:[
+  ['odaiko','odaiko',.68,.88,1.04,0],['shime','shime',.54,.94,1.12,-.06],
+  ['ka','ka',.4,.94,1.1,-.24],['tsuzumi','tsuzumi',.44,.9,1.16,.24],
+  ['hyoshigi','hyoshigi',.34,.95,1.08,-.18],['rin','rin',.28,.96,1.05,.22],
+  ['chappa','chappa',.28,.92,1.06,.28],['windPerc','windPerc',.26,.94,1.08,-.28]]}
 ]
 // How a calf with nothing on it starts out.
 const plain={fx:0,amount:.5}
 // Places around the mother. On a wide screen the second number is measured from her body.
 // On a tall one it is a fraction of the open sky, above her (a) or below her (b).
 const podPlaces={
- wide:[[.085,60],[.9,205],[.53,-165],[.7,315],[.28,-160],[.205,300]],
- tall:[[.15,.16,'b'],[.82,.12,'b'],[.6,.55,'a'],[.7,.78,'b'],[.26,.4,'a'],[.23,.84,'b']]
+ wide:[[.085,60],[.9,205],[.53,-165],[.7,315],[.28,-160],[.205,300],[.82,-145],[.14,-130],[.46,285],[.62,135]],
+ tall:[[.15,.16,'b'],[.82,.12,'b'],[.6,.55,'a'],[.7,.78,'b'],[.26,.4,'a'],[.23,.84,'b'],[.84,.36,'a'],[.16,.66,'a'],[.48,.22,'b'],[.52,.9,'b']]
 }
 let pod=[],pen=[],calfSerial=0,lastTurn=null,lastPhrase=null,notice=null,hovered=null
 // The whale can loop a shared melody, and the sky holds glowing Constellation Hooks.
-const soloVoiceIds=[0,14,9,10,11,1,7,16,17,20,21,22,23]
+const soloVoiceIds=[0,14,9,10,11,1,7,16,17,20,21,22,23,2,3,4,5,6,8,12,13,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41]
 const rhythmFeels=[{name:'1/16',label:'1/16 Pocket'},{name:'1/8',label:'1/8 Flow'},{name:'Trip',label:'Triplet Cascade'},{name:'1/32',label:'1/32 Runs'}]
 const pinTint='236,158,255'
 const hookSets=[
@@ -416,47 +463,48 @@ function pickVoice(mean=67){
  const taken=staying().map(c=>c.voice)
  let voice=0,cost=Infinity
  podVoices.forEach((v,i)=>{
+  const ok=!v.kit&&(typeof canUseVoice!=='function'||canUseVoice(i))
   const k=abs(v.center-mean)+i*2
-  if(!taken.includes(i)&&!v.kit&&k<cost){cost=k;voice=i}
+  if(ok&&!taken.includes(i)&&k<cost){cost=k;voice=i}
  })
  return voice
 }
-const nextFreePlace=()=>[0,1,2,3,4,5].find(k=>!staying().some(c=>c.place===k))??-1
+const nextFreePlace=()=>Array.from({length:podLimit()},(_,k)=>k).find(k=>!staying().some(c=>c.place===k))??-1
 
 function addBlankCalf(){
- const id=++calfSerial,voice=pickVoice(67)
+ const id=++calfSerial,voice=pickVoice(67),pMax=podLimit(),hMax=penLimit()
  const c={
   id,key:'own '+id,phrase:[],answer:[],bars:2,home:0,voice,shift:0,
   octave:0,tone:.5,...plain,custom:true,focus:0,ex:0,ey:0,cursor:music?.part?.time??0,
   place:nextFreePlace(),born:now(),from:[.5,.86],hushed:false,quiet:0,leaving:null,heard:[],debut:-1,busy:0,x:0,y:0,size:.2
  }
  tuneVoice(c,voice)
- if(tally()<podMax){
+ if(tally()<pMax){
   pod.push(c)
   openCalf(c)
   change()
- }else if(pen.length<penMax){
+ }else if(pen.length<hMax){
   pen.push({id,key:c.key,phrase:[],answer:[],bars:2,home:0,voice,shift:c.shift,octave:0,tone:.5,...plain,custom:true,hushed:false})
-  announce('Active pod is full (6/6). New calf placed in your holding pen.',6)
+  announce(`Active pod is full (${pMax}/${pMax}). New calf placed in your holding pen.`,6)
   change()
  }else{
   announce('Pod and holding pen are full. Remove a calf to make room.',6)
  }
 }
 function addDrumCalf(){
- const id=++calfSerial,voice=podVoices.findIndex(v=>v.kit)
+ const id=++calfSerial,voice=podVoices.findIndex(v=>v.kit),pMax=podLimit(),hMax=penLimit()
  const c={
   id,key:'own '+id,phrase:[],answer:[],bars:1,home:0,voice,shift:0,
   octave:0,tone:.5,...plain,custom:true,focus:0,ex:0,ey:0,cursor:music?.part?.time??0,
   place:nextFreePlace(),born:now(),from:[.5,.86],hushed:false,quiet:0,leaving:null,heard:[],debut:-1,busy:0,x:0,y:0,size:.2
  }
- if(tally()<podMax){
+ if(tally()<pMax){
   pod.push(c)
   openCalf(c)
   change()
- }else if(pen.length<penMax){
+ }else if(pen.length<hMax){
   pen.push({id,key:c.key,phrase:[],answer:[],bars:1,home:0,voice,shift:0,octave:0,tone:.5,...plain,custom:true,hushed:false})
-  announce('Active pod is full (6/6). Drum calf placed in your holding pen.',6)
+  announce(`Active pod is full (${pMax}/${pMax}). Drum calf placed in your holding pen.`,6)
   change()
  }else{
   announce('Pod and holding pen are full. Remove a calf to make room.',6)
@@ -467,8 +515,8 @@ function keepPhraseCalf(){
  if(!src||!src.memory?.length)return
  const voice=soloVoiceIds[soloVoice]??pickVoice(67),bars=src.bars??barsFor(src.memory)
  const phrase=src.memory.map(n=>({...n})),answer=(src.keepsake??src.memory).map(n=>({...n}))
- const id=++calfSerial
- if(tally()<podMax){
+ const id=++calfSerial,pMax=podLimit(),hMax=penLimit()
+ if(tally()<pMax){
   if(downbeat===null)startBeat()
   let next=Math.max(music?.part?.nextBar??0,downbeat===null?0:Math.ceil((now()-downbeat+.2)/bar))
   const home=findHome(bars,barAt(next)[0]%8)
@@ -483,12 +531,12 @@ function keepPhraseCalf(){
   if(loopOn&&song&&lastPhrase&&song.key===lastPhrase.key)setLoop(false)
   announce('Calf added. Hold it or choose Edit in your pod.')
   refresh();change()
- }else if(pen.length<penMax){
+ }else if(pen.length<hMax){
   const p={id,key:'calf '+id,phrase,answer,bars,home:0,voice,shift:0,octave:0,tone:.5,...plain,custom:false,hushed:false}
   tuneVoice(p,voice)
   pen.push(p)
   if(loopOn&&song&&lastPhrase&&song.key===lastPhrase.key)setLoop(false)
-  announce('Active pod is full (6/6). Melody saved to your holding pen.',6)
+  announce(`Active pod is full (${pMax}/${pMax}). Melody saved to your holding pen.`,6)
   change()
  }else{
   announce('Pod and holding pen are full. Remove a calf to make room.',6)
@@ -496,7 +544,8 @@ function keepPhraseCalf(){
 }
 function parkCalf(c){
  if(!c||c.leaving!==null)return
- if(pen.length>=penMax){announce('Holding pen is full (12/12). Remove one to make room.',5);return}
+ const hMax=penLimit()
+ if(pen.length>=hMax){announce(`Holding pen is full (${hMax}/${hMax}). Remove one to make room.`,5);return}
  if(edit?.calf===c)closeCalf()
  const id=++calfSerial
  pen.push({
@@ -514,7 +563,8 @@ function parkCalf(c){
 function unparkCalf(id){
  const idx=pen.findIndex(p=>p.id===id)
  if(idx<0)return
- if(tally()>=podMax){announce('Active pod is full (6/6). Move a calf to the pen first.',5);return}
+ const pMax=podLimit()
+ if(tally()>=pMax){announce(`Active pod is full (${pMax}/${pMax}). Move a calf to the pen first.`,5);return}
  const p=pen.splice(idx,1)[0],place=nextFreePlace()
  let next=Math.max(music?.part?.nextBar??0,downbeat===null?0:Math.ceil((now()-downbeat+.2)/bar))
  const home=p.custom?0:findHome(p.bars,barAt(next)[0]%8)
@@ -656,10 +706,15 @@ function drawSong(c,t){
  })
  c.restore()
 }
-const calfLooks=[]
+const calfLooks=[],calfLookOrder=[]
 function calfLook(voice){
- if(calfLooks[voice])return calfLooks[voice]
- const tint=podVoices[voice].tint
+ const hit=calfLooks[voice]
+ if(hit){
+  const idx=calfLookOrder.indexOf(voice)
+  if(idx>=0){calfLookOrder.splice(idx,1);calfLookOrder.push(voice)}
+  return hit
+ }
+ const tint=podVoices[voice].tint,scale=isMobile?.44:.62
  const small=(part,s)=>{
   const k=s/part.s,c=paper(part.c.width*k,part.c.height*k)
   c.imageSmoothingQuality='high';c.drawImage(part.c,0,0,c.canvas.width,c.canvas.height)
@@ -668,10 +723,22 @@ function calfLook(voice){
    c.globalCompositeOperation='destination-in';c.drawImage(part.c,0,0,c.canvas.width,c.canvas.height)
    const own=paper(c.canvas.width,c.canvas.height);own.drawImage(c.canvas,0,0)
    c.globalCompositeOperation='lighter';c.globalAlpha=.42;c.drawImage(own.canvas,0,0)
+   dropCanvas(own.canvas)
   }
   return {...part,c:c.canvas,s}
  }
- return calfLooks[voice]={body:small(body,.62),flipper:small(flipper,.62),spark:luminousDisc(tint)}
+ calfLooks[voice]={body:small(body,scale),flipper:small(flipper,scale),spark:luminousDisc(tint)}
+ calfLookOrder.push(voice)
+ if(isMobile&&calfLookOrder.length>12){
+  const busy=new Set([edit?.calf?.voice,...pod.map(q=>q.voice),...tracks.map(q=>q.voice)])
+  const evictIdx=calfLookOrder.findIndex(v=>!busy.has(v))
+  if(evictIdx>=0){
+   const oldVoice=calfLookOrder.splice(evictIdx,1)[0],old=calfLooks[oldVoice]
+   if(old){dropCanvas(old.body?.c);dropCanvas(old.flipper?.c);dropCanvas(old.spark)}
+   calfLooks[oldVoice]=null
+  }
+ }
+ return calfLooks[voice]
 }
 function swimCalf(c,look,size,phase){
  c.save();c.scale(size,size)

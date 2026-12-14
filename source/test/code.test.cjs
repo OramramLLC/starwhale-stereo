@@ -1,7 +1,7 @@
 // node source/test/code.test.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
 const {writeCode,readCode,findCode,codeCheck,codeDigits}=new Function(`
-const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(24),moods=Array(4),places=Array(7),fxNames=Array(10)
+const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(45),moods=Array(4),places=Array(12),fxNames=Array(10)
 ${fs.readFileSync(path.join(__dirname,'../pod/code.js'),'utf8')}
 return {writeCode,readCode,findCode,codeCheck,codeDigits}`)()
 let x=11;const R=()=>(x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296,I=n=>Math.floor(R()*n)
@@ -125,3 +125,39 @@ for(let groove=0;groove<4;groove++)for(const backing of [false,true]){
  assert.equal(findCode('https://example.com/#pod-'+code),code)
 }
 console.log('ok v5 mixed backing, muted tracks, half-steps, dense drum grids and FX')
+
+// Version 6: 45 voices, 12 worlds, 6 groove choices, custom BPM & swing, up to 10 active + 24 pen calves.
+let v6MaxLen=0,v6Codes=[]
+for(let k=0;k<200;k++){
+ const slotPlaces=[0,1,2,3,4,5,6,7,8,9].sort(()=>R()-.5)
+ const mkCalf=(i,place,hushed)=>{
+  const custom=R()<.5,bars=[1,2,4][I(3)],voice=k%2?24+I(21):I(45)
+  return {custom,bars,voice,fx:I(1024),amount:I(21)/20,shift:12*(I(5)-2),octave:I(3)-1,tone:I(51)/50,hushed,place,home:I(8),key:'v6k'+i,
+   phrase:custom?tune(bars*16,1+I(bars*8),false):tune(64,1+I(20),true),answer:custom?null:tune(64,1+I(20),true)}
+ }
+ const count=k%10===0?10:1+I(10)
+ const calves=Array.from({length:count},(_,i)=>mkCalf(i,slotPlaces[i],R()<.25))
+ const penCount=k%10===0?24:I(25)
+ const pen=Array.from({length:penCount},(_,i)=>mkCalf(i,0,false))
+ const tracks=R()<.5?[15,42,44].map((v,slot)=>({...part(v,run.slice(0,16),slot),slot,hushed:slot===1})):[]
+ const t=calves.findIndex(c=>!c.custom),notes=tune(64,1+I(10),true)
+ const song=t>=0?{key:'v6k'+t,bars:[1,2,4][I(3)],home:I(8),notes,spots:notes.map(()=>[I(128)/127,I(128)/127])}:null
+ const world={root:I(12),mood:I(4),place:7+I(5),groove:[0,1,2,3,4,5][I(6)],backing:R()<.8,
+  ...(R()<.7?{bpm:60+I(121)}:{}),...(R()<.7?{swing:I(21)/20}:{})}
+ const code=writeCode({calves,pen,tracks,song,loop:R()<.5,world}),back=readCode(code)
+ assert(back,'v6 code reads back')
+ assert.deepStrictEqual(back.calves,calves.map(({key,...c})=>c))
+ assert.deepStrictEqual(back.pen,pen.map(({key,...c})=>c))
+ assert.deepStrictEqual(back.tracks,tracks)
+ assert.deepStrictEqual(back.world,world)
+ if(song){const {key,...s}=song;assert.deepStrictEqual(back.song,{twin:t,...s})}
+ assert.equal(findCode('https://example.com/#pod-'+code),code)
+ v6MaxLen=Math.max(v6MaxLen,code.length);v6Codes.push(code)
+}
+let v6Caught=0
+for(const c of v6Codes){
+ const i=I(c.length),bad=c.slice(0,i)+codeDigits[(codeDigits.indexOf(c[i])+1+I(61))%62]+c.slice(i+1)
+ if(readCode(bad)===null)v6Caught++
+ assert.equal(readCode(c.slice(0,-1-I(5))),null)
+}
+console.log('ok',v6Codes.length,'v6 pro pods. Longest',v6MaxLen+'. Typos caught',v6Caught+'/'+v6Codes.length)

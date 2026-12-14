@@ -1,10 +1,18 @@
 // node source/test/instruments.test.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync(path.join(__dirname,'../pod',file),'utf8')
-const voices=new Function('ice','seafoam',read('pod.js').split('// How a calf')[0]+'\nreturn podVoices')()
-assert.deepEqual(voices.slice(15).map(v=>v.name),['Drums','Piano','Vibes','Reef','Electro','Wobble','Growl','Laser','Surge'])
+const {voiceCategories,podVoices:voices}=new Function('ice','seafoam',read('pod.js').split('// How a calf')[0]+'\nreturn {voiceCategories,podVoices}')()
+assert.equal(voices.length,45,'expected 45 total voices')
+assert.deepEqual(voices.slice(15,24).map(v=>v.name),['Drums','Piano','Vibes','Reef','Electro','Wobble','Growl','Laser','Surge'])
+assert.deepEqual(voices.slice(24).map(v=>v.name),['Rhodes','Celesta','Steelpan','Clavinet','Cello','Pizzicato','Koto','Sitar','Trumpet','Sax','Panflute','Chiptune','DreamPad','Pluck','GlassBell','Sub 808','Acid 303','Reese','808 Kit','Lo-Fi Kit','Taiko'])
+const catIds=new Set(voiceCategories.map(c=>c.id))
+voices.forEach((v,i)=>{
+ assert(catIds.has(v.cat),`voice ${v.name} has valid category ${v.cat}`)
+ assert.equal(!!v.pro,i>=24,`voice ${v.name} pro flag`)
+ if(v.kit)assert.equal(v.kit.length,8,`kit ${v.name} has 8 rows`)
+})
 const packed=require('../sounds/pack.cjs')()
-const index=require('../sounds/index.json')
+const index={...require('../sounds/index.json'),...require('../sounds/pro-index.json')}
 const {instruments,hatPedal}=new Function('packed',`
 const {abs}=Math
 ${read('instruments.js').replace('/* VCSL */{}','packed')}
@@ -18,7 +26,9 @@ const ac={createBuffer(n,len,rate){
 }}
 const kit=instruments(ac)
 assert.equal(decoded,0)
-for(const v of voices.filter(v=>v.kit&&!v.electronic)){
+const nonElecKits=voices.filter(v=>v.kit&&!v.electronic)
+assert.deepEqual(nonElecKits.map(v=>v.name),['Drums','Reef','808 Kit','Lo-Fi Kit','Taiko'])
+for(const v of nonElecKits){
  assert.equal(v.kit.length,8)
  for(const [low,high] of v.kit)for(const hit of [low,high])assert(packed[hit],hit)
 }
@@ -40,6 +50,11 @@ assert.equal(kit.strike('snare',b),first)
 assert.equal(kit.strike('snare',a),first)
 assert.equal(kit.pitched('piano',64.7).base,64)
 assert.equal(kit.pitched('vibes',66).base,67)
+assert.equal(Math.round(kit.pitched('cello',50).base),50)
+assert.equal(Math.round(kit.pitched('sax',60).base),60)
+assert.equal(Math.round(kit.pitched('koto',61).base),61)
+assert.equal(Math.round(kit.pitched('rhodes',60).base),60)
+assert.equal(Math.round(kit.pitched('steelpan',65).base),65)
 assert.equal(decoded,count,'cached samples')
 const calls=[],player={},other={}
 const source={stop:t=>calls.push(t)},gain={gain:{setTargetAtTime:(...args)=>calls.push(args)}}

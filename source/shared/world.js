@@ -1,6 +1,9 @@
 'use strict'
 function nightSea(surface, options={}){
 const PI = Math.PI, TAU=2*PI, {sin,cos,abs,sqrt,floor,min,max,pow,exp,atan2,hypot}=Math
+const isMobile=typeof matchMedia==='function'&&(matchMedia('(pointer:coarse)').matches||(typeof globalThis!=='undefined'&&globalThis.screen&&min(globalThis.screen.width||9999,globalThis.screen.height||9999)<=820))
+const paintScale=isMobile?.55:1
+const dropCanvas=cv=>{if(cv){cv.width=0;cv.height=0}}
 const mix=(a,b,t)=>a+(b-a)*t, clamp=(n,a=0,b=1)=>min(b,max(a,n))
 function smooth(a,b,v){let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
 function seed(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
@@ -11,10 +14,24 @@ function stops(g,a){a.forEach((c,i)=>Array.isArray(c)?g.addColorStop(...c):g.add
 const linear=(c,x,y,X,Y,...colors)=>stops(c.createLinearGradient(x,y,X,Y),colors)
 const rgb=(c,a)=>'rgba('+c+','+clamp(a)+')'
 function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+const haloSprites=new Map()
+function haloSprite(color){
+ let cv=haloSprites.get(color)
+ if(cv)return cv
+ const size=96,r=size/2,g=paper(size,size)
+ g.fillStyle=stops(g.createRadialGradient(r,r,0,r,r,r),[rgb(color,1),[.2,rgb(color,.59)],[.48,rgb(color,.23)],rgb(color,0)])
+ g.fillRect(0,0,size,size)
+ cv=g.canvas
+ haloSprites.set(color,cv)
+ if(haloSprites.size>40){const old=haloSprites.keys().next().value;dropCanvas(haloSprites.get(old));haloSprites.delete(old)}
+ return cv
+}
 function halo(c,x,y,r,color,a,ry=r){
- c.save();c.translate(x,y);c.scale(1,ry/r)
- let g=stops(c.createRadialGradient(0,0,0,0,0,r),[rgb(color,a),[.2,rgb(color,a*.59)],[.48,rgb(color,a*.23)],rgb(color,0)])
- c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(r)||r<=.1||!Number.isFinite(ry)||ry<=.1||!Number.isFinite(a)||a<=.001)return
+ const prev=c.globalAlpha
+ c.globalAlpha=prev*clamp(a)
+ c.drawImage(haloSprite(color),x-r,y-ry,r*2,ry*2)
+ c.globalAlpha=prev
 }
 function stroke(c,p,color,w){c.lineWidth=w;c.strokeStyle=color;c.stroke(p)}
 function mark(c,p,f,s,w=1){if(typeof p==='string')p=new Path2D(p);if(f){c.fillStyle=f;c.fill(p)}if(s)stroke(c,p,s,w);return p}
@@ -51,11 +68,12 @@ const shimmers=[]
 let moonArt=null
 function* moonFace(){
  if(moonArt)return moonArt
- let moon=paper(550,550),mp=moon.createImageData(550,550),md=mp.data,n=0
- for(let j=0;j<550;j++){
+ const n0=isMobile?280:550,half=n0/2
+ let moon=paper(n0,n0),mp=moon.createImageData(n0,n0),md=mp.data,n=0
+ for(let j=0;j<n0;j++){
   if(j%9===8)yield
-  for(let i=0;i<550;i++){
-   let x=i/275-1,y=j/275-1,r=sqrt(x*x+y*y)
+  for(let i=0;i<n0;i++){
+   let x=i/half-1,y=j/half-1,r=sqrt(x*x+y*y)
    if(r>1){n+=4;continue}
    let m=fract(x*4,y*4,7),f=fract(x*8+2*m,y*7+m,6)
    let q=clamp(.32+y*.27+x*.22+(m+f*.66)*.63+(rand()-.5)*.089)

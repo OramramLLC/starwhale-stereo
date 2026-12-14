@@ -27,7 +27,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Build Starwhale Stereo bundles
         run: node source/build.cjs
@@ -37,6 +37,7 @@ jobs:
           node source/test/code.test.cjs
           node source/test/answer.test.cjs
           node source/test/instruments.test.cjs
+          node source/test/expansion.test.cjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

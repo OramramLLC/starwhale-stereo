@@ -1,18 +1,21 @@
-// The backing shares the pod's bar clock. Each place has three arrangements,
-// followed by a player-written rhythm section with three independent parts.
+// The backing shares the pod's bar clock. Each place has five arrangements
+// (three core + two Pro), followed by a player-written rhythm section with three parts.
 const ownMix=3
+const grooveOrder=[0,1,2,4,5,3]
 let grooveChoice=0,backingOn=true,tracks=[]
 const useTracks=()=>grooveChoice===ownMix&&backingOn
 const hasTracks=()=>useTracks()&&tracks.some(c=>!c.hushed&&c.phrase.length)
 const trackDefaults=[15,8,7]
 function configureBacking(choice,on){
- grooveChoice=Number.isInteger(choice)&&choice>=0&&choice<=ownMix?choice:0
+ grooveChoice=Number.isInteger(choice)&&choice>=0&&choice<=5?choice:0
  backingOn=on!==false
  music?.part?.mixBacking()
 }
 function selectBacking(choice,on=true){
+ if(on!==false&&choice!==grooveChoice&&typeof canUseGroove==='function'&&!canUseGroove(wanted,choice))return false
  configureBacking(choice,on)
  change()
+ return true
 }
 function editTrack(slot){
  if(draft||!Number.isInteger(slot)||slot<0||slot>=3)return

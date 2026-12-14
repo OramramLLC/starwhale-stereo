@@ -8,7 +8,7 @@ const isKit=c=>!!podVoices[c?.voice]?.kit
 const rowName=(c,p)=>podVoices[c.voice].rows?.[floor(p/2)]??tuning.names[p%5]
 function strokeName(c,p){
  const v=podVoices[c.voice]
- if(v.kit?.[floor(p/2)][1]==='open')return p%2?'Open hat':'Closed hat'
+ if(v.kit?.[floor(p/2)][1]?.startsWith('open'))return p%2?'Open hat':'Closed hat'
  return rowName(c,p)
 }
 const steps=c=>c.bars*16,snap=c=>edit?.calf===c?edit.grid:(c.bars===1?1:2)
@@ -50,7 +50,11 @@ const drumPresets=[
  {name:'Trap 32nd',notes:[[0,0],[0,12],[2,12],[3,12],[3.5,12],[4,12],[6,0],[6,12],[7,12],[7.5,12],[8,3],[8,11],[8,12],[10,0],[10,12],[11,12],[11.5,12],[12,12],[13,12],[13.5,12],[14,0],[14,12],[14.5,12],[15,12],[15.5,13]]},
  {name:'4-Floor',notes:[[0,0],[0,12],[2,13],[2,14],[4,0],[4,2],[4,10],[4,12],[6,13],[6,14],[8,0],[8,12],[10,13],[10,14],[12,0],[12,2],[12,10],[12,12],[14,13],[14,14],[15,4]]},
  {name:'Breakbeat',notes:[[0,0],[0,12],[2,0],[2,12],[4,3],[4,12],[6,12],[7,2],[8,12],[9,3],[10,0],[10,13],[12,3],[12,10],[14,5],[14,12],[15,2],[15.5,12]]},
- {name:'Tidepool',notes:[[0,0],[0,12],[1,14],[2,6],[3,8],[4,2],[4,12],[5,15],[6,0],[6,7],[7.5,2],[8,12],[9,1],[9,8],[10,6],[11,14],[12,2],[12,13],[13,7],[14,5],[14,12],[15,4],[15.5,7]]}
+ {name:'Tidepool',notes:[[0,0],[0,12],[1,14],[2,6],[3,8],[4,2],[4,12],[5,15],[6,0],[6,7],[7.5,2],[8,12],[9,1],[9,8],[10,6],[11,14],[12,2],[12,13],[13,7],[14,5],[14,12],[15,4],[15.5,7]]},
+ {name:'808 Bounce',notes:[[0,0],[0,12],[2,12],[3,0],[4,10],[4,12],[6,12],[7,6],[8,0],[8,12],[9.5,0],[10,12],[11,14],[12,10],[12,12],[14,0],[14,12],[15,7],[15.5,12]]},
+ {name:'Lo-Fi Swing',notes:[[0,0],[0,14],[2,12],[4,2],[4,12],[6,14],[7,8],[8,0],[9,12],[10,0],[10,14],[12,2],[12,12],[14,13],[15,9]]},
+ {name:'DnB Amen',notes:[[0,0],[0,12],[2,0],[2,12],[4,3],[4,12],[6,12],[7,2],[8,12],[9,2],[10,0],[10,12],[11,0],[12,3],[12,12],[14,13],[14.5,12],[15,2],[15.5,12]]},
+ {name:'Afro 12/8',notes:[[0,0],[0,8],[0,14],[2,6],[3,8],[4,4],[4,14],[6,0],[6,7],[8,8],[8,12],[10,6],[10,14],[11,8],[12,2],[12,10],[14,7],[14,14],[15,6]]}
 ]
 function refresh(){if(here&&(paused||reduced))render(now())}
 function openCalf(c){
@@ -183,7 +187,7 @@ function starAt(ev){
 function studioPress(ev){
  const c=edit.calf,[x,y]=studioPoint(ev),hit=starAt(ev)
  if(y>stage[1]+.04||y<stage[0]-.05)return
- surface.setPointerCapture(ev.pointerId)
+ try{surface.setPointerCapture(ev.pointerId)}catch{}
  remember();edit.cursor=null
  edit.act={id:ev.pointerId,x:ev.clientX,y:ev.clientY,hit,base:hit?c.phrase.filter(n=>n!==hit):null,moved:false,last:[x,y],p:hit?.p??null}
  if(!hit){const at=cellAt(c,x,y);edit.act.p=at.p;place([at]);preview(at.p)}
@@ -293,7 +297,7 @@ function drawPage(c,t){
  for(let p=0;p<16;p++){
   const kit=isKit(q),[,y]=screen(0,gridY(p)),home=kit?p%2===0:p%5===0
   line(c,x0,y,x1,y,rgb(home?tone:ice,home?.34:.11),home?1.3:.9)
-  const hats=kit&&podVoices[q.voice].kit[floor(p/2)][1]==='open'&&(y1-y0)>300*px&&surface.clientWidth>760
+  const hats=kit&&podVoices[q.voice].kit[floor(p/2)][1]?.startsWith('open')&&(y1-y0)>300*px&&surface.clientWidth>760
   if(!hats&&(small||kit)&&!home)continue
   c.font=(home?'600 ':'')+(home?13:12)*px+'px "Segoe UI",Arial,sans-serif'
   if(kit)c.font=(small?10:11.5)*px+'px "Segoe UI",Arial,sans-serif'

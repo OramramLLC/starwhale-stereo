@@ -62,7 +62,7 @@ function inlay(c){
 // The body is parameterized from dorsal line to belly. All its markings share the swimming skeleton.
 function skin(){
  rand=seed(718)
- const s=1.62,ox=12,oy=78
+ const s=isMobile?1.05:1.62,ox=12,oy=78
  const c=paper(1036*s,334*s);c.scale(s,s);c.translate(ox,oy)
  const path=new Path2D(hideShape);mark(c,path,'#122634')
  const w=c.canvas.width,h=c.canvas.height,pic=c.getImageData(0,0,w,h),d=pic.data
@@ -159,7 +159,7 @@ function skin(){
 }
 function feather(tail=false){
  rand=seed(tail?543:779)
- let s=1.6,x0=tail?863:-42,y0=tail?-203:-43
+ let s=isMobile?1.05:1.6,x0=tail?863:-42,y0=tail?-203:-43
  let c=paper(425*s,300*s)
  c.scale(s,s);c.translate(-x0,-y0)
  let path=new Path2D(tail?flukeShape:finShape)
@@ -216,7 +216,7 @@ const flipper=feather()
 function skeleton(){
  let body=skin(),tail=feather(true),ox=12,oy=203,s=body.s,c=paper(1246*s,437*s)
  c.scale(s,s);c.translate(ox,oy)
- for(let part of [tail,body])c.drawImage(part.c,part.x0??-part.ox,part.y0??-part.oy,part.c.width/part.s,part.c.height/part.s)
+ for(let part of [tail,body]){c.drawImage(part.c,part.x0??-part.ox,part.y0??-part.oy,part.c.width/part.s,part.c.height/part.s);dropCanvas(part.c)}
  return {c:c.canvas,s,ox,oy}
 }
 const body=skeleton()

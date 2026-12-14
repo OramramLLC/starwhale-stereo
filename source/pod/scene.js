@@ -74,15 +74,16 @@ function route(c,s,t){
    else if(s===draft&&held!==null)line(c,x,y,...screen(aimX*.5+.5,aimY*.5+.5),rgb(lemon,.6),1.5)
   }
   if(pulse>.035){
-   let r=16+64*(1-pulse)
+   let r=16+64*(1-pulse),stepA=isMobile?7.46:3.73,rays=isMobile?8:16
    ring(c,x,y,r,rgb(tint,.8*pulse),1.6)
-   for(let j=0;j<16;j++){
-    let f=j*3.73+i,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
+   for(let j=0;j<rays;j++){
+    let f=j*stepA+i,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
     line(c,x+w*cos(f),y+w*sin(f),x+(w+l)*cos(f),y+(w+l)*sin(f),rgb(tint,pulse),1.8)
    }
   }
+  const multi=typeof strokes!=='undefined'&&strokes.size>1?1/sqrt(strokes.size):1
   c.globalAlpha=u*.92
-  halo(c,x,y,42+pulse*65,tint,.57)
+  halo(c,x,y,42+pulse*65,tint,.57*multi)
   sparkle(c,x,y,10+13*pulse,k);dot(c,x,y,3.8,'#fff9de')
   if(sing&&s.stop-t<1.87){
    let v=smooth(s.stop-1.87,s.stop+.55,t),[cx,cy]=screen(s.cx,s.cy)
@@ -110,10 +111,10 @@ function reply(c,s,t){
   before=[x,y]
   if(dt<0){sparkle(c,x,y,9,1);break}
   if(pulse>.035){
-   const r=16+(p.kept?58:84)*(1-pulse)
+   const r=16+(p.kept?58:84)*(1-pulse),stepA=isMobile?7.46:3.73,rays=isMobile?8:16
    ring(c,x,y,r,rgb(tint,.8*pulse),1.6)
-   for(let j=0;j<16;j++){
-    const f=j*3.73+i,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
+   for(let j=0;j<rays;j++){
+    const f=j*stepA+i,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
     line(c,x+w*cos(f),y+w*sin(f),x+(w+l)*cos(f),y+(w+l)*sin(f),rgb(tint,pulse),1.8)
    }
   }
@@ -255,18 +256,19 @@ function drawOrbitComet(c,t){
 function drawLiveAura(c,t){
  if(livePlay.glow<=.02&&!livePlay.pointers.size)return
  const g=max(livePlay.glow,livePlay.pointers.size?.92:0)
+ const multi=livePlay.pointers.size>1?1/sqrt(livePlay.pointers.size):1
  const tint=podVoices[soloVoiceIds[soloVoice]].tint
  c.save();c.globalCompositeOperation='lighter'
  const paintOne=(nx,ny,spd,wig,harm)=>{
   const [x,y]=screen(nx,ny),e=max(spd,wig)
   c.globalAlpha=g*(.7+.3*sin(t*7))
-  halo(c,x,y,88+56*e,tint,.48*g)
+  halo(c,x,y,88+56*e,tint,.48*g*multi)
   sparkle(c,x,y,14+10*e+4*wig*sin(t*22),1)
-  ring(c,x,y,22+28*e+8*sin(t*9),rgb(tint,.65*g),1.6)
+  ring(c,x,y,22+28*e+8*sin(t*9),rgb(tint,.65*g*multi),1.6)
   if(harm){
    const [hx,hy]=screen(nx,max(.04,ny-.095))
-   line(c,x,y,hx,hy,rgb(seafoam,.45*g),1.4)
-   halo(c,hx,hy,52,seafoam,.35*g)
+   line(c,x,y,hx,hy,rgb(seafoam,.45*g*multi),1.4)
+   halo(c,hx,hy,52,seafoam,.35*g*multi)
    sparkle(c,hx,hy,10+6*e,2)
   }
  }
@@ -345,7 +347,7 @@ function mother(c,t,a){
  const glowA=clamp(a+max(livePlay.glow,livePlay.energy*.8)*.65)
  c.save();c.globalCompositeOperation='lighter'
  // Fine particles stream behind the animal, flowing away from the beating tail.
- for(let j=0;j<178;j++){
+ for(let j=0,tailCount=isMobile?72:178;j<tailCount;j++){
   let v=(j*.2787+t*.087)%1,aa=.14+v*5+j*.83
   let ox=x+z*(206+1113*v),oy=y+z*(138+sin(v*6.4+t*.73)*64+(65+112*v)*cos(j*15.625)-86*v)
   let sz=(1.3+sin(aa+t))*min(1,3*(1-v))
@@ -378,18 +380,27 @@ function noteRipples(c,t){
   }
   sparkle(c,x,y,9*alpha,tint===gold?2:1)
  }
+ let ripples=0
  for(const s of trails){
   if(t<s.born||t>s.stop+1.85)continue
   for(const p of s.points){
+   if(isMobile&&++ripples>40)break
    drop(p,p.time,gold)
    if(p.begin!=null)drop(p,p.begin,ice)
   }
-  if(s.reply)for(const p of s.reply)drop(p,p.begin,p.kept?ice:seafoam)
+  if(s.reply)for(const p of s.reply){
+   if(isMobile&&++ripples>40)break
+   drop(p,p.begin,p.kept?ice:seafoam)
+  }
  }
  c.restore()
 }
 function render(t){
- current=t;tendCrossing();frame();queue(t);tendPod(t)
+ current=t;tendCrossing()
+ const c=ctx
+ c.setTransform(1,0,0,1,0,0)
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;c.shadowBlur=0;c.setLineDash?.([])
+ frame();queue(t);tendPod(t)
  let step=reduced?0:t
  px+=((reduced?0:aimX)-px)*.044;py+=((reduced?0:aimY)-py)*.05
  livePlay.glow+=((livePlay.active?1:0)-livePlay.glow)*(reduced||paused?1:livePlay.active?.16:.05)
@@ -403,32 +414,37 @@ function render(t){
   }
  }
  respond=songForce*clamp(exp(-max(0,t-echoAt)*2.74)*smooth(-.06,.1,t-echoAt))
- const c=ctx
- drawSky(c,step)
- const worldEnergy=max(livePlay.glow,livePlay.energy*.8)
- let glimmer=worldEnergy*(.45+.55*max(livePlay.speed,livePlay.wiggle))
- for(let s of trails)if(t>s.born)glimmer+=smooth(s.born,s.born+4.1,t)*(s===draft?1:1-smooth(s.stop+(s.reply?3:.15),s.stop+(s.reply?9:1.8),t))
- aurora(c,step,clamp(.87*glimmer))
- let face=mother(c,step,respond)
- if(t-echoAt<1.5&&t>=echoAt){
-  let r=(t-echoAt)/1.5
-  c.save();c.globalCompositeOperation='lighter'
-  for(let j=0;j<3;j++)ring(c,...face,16+(161+echoNote*3)*r+j*8,rgb(lemon,.48*songForce*(1-r)**3),1.43)
+ c.save()
+ try{
+  drawSky(c,step)
+  const worldEnergy=max(livePlay.glow,livePlay.energy*.8)
+  let glimmer=worldEnergy*(.45+.55*max(livePlay.speed,livePlay.wiggle))
+  for(let s of trails)if(t>s.born)glimmer+=smooth(s.born,s.born+4.1,t)*(s===draft?1:1-smooth(s.stop+(s.reply?3:.15),s.stop+(s.reply?9:1.8),t))
+  aurora(c,step,clamp(.87*glimmer))
+  let face=mother(c,step,respond)
+  if(t-echoAt<1.5&&t>=echoAt){
+   let r=(t-echoAt)/1.5
+   c.save();c.globalCompositeOperation='lighter'
+   for(let j=0;j<3;j++)ring(c,...face,16+(161+echoNote*3)*r+j*8,rgb(lemon,.48*songForce*(1-r)**3),1.43)
+   c.restore()
+  }
+  drawShore(c,step)
+  drawPod(c,t,step)
+  drawWater(c,step)
+  noteRipples(c,t)
+  drawBoat(c,step,respond);drawFront(c,step);drift(c,step);beatLights(c,t)
+  drawConstellationHooks(c,t)
+  drawOrbitComet(c,t)
+  drawSong(c,t)
+  for(let s of trails)route(c,s,t)
+  drawLiveAura(c,step)
+  drawHold(c)
+  drawStudio(c,t,step)
+  drawWatermark(c)
+ }finally{
   c.restore()
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;c.shadowBlur=0;c.setLineDash?.([])
  }
- drawShore(c,step)
- drawPod(c,t,step)
- drawWater(c,step)
- noteRipples(c,t)
- drawBoat(c,step,respond);drawFront(c,step);drift(c,step);beatLights(c,t)
- drawConstellationHooks(c,t)
- drawOrbitComet(c,t)
- drawSong(c,t)
- for(let s of trails)route(c,s,t)
- drawLiveAura(c,step)
- drawHold(c)
- drawStudio(c,t,step)
- drawWatermark(c)
 }
 function pos(ev){
  const r=surface.getBoundingClientRect()

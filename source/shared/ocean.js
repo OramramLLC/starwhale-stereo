@@ -1,13 +1,18 @@
 // World coordinates keep the horizon anchored across aspect ratios.
 let W=1600,H=1000,X=0,Y=0,S=1,D=253,scaleY=1,boatX=0,boatY=0
-let ripple=paper(1024,512),shade
+const rippleW=isMobile?512:1024,rippleH=isMobile?256:512
+let ripple=paper(rippleW,rippleH),shade
 function frame(){
  const f=surface.getBoundingClientRect()
  if(f.width<1||f.height<1)return
  let width=max(f.width,1),height=max(f.height,1)
- let s=min(2.5,max(devicePixelRatio,1520/width),2410/width,2048/height,sqrt(3500000/(width*height)))
+ const maxPix=isMobile?1150000:3500000
+ let s=isMobile?min(1.85,max(1,devicePixelRatio),sqrt(maxPix/(width*height))):min(2.5,max(devicePixelRatio,1520/width),2410/width,2048/height,sqrt(maxPix/(width*height)))
  let tw=Math.round(s*width),th=Math.round(s*height)
- if(surface.width!==tw||surface.height!==th){surface.width=tw;surface.height=th}
+ const touching=typeof strokes!=='undefined'&&strokes.size>0
+ if(touching&&surface.width>0&&surface.height>0&&abs(tw-surface.width)<surface.width*.2&&abs(th-surface.height)<surface.height*.2){
+  tw=surface.width;th=surface.height
+ }else if(surface.width!==tw||surface.height!==th){surface.width=tw;surface.height=th}
  const ar=tw/th
  W=clamp(1560*pow(ar/1.56,.46),900,2410)
  H=clamp(W/ar,914,1480)
@@ -32,7 +37,8 @@ function luminousDisc(col){
 }
 const sprites=[luminousDisc(lemon),luminousDisc(ice),luminousDisc(gold)]
 function curtain(warm){
- const c=paper(1420,500)
+ const cw=isMobile?710:1420,ch=isMobile?250:500,c=paper(cw,ch)
+ if(isMobile)c.scale(.5,.5)
  for(let i=0;i<1420;i++){
   let k=i/1420,q=11*k+warm*6.2,u=sin(q+.56*sin(2*q))+.38*sin(2.29*q+.1)
   let y=360+u*55+37*sin(3.86*q)+15*sin(q*8+.9)
@@ -65,7 +71,7 @@ function aurora(c,t,a){
  if(coming||here.place.veiled){c.restore();return}
  c.beginPath();c.arc(mx,my,mr,0,TAU);c.clip()
  c.globalAlpha=.81
- c.drawImage(here.sky,left,top)
+ c.drawImage(here.sky,left,top,sw,sh)
  c.restore()
 }
 function sparkle(c,x,y,r,n=0){if(r>.1)c.drawImage(sprites[n],x-r*2.6,y-r*2.6,r*5.2,r*5.2)}
@@ -81,23 +87,24 @@ function seaSurface(c,t){
  const foam=water.foam.map(Math.round)+'',{distant}=nearest()
  const h=Math.round((sea-Y)*scaleY),w=surface.width
  // Sample the complete sky including moving flukes before reflecting it into short wavelets.
- ripple.drawImage(surface,0,0,w,h,0,0,1024,512)
+ if(w>0&&h>0)ripple.drawImage(surface,0,0,w,h,0,0,rippleW,rippleH)
  c.fillStyle=`rgb(${water.base})`;c.fillRect(X,sea-1,W,D+4)
  c.save();c.globalAlpha=water.mirror;c.imageSmoothingEnabled=true
- const n=Math.ceil(D*min(scaleY,1.4))
+ const n=isMobile?min(92,Math.ceil(D*.55)):Math.ceil(D*min(scaleY,1.4))
  for(let i=0;i<=n;i++){
   let v=i/n,u=v*D,y=u+sea,k=.5+v*2.8
   let phase=u*1.21-t*2.7+4*sin(.21*u+t)+2.8*cos(u*.094-t*1.62)
   let a=sin(phase)*.7+.3*cos(u*2.27+t*1.58)
   let offset=k*7*(a+.47*cos(u*.89+t*1.26))
-  let yd=510-v*464+18*k*(a+.5*sin(u*.18+t*1.8))
-  c.drawImage(ripple.canvas,0,clamp(yd,0,510),1024,2,X-42+offset,y-1,W+84,D/n+1.44)
+  let yd=(rippleH-2)-v*(rippleH-48)+18*k*(a+.5*sin(u*.18+t*1.8))*(rippleH/512)
+  c.drawImage(ripple.canvas,0,clamp(yd,0,rippleH-2),rippleW,2,X-42+offset,y-1,W+84,D/n+1.44)
  }
  c.restore()
  c.fillStyle=shade;c.fillRect(X,sea-1,W,D+1)
  halo(c,mx,sea+6,345,water.glow.map(Math.round)+'',.45,67)
  c.globalCompositeOperation='lighter'
- for(let [x,v,p,z,l,a] of shimmers){
+ for(let i=0,stepIdx=isMobile?2:1;i<shimmers.length;i+=stepIdx){
+  const [x,v,p,z,l,a]=shimmers[i]
   if(x<X-72||x>X+W+25)continue
   let y=v*D+sea,z1=sin(p+t*z),z2=cos(p*2.63+t*1.41)
   let cl=(abs(x-mx)<70+v*124&&z2<.48)?lemon:foam
@@ -187,7 +194,8 @@ function sailing(c,t,a,vessel=ship,shown=1){
 }
 function drift(c,t){
  c.globalCompositeOperation='lighter'
- for(let [u,v,a,b,z] of grain){
+ for(let i=0,stepIdx=isMobile?2:1;i<grain.length;i+=stepIdx){
+  const [u,v,a,b,z]=grain[i]
   let x=X+W*((u+t*.004*b)%1),y=Y+H*((v+1-(t*.012*z)%1)%1)+18*cos(a+t*b*.62)
   let f=clamp(.4+.58*sin(t*b+a))
   if(b>1.31){c.globalAlpha=f;sparkle(c,x,y,z*8.1,u>.5?2:1);c.globalAlpha=1}

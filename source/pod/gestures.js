@@ -18,6 +18,7 @@ function haptic(kind='normal'){
  if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return
  try{navigator.vibrate(kind==='bloom'?[10,24,10]:kind==='anchor'?16:kind==='comet'?[8,18,6]:8)}catch{}
 }
+const capPointer=id=>{try{surface.setPointerCapture(id)}catch{}}
 function press(ev){
  if(ev.button!==0&&ev.button!==2)return
  if(ev.pointerType!=='touch'&&ev.isPrimary===false)return
@@ -31,7 +32,7 @@ function press(ev){
  const hitStar=findHookStar(px,py,now(),hitRadius)
  const calf=strokes.size||draft||ev.button===2||hitStar?null:calfAt(ev.clientX,ev.clientY)
  if(calf){
-  surface.setPointerCapture(ev.pointerId)
+  capPointer(ev.pointerId)
   touch={calf,id:ev.pointerId,x:ev.clientX,y:ev.clientY,pointerType:ev.pointerType,began:performance.now(),opened:false,timer:setTimeout(()=>{
    const tState=touch
    if(tState?.calf){
@@ -67,9 +68,9 @@ function startStroke(ev){
  if(keyboard)close(now())
  startBeat()
  const t=now(),[x,y]=pos(ev),hitRadius=ev.pointerType==='touch'?touchHitRadius():42,star=findHookStar(x,y,t,hitRadius)
- if(ev.button===2){
+  if(ev.button===2){
   if(strokes.size)return
-  surface.setPointerCapture(ev.pointerId)
+  capPointer(ev.pointerId)
   const pitch=star?star.deg:nearestChordDegree(y,currentBarIdx(t))
   const g={id:ev.pointerId,pointerType:ev.pointerType,trail:null,x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,px:x,py:y,lt:performance.now(),vx:0,vy:0,wiggle:0,speed:.5,drawn:true,first:0,pitch,rightChord:true,began:t,lastHookIdx:star?.hookIdx??-1}
   strokes.set(ev.pointerId,g);syncPrimaryStroke()
@@ -81,7 +82,7 @@ function startStroke(ev){
  if(isFirst){sessionPoints=[];if(!draft)begin(t)}
  const trail=isFirst?draft:createTrail(t)
  if(!trail||trail.points.length>=maxNotes)return
- surface.setPointerCapture(ev.pointerId)
+ capPointer(ev.pointerId)
  const sx=star?star.x:x,sy=star?star.y:y,nowMs=performance.now()
  const firstIdx=trail.points.length
  const res=triggerSoloStar({x:sx,y:sy,slot:star?star.slot:null,vel:.92,starUid:star?.uid??null,tint:star?.tint??null,kind:star?.kind??'normal',tNow:t,hold:true,touchHaptic:ev.pointerType==='touch',pointerKey:ev.pointerId,trail})
@@ -109,7 +110,7 @@ function move(ev){
   if(hypot(ev.clientX-touch.x,ev.clientY-touch.y)<(ev.pointerType==='touch'?12:8))return
   const {x,y}=touch
   letGo()
-  startStroke({pointerId:ev.pointerId,clientX:x,clientY:y,button:0,pointerType:ev.pointerType})
+  startStroke({pointerId:ev.pointerId,clientX:x,clientY:y,button:0,pointerType:ev.pointerType,preventDefault(){}})
  }
  const p=pos(ev),g=strokes.get(ev.pointerId)
  if(!g){
@@ -242,10 +243,16 @@ for(const evt of ['pointerup','lostpointercapture','pointercancel'])surface.addE
 window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 function reconcileTouches(e){
- if(e.touches?.length)return
- for(const [id,g] of [...strokes])if(g.pointerType==='touch')release({pointerId:id,type:e.type==='touchcancel'?'pointercancel':'pointerup'})
- if(touch?.pointerType==='touch'){letGo();change()}
+ const nowMs=performance.now()
+ if(!e.touches?.length){
+  for(const [id,g] of [...strokes])if(g.pointerType==='touch')release({pointerId:id,type:e.type==='touchcancel'?'pointercancel':'pointerup'})
+  if(touch?.pointerType==='touch'){letGo();change()}
+  return
+ }
+ for(const [id,g] of [...strokes])if(g.pointerType==='touch'&&nowMs-g.lt>12000)release({pointerId:id,type:'pointercancel'})
 }
+for(const tEvt of ['touchstart','touchmove'])surface.addEventListener(tEvt,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+for(const gEvt of ['gesturestart','gesturechange','gestureend'])surface.addEventListener(gEvt,e=>e.preventDefault(),{passive:false})
 window.addEventListener('touchend',reconcileTouches,{passive:true})
 window.addEventListener('touchcancel',reconcileTouches,{passive:true})
 surface.addEventListener('pointerleave',()=>{
@@ -329,5 +336,5 @@ function tick(stamp){
    let currentStatus=status()+'|'+hint()
    if(currentStatus!==lastStatus){lastStatus=currentStatus;change()}
   }
- }catch{}
+ }catch{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
 }

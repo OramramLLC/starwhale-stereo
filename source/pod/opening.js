@@ -31,8 +31,11 @@ const degree=y=>clamp(Math.round((.86-y)*16)+1,0,15)
 const rowY=p=>.86-(p-1)/16
 function createTrail(t){
  if(demoBar!==null&&autoEnd)silenceShow()
- const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false}
- if(trails.length>=8)trails.shift()
+ const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false},maxTrails=isMobile?5:8
+ if(trails.length>=maxTrails){
+  const oldIdx=trails.findIndex(q=>q!==draft&&q.stop<t)
+  trails.splice(oldIdx>=0?oldIdx:0,1)
+ }
  trails.push(s)
  return s
 }
