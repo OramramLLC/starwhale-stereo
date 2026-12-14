@@ -317,11 +317,16 @@ function pause(value){
  if(value){
   for(const id of [...strokes.keys()])release({pointerId:id,type:'pointercancel'})
   resetLiveKeys()
+  music?.part?.cancelLead?.()
   if(keyboard)close(now())
-  frozen=now();paused=true;music?.ac.suspend().catch(()=>{})
+  frozen=now();paused=true
+  if(music?.suspendSoon)music.suspendSoon()
+  else music?.ac.suspend().catch(()=>{})
  }else{
   start=performance.now()-frozen*1000;paused=false
+  music?.resumeSmooth?.()
   unlockAudio(music?.ac)
+  if(music?.ac&&music.ac.state!=='running')armAudioRecovery?.()
  }
  change()
 }

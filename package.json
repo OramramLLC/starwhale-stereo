@@ -5,6 +5,7 @@
   "description": "Draw a melody in the sky. A starwhale answers, and a calf stays to keep singing it.",
   "scripts": {
     "build": "node source/build.cjs",
+    "package:itch": "python package_itch.py",
     "test": "node source/test/code.test.cjs && node source/test/answer.test.cjs && node source/test/instruments.test.cjs && node source/test/expansion.test.cjs",
     "assets:prepare": "node source/mobile-assets.cjs",
     "assets:generate": "node source/mobile-assets.cjs && npx capacitor-assets generate --assetPath resources --android --ios --iconBackgroundColor #02091b --iconBackgroundColorDark #02091b --splashBackgroundColor #02091b --splashBackgroundColorDark #02091b",

@@ -10,14 +10,21 @@ if(!options.testing){
  })
  let resume=false
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&!paused){resume=true;pause(true)}
-  else if(!document.hidden){
+  if(document.hidden){
+   if(!paused){resume=true;pause(true)}
+   else if(music?.ac?.state==='running')music?.suspendSoon?.()
+  }else{
    if(resume){resume=false;pause(false)}
-   else render(now())
+   else{
+    if(!paused&&music?.ac&&music.ac.state!=='running')music?.resumeSmooth?.()
+    render(now())
+   }
+   if(!paused&&music?.ac&&music.ac.state!=='running')armAudioRecovery?.()
   }
  })
+ if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{if(!paused){resume=true;pause(true)}})
 }
-return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,silenceShow,transport,submit,undo,status,
+return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,silenceShow,transport,submit,undo,status,unlock(){listen()},
  get last(){return cache},get pending(){return stepNotes()},get playing(){return autoEnd>0},
  get started(){return downbeat!==null},get paused(){return paused},get muted(){return silent},
  get hint(){return hint()},get choir(){return choir()},

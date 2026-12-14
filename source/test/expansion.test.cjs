@@ -261,5 +261,22 @@ billing.registerProvider({
  emit('pointerup',{pointerId:201,isPrimary:true,clientX:148,clientY:268})
  assert.equal(renderErrCount,0,'zero render errors during full two-hand simulation')
 
- console.log('ok tier gating, billing hooks, 45 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and sample references')
+ // 6. v1.0 itch.io web launch checks: start gate, iOS hint, credits modal, LICENSES.txt, and zero root-relative paths
+ const htmlSrc=read('player.html')
+ assert(htmlSrc.includes('initial-scale=1.0, maximum-scale=1.0, user-scalable=no'),'strict mobile viewport lock')
+ assert(htmlSrc.includes('id="startGate"')&&htmlSrc.includes('Tap / Click to Start'),'start overlay present')
+ assert(/flip off silent mode on iOS/i.test(htmlSrc),'iOS silent-switch hint present')
+ assert(htmlSrc.includes('id="creditsModal"')&&htmlSrc.includes('id="creditsBtn"'),'credits modal present')
+ assert(/startGate\.addEventListener\('pointerdown',dismissStartGate/.test(htmlSrc),'pointerdown audio unlock wired')
+ assert(/startGate\.addEventListener\('touchend',dismissStartGate/.test(htmlSrc),'touchend audio unlock wired')
+ const buildSrc=fs.readFileSync(path.join(__dirname,'../build.cjs'),'utf8')
+ assert(buildSrc.includes('window.self===window.top'),'iframe-safe SW registration guard')
+ const licensesTxt=fs.readFileSync(path.join(__dirname,'../../LICENSES.txt'),'utf8')
+ for(const idxObj of [freeIndex,proIndex]){
+  for(const entries of Object.values(idxObj)){
+   for(const e of entries)assert(licensesTxt.includes(e.file),`LICENSES.txt includes ${e.file}`)
+  }
+ }
+
+ console.log('ok tier gating, billing hooks, 45 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and itch launch readiness')
 })

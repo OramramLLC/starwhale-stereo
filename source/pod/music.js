@@ -106,7 +106,7 @@ function studio(ac,bounce=false){
  master.gain.value=1.12;master.connect(dcCut);dcCut.connect(lim);lim.connect(headroom)
  headroom.connect(ceiling);ceiling.connect(output);output.connect(ac.destination)
  lim.threshold.value=-8.5;lim.knee.value=10;lim.ratio.value=3.8;lim.attack.value=.004;lim.release.value=.16
- let pass=null,timer=null,accompanying=false
+ let pass=null,timer=null,accompanying=false,suspendTimer=0
  const sampleSpec={
   kick:{dur:.55,norm:.94},snare:{dur:.34,stereo:1,norm:.94},rim:{dur:.26,norm:.94},clap:{dur:.39,stereo:1,norm:.94},hat:{dur:.16,norm:.94},
   shell:{dur:.44,norm:.94},click:{dur:.15,norm:.94},wash:{dur:1.82,norm:0},lift:{dur:1.2,norm:0},
@@ -1437,9 +1437,37 @@ function studio(ac,bounce=false){
  },mute(value,fade=.027){
   output.gain.cancelScheduledValues(ac.currentTime)
   output.gain.setTargetAtTime(value?0:1,ac.currentTime,fade)
- },dispose(){if(timer)clearInterval(timer);if(!bounce)ac.close().catch(()=>{})}}
+ },suspendSoon(){
+  if(bounce||ac.state==='closed')return
+  clearTimeout(suspendTimer)
+  const t=ac.currentTime
+  try{output.gain.cancelScheduledValues(t);output.gain.setTargetAtTime(0,t,.006)}catch{}
+  suspendTimer=setTimeout(()=>{if(ac.state==='running')ac.suspend().catch(()=>{})},28)
+ },resumeSmooth(){
+  if(bounce||ac.state==='closed')return
+  clearTimeout(suspendTimer);suspendTimer=0
+  unlockAudio(ac)
+  const t=ac.currentTime
+  try{
+   output.gain.cancelScheduledValues(t)
+   output.gain.setValueAtTime(output.gain.value,t)
+   output.gain.linearRampToValueAtTime(silent?0:1,t+.025)
+  }catch{}
+ },dispose(){clearTimeout(suspendTimer);if(timer)clearInterval(timer);if(!bounce)ac.close().catch(()=>{})}}
 }
-let music=null,silent=false,audioUnlocked=false
+let music=null,silent=false,audioUnlocked=false,recoveryArmed=false
+function armAudioRecovery(){
+ if(recoveryArmed||options.testing||typeof window==='undefined')return
+ recoveryArmed=true
+ const recover=()=>{
+  recoveryArmed=false
+  window.removeEventListener('pointerdown',recover,true)
+  window.removeEventListener('touchend',recover,true)
+  if(!paused&&music){music.resumeSmooth?.();unlockAudio(music.ac)}
+ }
+ window.addEventListener('pointerdown',recover,{capture:true,passive:true})
+ window.addEventListener('touchend',recover,{capture:true,passive:true})
+}
 function unlockAudio(ac){
  if(!ac)return
  if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{})
