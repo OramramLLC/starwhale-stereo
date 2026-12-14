@@ -7,7 +7,7 @@ let changed=0
 const mem=new Map()
 const fakeStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)}
 const placesStub=Array.from({length:12},(_,i)=>({pro:i>=7}))
-const voicesStub=Array.from({length:45},(_,i)=>({pro:i>=24}))
+const voicesStub=Array.from({length:49},(_,i)=>({pro:i>=24&&i<45}))
 const {tierState,isPro,tierLimits,isVoicePro,canUseVoice,isPlacePro,canUsePlace,isGroovePro,canUseGroove,setProPreview,billing}=new Function('localStorage','places','podVoices','ownMix','change',`
 ${read('tier.js')}
 return {tierState,isPro,tierLimits,isVoicePro,canUseVoice,isPlacePro,canUsePlace,isGroovePro,canUseGroove,setProPreview,billing:globalThis.StarwhaleBilling}
@@ -17,6 +17,8 @@ assert.equal(isPro(),false)
 assert.deepEqual(tierLimits(),{podMax:6,penMax:12,libMax:40})
 assert.equal(canUseVoice(23),true)
 assert.equal(canUseVoice(24),false)
+assert.equal(canUseVoice(48),true)
+assert.equal(canUseGroove(0,25),true)
 assert.equal(canUsePlace(6),true)
 assert.equal(canUsePlace(7),false)
 assert.equal(canUseGroove(0,0),true)
@@ -53,7 +55,7 @@ billing.registerProvider({
  // 2. Verify all 12 worlds, 60 grooves, and audio sound references
  const freeIndex=require('../sounds/index.json')
  const proIndex=require('../sounds/pro-index.json')
- const index={...freeIndex,...proIndex}
+ const index={...freeIndex,...proIndex,...require('../sounds/guitars.json')}
  const proMelodic=['rhodes','celesta','steelpan','clav','cello','pizz','koto','sitar','trumpet','sax','panflute','dreampad','glassbell']
  const proKitHits=['kick808','snare808','tom808','cowbell808','rim808','clap808','hat808','open808','maraca808',
   'kickLofi','snareLofi','rimLofi','foleyLofi','snapLofi','clapLofi','hatLofi','openLofi','crackleLofi',
@@ -108,7 +110,7 @@ billing.registerProvider({
    if(g.perc)for(const [d] of g.perc)assert(validSound(d),`perc ${d} valid`)
   }
  }
- assert.equal(soloVoiceIds.length,39,'39 melodic soloist voices')
+ assert.equal(soloVoiceIds.length,43,'43 melodic soloist voices')
 
  // 3. Verify selectBacking allows toggling backing on/off when on a visited Pro world/groove
  const backEnv=new Function(`
@@ -183,7 +185,7 @@ billing.registerProvider({
  assert.equal(mockCtx.shadowBlur,0)
 
  // 5. Full-engine two-hand multi-touch simulation (reproduces the Chromium NaN/save-stack whiteout)
- const engineFiles=[...['world','whale','ocean'].map(k=>'../shared/'+k),...['tier','painters','rift','worlds_pro','places','tuning','effects','instruments','current','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'../pod/'+k)]
+ const engineFiles=[...['world','whale','ocean'].map(k=>'../shared/'+k),...['tier','painters','rift','worlds_pro','places','tuning','effects','instruments','current','recordings','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'../pod/'+k)]
  const fullSrc=engineFiles.map(f=>fs.readFileSync(path.join(__dirname,f+'.js'),'utf8')).join('\n').replace('/* VCSL */{}','{}')
  let fakeNow=1000,capturedTouch=false,saveDepth=0,rafQueue=[],renderErrCount=0
  const makeMockCtx=(canvas)=>{
@@ -272,11 +274,11 @@ billing.registerProvider({
  const buildSrc=fs.readFileSync(path.join(__dirname,'../build.cjs'),'utf8')
  assert(buildSrc.includes('window.self===window.top'),'iframe-safe SW registration guard')
  const licensesTxt=fs.readFileSync(path.join(__dirname,'../../LICENSES.txt'),'utf8')
- for(const idxObj of [freeIndex,proIndex]){
+ for(const idxObj of [freeIndex,proIndex,require('../sounds/guitars.json')]){
   for(const entries of Object.values(idxObj)){
    for(const e of entries)assert(licensesTxt.includes(e.file),`LICENSES.txt includes ${e.file}`)
   }
  }
 
- console.log('ok tier gating, billing hooks, 45 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and itch launch readiness')
+ console.log('ok tier gating, billing hooks, 49 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and itch launch readiness')
 })

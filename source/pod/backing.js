@@ -7,13 +7,22 @@ const useTracks=()=>grooveChoice===ownMix&&backingOn
 const hasTracks=()=>useTracks()&&tracks.some(c=>!c.hushed&&c.phrase.length)
 const trackDefaults=[15,8,7]
 function configureBacking(choice,on){
- grooveChoice=Number.isInteger(choice)&&choice>=0&&choice<=5?choice:0
+ grooveChoice=Number.isInteger(choice)&&choice>=0&&(choice<=5||recordedLoops[choice-6])?choice:0
  backingOn=on!==false
  music?.part?.mixBacking()
 }
 function selectBacking(choice,on=true){
  if(on!==false&&choice!==grooveChoice&&typeof canUseGroove==='function'&&!canUseGroove(wanted,choice))return false
- configureBacking(choice,on)
+ // Only a new selection adopts the recording's defaults. Restoring a pod
+ // and muting/unmuting must keep the player's edits.
+ const clip=on!==false&&choice!==grooveChoice&&Number.isInteger(choice)&&choice>=6&&recordedLoops[choice-6]
+ if(clip){
+  // Launch once on the new downbeat, even for two tracks with the same BPM.
+  // Mixing into the previous clock first would briefly play in the old key.
+  grooveChoice=choice;backingOn=true
+  setKey(clip.root,clip.mood,{silent:true})
+  setTempo(clip.bpm,{restart:true,silent:true})
+ }else configureBacking(choice,on)
  change()
  return true
 }

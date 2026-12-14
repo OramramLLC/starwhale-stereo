@@ -38,6 +38,7 @@ jobs:
           node source/test/answer.test.cjs
           node source/test/instruments.test.cjs
           node source/test/expansion.test.cjs
+          node source/test/recordings.test.cjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

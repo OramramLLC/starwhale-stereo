@@ -1,0 +1,95 @@
+{
+  "bridge": [
+    {
+      "file": "C2_s1_01.flac",
+      "root": 36,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "769cef1cb056680d05ad093baf01ee1a3fbca521371290fe9a81cb2706c615ce"
+    },
+    {
+      "file": "F2_s1_01.flac",
+      "root": 41,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "1ec869eb4cc3e2f1c1751f6e495c551a2f542122a9d1ef6cf064ad37c2a3a1b5"
+    },
+    {
+      "file": "A2_s2_01.flac",
+      "root": 45,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "c63270dbb8d4600600662abf55d94a63123a68ff26bc04f1f560ae209817c76e"
+    },
+    {
+      "file": "C3_s2_02.flac",
+      "root": 48,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "4f6a0f6411e6ccf0cbde6bbe6148d916d8e513a16484237245be2095b00c3169"
+    },
+    {
+      "file": "E3_s3_01.flac",
+      "root": 52,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "80f77c9ba5845ac0e827187b8e3b3952b5fb8a818a1a1d2e65cd5d1d690a8213"
+    },
+    {
+      "file": "G3_s4_01.flac",
+      "root": 55,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "37cdcff86d3d666dde739d96fe25f64ec864adbbf8adb6d131e2f24ea13dd200"
+    },
+    {
+      "file": "B3_s5_01.flac",
+      "root": 59,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "3a02f89dcd9a2431ddd2f91391f2b9f1b39a4fa335a4db09bb387f0a5a8b8b24"
+    },
+    {
+      "file": "E4_s6_01.flac",
+      "root": 64,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "d3797573c4eb28429484c923d3bf12157c7f409a64ad354601061134055d4f9f"
+    },
+    {
+      "file": "G4_s6_01.flac",
+      "root": 67,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "33366b0a25842dc439b3be5d1b31b31ba44674d3c39348fa6eff6e39d5bc6314"
+    },
+    {
+      "file": "B4_s6_01.flac",
+      "root": 71,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "56823645bde6d2d4571d9827800c5e6002bb9729918f63eebbbaa10036a9f78d"
+    },
+    {
+      "file": "D5_s6_01.flac",
+      "root": 74,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "2c718b0225600266bec188dc9d520d26169338b52e336404ad61eaff49043cce"
+    },
+    {
+      "file": "G#5_s6_03.flac",
+      "root": 80,
+      "rate": 24000,
+      "frames": 76800,
+      "sha256": "4027b0d7f6cab7df8398d161ed3f86a51cb621bf9a9e01f922455285bd91a4f6"
+    },
+    {
+      "file": "C#6_s6_01.flac",
+      "root": 85,
+      "rate": 24000,
+      "frames": 69302,
+      "sha256": "1c4ab2abeb962c8b4e96bc72b67bacdbc803d3c07649f08a88b0bf81500ec143"
+    }
+  ]
+}

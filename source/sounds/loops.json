@@ -1,0 +1,222 @@
+[
+  {
+    "title": "Congo Bongo Stomp",
+    "artist": "John Bartmann",
+    "bpm": 124,
+    "root": 7,
+    "mood": 1,
+    "bars": 4,
+    "start": 61.929,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/congo-bongo-stomp/",
+    "sha256": "6dda75eead422a48056a2e2a28430fcabdb7d02639a7722b982f6221ce00504c"
+  },
+  {
+    "title": "West in Africa",
+    "artist": "John Bartmann",
+    "bpm": 116,
+    "root": 9,
+    "mood": 1,
+    "bars": 4,
+    "start": 52.578,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/west-in-africa/",
+    "sha256": "569d1b7110f674b988f960412856e2c279275b268fa5a9c3207a01222764deb9"
+  },
+  {
+    "title": "Make Funk",
+    "artist": "HoliznaCC0",
+    "bpm": 99,
+    "root": 9,
+    "mood": 1,
+    "bars": 4,
+    "start": 10.29,
+    "source": "https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/",
+    "sha256": "4631f55b7fc2a021f24b22f60ec87735cf9163638b3a79ac1719ea3515949f9c"
+  },
+  {
+    "title": "Panama Lounge",
+    "artist": "John Bartmann",
+    "bpm": 124,
+    "root": 7,
+    "mood": 1,
+    "bars": 4,
+    "start": 58.05,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/panama-lounge/",
+    "sha256": "db22e7acf871936c21addedd8e833d8f8b83d3c028b0aede2ba9c4f8a4c0eaac"
+  },
+  {
+    "title": "Self-Driving Nights",
+    "artist": "John Bartmann",
+    "bpm": 121,
+    "root": 7,
+    "mood": 1,
+    "bars": 4,
+    "start": 64.948,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/machine-learning/self-driving-nights/",
+    "sha256": "462c5fe7ac78268e90ee19c7e5e1e89de17de0213a2e543410b029e385c91352"
+  },
+  {
+    "title": "Back To My Roots",
+    "artist": "John Bartmann",
+    "bpm": 60.5,
+    "root": 2,
+    "mood": 0,
+    "bars": 4,
+    "start": 42.636,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/happy-trappy-positive-urban-beats/back-to-my-roots/",
+    "sha256": "134a9b609b09d0be833f896197ecb7c8be2e6f06389c6327035774fd6885ce80"
+  },
+  {
+    "title": "Electron",
+    "artist": "JMHBM",
+    "bpm": 65.5,
+    "root": 8,
+    "mood": 1,
+    "bars": 4,
+    "start": 55.948,
+    "source": "https://freemusicarchive.org/music/beat-mekanik/single/electron-free-stems/",
+    "sha256": "d2723c23900ba6fd5ebbb58995e399182a9f06d6453792f2855aa7c2b7edba27"
+  },
+  {
+    "title": "Hard Mode",
+    "artist": "HoliznaCC0",
+    "bpm": 75,
+    "root": 7,
+    "mood": 1,
+    "bars": 4,
+    "start": 59.59,
+    "source": "https://freemusicarchive.org/music/holiznacc0/gamer-beats/hard-mode/",
+    "sha256": "280c17c6dbb5b37224d5e96e992876f785a78f42835ed51012253818881db544"
+  },
+  {
+    "title": "Roof Tops",
+    "artist": "HoliznaCC0",
+    "bpm": 80,
+    "root": 1,
+    "mood": 1,
+    "bars": 4,
+    "start": 74.99,
+    "source": "https://freemusicarchive.org/music/holiznacc0/summer-air-lo-fi/roof-tops/",
+    "sha256": "f6e619fbfdc0898c409494d5c810d34d9cd29be2b75bb2d8c197e1edb37155b5"
+  },
+  {
+    "title": "Dreams",
+    "artist": "JMHBM",
+    "bpm": 92,
+    "root": 2,
+    "mood": 1,
+    "bars": 4,
+    "start": 37.66,
+    "source": "https://freemusicarchive.org/music/beat-mekanik/single/dreams-free-stems/",
+    "sha256": "5f46ae433685dcab0b86209e3fad47b235880780db2cbb23e39a5ee86a5274a3"
+  },
+  {
+    "title": "Lost In The Jungle",
+    "artist": "HoliznaCC0",
+    "bpm": 95,
+    "root": 11,
+    "mood": 1,
+    "bars": 4,
+    "start": 50.515,
+    "source": "https://freemusicarchive.org/music/holiznacc0/lost/lost-in-the-jungle/",
+    "sha256": "e50fd5b7f3275040ba246df9ce2ed9a07b7c015d90ce628692f3c7615cd9dee3"
+  },
+  {
+    "title": "Lost On The Freeway",
+    "artist": "HoliznaCC0",
+    "bpm": 108,
+    "root": 4,
+    "mood": 1,
+    "bars": 4,
+    "start": 53.33,
+    "source": "https://freemusicarchive.org/music/holiznacc0/lost/lost-on-the-freeway/",
+    "sha256": "608310ec29a51cd661eacf698e5b36a0a788bf61b6a2b7d69f09d5f42b376ccf"
+  },
+  {
+    "title": "Mexican Plaza",
+    "artist": "John Bartmann",
+    "bpm": 116,
+    "root": 9,
+    "mood": 0,
+    "bars": 4,
+    "start": 66.2,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/mexican-plaza/",
+    "sha256": "14f41f04d3519887cc4e2a71a4da20e3522438c6a7a364548d668bab6dc619da"
+  },
+  {
+    "title": "Retro Synths",
+    "artist": "HoliznaCC0",
+    "bpm": 120,
+    "root": 4,
+    "mood": 1,
+    "bars": 4,
+    "start": 39.988,
+    "source": "https://freemusicarchive.org/music/holiznacc0/power-pop/retro-synths/",
+    "sha256": "0aba9efcd8b2d6b127ac69676e15c7364ba5e2ed0adc811a19aa2da2eb2ed1d7"
+  },
+  {
+    "title": "4.35",
+    "artist": "sdacfn",
+    "bpm": 124,
+    "root": 8,
+    "mood": 1,
+    "bars": 4,
+    "start": 34.687,
+    "source": "https://freemusicarchive.org/music/sdacfn/single/435/",
+    "sha256": "54e000b9508941185669bd4fc3e56f74189e5e0dd81a6da769d1c3729d761ac0"
+  },
+  {
+    "title": "Two-Step Postcode",
+    "artist": "WSOS Team",
+    "bpm": 132,
+    "root": 5,
+    "mood": 1,
+    "bars": 4,
+    "start": 14.538,
+    "source": "https://wsos.app/music/two-step-postcode",
+    "sha256": "cf1cd4c0fb91831b504a531c0fbc3db8e28fa503a825110d5fa47bc0ff8544df"
+  },
+  {
+    "title": "Carnival Sweat",
+    "artist": "John Bartmann",
+    "bpm": 143,
+    "root": 7,
+    "mood": 1,
+    "bars": 4,
+    "start": 50.339,
+    "source": "https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/carnival-sweat/",
+    "sha256": "bd6d26a27f282f10fb49d046b4ea11ceda334b4da07efcabf2015ed27c3a5fc0"
+  },
+  {
+    "title": "Drum and bass",
+    "artist": "bertsz",
+    "bpm": 160,
+    "root": 6,
+    "mood": 1,
+    "bars": 8,
+    "start": 11.99,
+    "source": "https://opengameart.org/content/drum-and-bass",
+    "sha256": "53530c0ccd9d2f8390d71487dfd31022b1bf4b0440b36e995be76cfa44d17f86"
+  },
+  {
+    "title": "Action Introduction",
+    "artist": "Komiku",
+    "bpm": 170,
+    "root": 0,
+    "mood": 0,
+    "bars": 8,
+    "start": 39.52,
+    "source": "https://freemusicarchive.org/music/Komiku/The_Binge_Watchers__Score_1/Komiku_-_The_Binge_Watchers_-_Score_1_-_01_Action_Introduction/",
+    "sha256": "9df4c612af5e92836506be176a7457ab6cbb780d55152b3849367a24d18f178b"
+  },
+  {
+    "title": "Liquid Atlas",
+    "artist": "WSOS Team",
+    "bpm": 172,
+    "root": 5,
+    "mood": 0,
+    "bars": 8,
+    "start": 11.155,
+    "source": "https://wsos.app/music/liquid-atlas",
+    "sha256": "8ca8866fad3465c781267ae391ce2f94563c4fbf27c657ea50b1f02fd8c42f86"
+  }
+]

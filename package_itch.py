@@ -56,15 +56,14 @@ def main() -> int:
         for path in dist_files:
             arcname = path.relative_to(DIST).as_posix()
             zf.write(path, arcname)
-        zf.write(ROOT / "LICENSES.txt", "LICENSES.txt")
 
     # Verify archive structure
     with zipfile.ZipFile(OUT_ZIP, "r") as zf:
         names = zf.namelist()
         if "index.html" not in names:
             raise RuntimeError("index.html missing from root of starwhale-stereo-itch.zip")
-        if "LICENSES.txt" not in names:
-            raise RuntimeError("LICENSES.txt missing from root of starwhale-stereo-itch.zip")
+        if names.count("LICENSES.txt") != 1 or zf.read("LICENSES.txt") != (ROOT / "LICENSES.txt").read_bytes():
+            raise RuntimeError("Expected one current LICENSES.txt at archive root")
         forbidden = [n for n in names if n.startswith(("dist/", ".git/", "node_modules/", "source/", "android/", "ios/")) or n == "BACKLOG.md"]
         if forbidden:
             raise RuntimeError(f"Unexpected nested or dev entries in zip: {forbidden}")

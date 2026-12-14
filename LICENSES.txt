@@ -1,11 +1,12 @@
-STARWHALE STEREO - AUDIO ASSET LICENSE AUDIT (v1.0)
+STARWHALE STEREO - AUDIO SOURCES AND LICENSES
 ====================================================
 
-Audit Summary:
-- Total runtime packed recordings: 206 (92 Free in source/sounds/instruments.pcm + 114 Pro in source/sounds/pro.pcm)
-- Provenance / license compliance: ALL 206 packed recordings verified CC0 1.0 Universal (Public Domain Dedication).
-- Flagged assets (missing provenance, CC-BY-NC, or ND): 0
-- Commercial web / native release status: Cleared (no royalties, no restrictions, attribution optional).
+239 audio assets
+- 92 Free and 114 Pro instrument takes in instruments.pcm and pro.pcm
+- 13 FreePats electric guitar takes in guitars.pcm
+- 20 recorded backing loops in loops.adpcm
+The sources list CC0 1.0 Universal. The listings do not independently establish third-party rights.
+https://creativecommons.org/publicdomain/zero/1.0/
 - Additional runtime voices (Whale, Whistle, Wobble, Growl, Laser, Surge, Chiptune, Pluck, Sub 808, Acid 303, Reese, Electro kit):
   100% procedurally synthesized at runtime via Web Audio API by Starwhale Stereo (original code, no external samples).
 
@@ -16,13 +17,16 @@ Upstream Sample Libraries (All CC0 1.0 Universal):
 4. Ganjo 6-String Banjo | itsclipping (sfzinstruments) | https://github.com/sfzinstruments/ganjo | CC0 1.0
 5. Roland TR-808 Sample Set | Michael Fischer (via TidalCycles) | https://github.com/tidalcycles/sounds-tr808-fischer | CC0 1.0
 6. Soulful Vintage Drum Samples | Boochi44 | https://github.com/Boochi44/free-drum-samples | CC0 1.0
+7. FSBS Electric Guitar Clean #1 (bridge pickup) | FreePats | https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html | CC0 1.0
+
+The electric guitar samples and recorded backing loops are listed after the original instrument bank.
 
 Local Dev-Only / Non-Bundled WAV Exports (Excluded from dist/ and starwhale-stereo-itch.zip):
 - Whalesong-Bass-Rift.wav   | Starwhale Stereo offline bounce | Self-generated (not shipped)
 - Whalesong-Soundcheck.wav  | Starwhale Stereo offline bounce | Self-generated (not shipped)
 - Whalesong-Tideline.wav    | Starwhale Stereo offline bounce | Self-generated (not shipped)
 
-Complete Packed Audio Asset Inventory (206 recordings):
+Original instrument bank (206 recordings):
 filename | instrument_key | author | source_url | license | packed_in
 --------------------------------------------------------------------------------------------------------------------------------------------
 BDrumNew_hit_v5_rr1_Sum.wav | kick | Versilian Studios & VCSL Contributors | https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e | CC0 1.0 Universal (Public Domain) | source/sounds/instruments.pcm (packed from VCSL)
@@ -231,3 +235,56 @@ HB_2.wav | rin | Versilian Studios & VCSL Contributors | https://github.com/sgos
 Fing_Cymb.wav | chappa | Versilian Studios & VCSL Contributors | https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e | CC0 1.0 Universal (Public Domain) | source/sounds/pro.pcm
 OceanDrum_Sus_1_Mid.wav | windPerc | Versilian Studios & VCSL Contributors | https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e | CC0 1.0 Universal (Public Domain) | source/sounds/pro.pcm
 OceanDrum_Sus_2_Mid.wav | windPerc | Versilian Studios & VCSL Contributors | https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e | CC0 1.0 Universal (Public Domain) | source/sounds/pro.pcm
+
+Electric guitar bank (13 notes)
+FreePats FSBS Electric Guitar Clean #1, bridge small FLAC, 2026-08-07, CC0 1.0
+Clean Electric, Blues Crunch, Heavy Rhythm and Singing Lead share these samples.
+The notes are trimmed, gain adjusted, faded and converted to 24 kHz mono PCM.
+Starwhale Stereo applies the individual guitar effects during playback.
+source/sounds/guitars.pcm SHA-256 f62aada87126ae84136c5224351e6a9e56528cd86be50894a1fc141c23043bb4
+https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
+https://github.com/freepats/electric-guitar-FSBS-clean/releases/download/2026-08-07/EGuitarFSBS-clean-bridge-small-SFZ%2BFLAC-20260807.7z
+Original archive SHA-256 07c8cdf94dc9b4875ff6c43e51440d84f939a45530060c0761093a56d4a1f032
+Source file | MIDI root | SHA-256
+C2_s1_01.flac | 36 | 769cef1cb056680d05ad093baf01ee1a3fbca521371290fe9a81cb2706c615ce
+F2_s1_01.flac | 41 | 1ec869eb4cc3e2f1c1751f6e495c551a2f542122a9d1ef6cf064ad37c2a3a1b5
+A2_s2_01.flac | 45 | c63270dbb8d4600600662abf55d94a63123a68ff26bc04f1f560ae209817c76e
+C3_s2_02.flac | 48 | 4f6a0f6411e6ccf0cbde6bbe6148d916d8e513a16484237245be2095b00c3169
+E3_s3_01.flac | 52 | 80f77c9ba5845ac0e827187b8e3b3952b5fb8a818a1a1d2e65cd5d1d690a8213
+G3_s4_01.flac | 55 | 37cdcff86d3d666dde739d96fe25f64ec864adbbf8adb6d131e2f24ea13dd200
+B3_s5_01.flac | 59 | 3a02f89dcd9a2431ddd2f91391f2b9f1b39a4fa335a4db09bb387f0a5a8b8b24
+E4_s6_01.flac | 64 | d3797573c4eb28429484c923d3bf12157c7f409a64ad354601061134055d4f9f
+G4_s6_01.flac | 67 | 33366b0a25842dc439b3be5d1b31b31ba44674d3c39348fa6eff6e39d5bc6314
+B4_s6_01.flac | 71 | 56823645bde6d2d4571d9827800c5e6002bb9729918f63eebbbaa10036a9f78d
+D5_s6_01.flac | 74 | 2c718b0225600266bec188dc9d520d26169338b52e336404ad61eaff49043cce
+G#5_s6_03.flac | 80 | 4027b0d7f6cab7df8398d161ed3f86a51cb621bf9a9e01f922455285bd91a4f6
+C#6_s6_01.flac | 85 | 1c4ab2abeb962c8b4e96bc72b67bacdbc803d3c07649f08a88b0bf81500ec143
+
+Recorded backing loops (20 selections, CC0 1.0)
+Source recordings trimmed, gain adjusted, crossfaded and encoded in 32 kHz stereo IMA ADPCM.
+source/sounds/loops.adpcm SHA-256 545eff687291bc360e194b587a4848727d08e5112fd68435a486eb2213ba01c9
+The source pages below identify the full recordings. The BPM values reflect the pulse used in the game.
+Electron and Dreams use JMHBM's stereo mixes.
+Two-Step Postcode and Liquid Atlas are code-generated tracks by WebSpread OS (WSOS Live Studio).
+WSOS license record https://wsos.app/media/music/LICENSES.json
+Title | Artist | Start (seconds) | Bars | Source BPM | Source page | Original SHA-256
+Congo Bongo Stomp | John Bartmann | 61.929 | 4 | 124 | https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/congo-bongo-stomp/ | 6dda75eead422a48056a2e2a28430fcabdb7d02639a7722b982f6221ce00504c
+West in Africa | John Bartmann | 52.578 | 4 | 116 | https://freemusicarchive.org/music/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/west-in-africa/ | 569d1b7110f674b988f960412856e2c279275b268fa5a9c3207a01222764deb9
+Make Funk | HoliznaCC0 | 10.29 | 4 | 99 | https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/ | 4631f55b7fc2a021f24b22f60ec87735cf9163638b3a79ac1719ea3515949f9c
+Panama Lounge | John Bartmann | 58.05 | 4 | 124 | https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/panama-lounge/ | db22e7acf871936c21addedd8e833d8f8b83d3c028b0aede2ba9c4f8a4c0eaac
+Self-Driving Nights | John Bartmann | 64.948 | 4 | 121 | https://freemusicarchive.org/music/John_Bartmann/machine-learning/self-driving-nights/ | 462c5fe7ac78268e90ee19c7e5e1e89de17de0213a2e543410b029e385c91352
+Back To My Roots | John Bartmann | 42.636 | 4 | 60.5 | https://freemusicarchive.org/music/John_Bartmann/happy-trappy-positive-urban-beats/back-to-my-roots/ | 134a9b609b09d0be833f896197ecb7c8be2e6f06389c6327035774fd6885ce80
+Electron | JMHBM | 55.948 | 4 | 65.5 | https://freemusicarchive.org/music/beat-mekanik/single/electron-free-stems/ | d2723c23900ba6fd5ebbb58995e399182a9f06d6453792f2855aa7c2b7edba27
+Hard Mode | HoliznaCC0 | 59.59 | 4 | 75 | https://freemusicarchive.org/music/holiznacc0/gamer-beats/hard-mode/ | 280c17c6dbb5b37224d5e96e992876f785a78f42835ed51012253818881db544
+Roof Tops | HoliznaCC0 | 74.99 | 4 | 80 | https://freemusicarchive.org/music/holiznacc0/summer-air-lo-fi/roof-tops/ | f6e619fbfdc0898c409494d5c810d34d9cd29be2b75bb2d8c197e1edb37155b5
+Dreams | JMHBM | 37.66 | 4 | 92 | https://freemusicarchive.org/music/beat-mekanik/single/dreams-free-stems/ | 5f46ae433685dcab0b86209e3fad47b235880780db2cbb23e39a5ee86a5274a3
+Lost In The Jungle | HoliznaCC0 | 50.515 | 4 | 95 | https://freemusicarchive.org/music/holiznacc0/lost/lost-in-the-jungle/ | e50fd5b7f3275040ba246df9ce2ed9a07b7c015d90ce628692f3c7615cd9dee3
+Lost On The Freeway | HoliznaCC0 | 53.33 | 4 | 108 | https://freemusicarchive.org/music/holiznacc0/lost/lost-on-the-freeway/ | 608310ec29a51cd661eacf698e5b36a0a788bf61b6a2b7d69f09d5f42b376ccf
+Mexican Plaza | John Bartmann | 66.2 | 4 | 116 | https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/mexican-plaza/ | 14f41f04d3519887cc4e2a71a4da20e3522438c6a7a364548d668bab6dc619da
+Retro Synths | HoliznaCC0 | 39.988 | 4 | 120 | https://freemusicarchive.org/music/holiznacc0/power-pop/retro-synths/ | 0aba9efcd8b2d6b127ac69676e15c7364ba5e2ed0adc811a19aa2da2eb2ed1d7
+4.35 | sdacfn | 34.687 | 4 | 124 | https://freemusicarchive.org/music/sdacfn/single/435/ | 54e000b9508941185669bd4fc3e56f74189e5e0dd81a6da769d1c3729d761ac0
+Two-Step Postcode | WSOS Team | 14.538 | 4 | 132 | https://wsos.app/music/two-step-postcode | cf1cd4c0fb91831b504a531c0fbc3db8e28fa503a825110d5fa47bc0ff8544df
+Carnival Sweat | John Bartmann | 50.339 | 4 | 143 | https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/carnival-sweat/ | bd6d26a27f282f10fb49d046b4ea11ceda334b4da07efcabf2015ed27c3a5fc0
+Drum and bass | bertsz | 11.99 | 8 | 160 | https://opengameart.org/content/drum-and-bass | 53530c0ccd9d2f8390d71487dfd31022b1bf4b0440b36e995be76cfa44d17f86
+Action Introduction | Komiku | 39.52 | 8 | 170 | https://freemusicarchive.org/music/Komiku/The_Binge_Watchers__Score_1/Komiku_-_The_Binge_Watchers_-_Score_1_-_01_Action_Introduction/ | 9df4c612af5e92836506be176a7457ab6cbb780d55152b3849367a24d18f178b
+Liquid Atlas | WSOS Team | 11.155 | 8 | 172 | https://wsos.app/music/liquid-atlas | 8ca8866fad3465c781267ae391ce2f94563c4fbf27c657ea50b1f02fd8c42f86

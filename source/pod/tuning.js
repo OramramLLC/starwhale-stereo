@@ -47,7 +47,7 @@ let tuning=tune(2,0)
 // A change of key waits for the next bar, so the chords, the whale and every calf move together.
 let tuned=[{from:-Infinity,...tuning}]
 const tuningAt=n=>tuned.findLast(k=>k.from<=n)??tuned[0]
-function setKey(root,mood){
+function setKey(root,mood,opts={}){
  root=((root%12)+12)%12
  if(!moods[mood]||(root===tuning.root&&mood===tuning.mood))return
  tuning=tune(root,mood)
@@ -56,6 +56,7 @@ function setKey(root,mood){
   const from=part.nextBar
   tuned=tuned.filter(k=>k.from<from).slice(-2);tuned.push({from,...tuning})
  }else tuned=[{from:-Infinity,...tuning}]
- refresh();change()
+ refresh()
+ if(!opts.silent)change()
 }
 const keyName=()=>tuning.names[0]+' '+moods[tuning.mood].name.toLowerCase()

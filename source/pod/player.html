@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Starwhale Stereo">
 <meta name="description" content="Draw a melody in the sky. A starwhale answers, and a calf stays to keep singing it.">
 <title>Starwhale Stereo</title>
-<meta name="claude:search" content="A musical toy in a painted night sky. Draw a melody in the stars and a giant whale sings its own answer. Each melody leaves a calf that loops it, and every calf opens as a small step sequencer with 45 categorized instruments, 6 drum kits, 10 effects, 12 painted worlds, 60 grooves, and live tempo and swing controls.">
+<meta name="claude:search" content="A musical toy in a painted night sky. Draw a melody in the stars and a giant whale sings its own answer. Each melody leaves a calf that loops it, and every calf opens as a small step sequencer with 49 categorized instruments, 6 drum kits, 10 effects, 12 painted worlds, 60 grooves, 20 recorded loops, and live tempo and swing controls.">
 <meta name="whalesong-home" content="%HOME%">
 <!-- PWA_HEAD -->
 <style>
@@ -390,6 +390,9 @@ body.active #betaBanner,body.writing #betaBanner,body.solo-open #betaBanner{opac
 #tracks:not([hidden]){margin-top:7px}
 #tracks button{display:grid;gap:3px;color:#aff6e5;background:#6cf9d90c}
 #tracks small{font-size:11px;color:#c4d4ef}
+#recordedRow{display:flex;gap:7px;margin-top:9px;align-items:center}
+#recordedLoop{min-width:0;flex:1;height:37px;padding:0 9px;background:#0c233b;color:#c6f8ee;border:1px solid #87e4ce66;border-radius:12px;font:500 13px "Segoe UI",sans-serif;color-scheme:dark}
+#matchSource{height:35px;font-size:12px;border-color:#87e4ce66;color:#b7f7e7;padding:0 10px}
 #tempoControls{margin-top:11px;padding-top:10px;border-top:1px solid #a7dcec1f;display:flex;flex-direction:column;gap:6px}
 .tempo-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tempo-label{font-size:12.5px;color:#c9d6e8;font-weight:600;min-width:46px}
@@ -471,6 +474,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 .credits-list{margin:10px 0 6px;padding-left:18px;font-size:13px;line-height:1.55;color:#dbe5f4}
 .credits-list li+li{margin-top:5px}
 .credits-note{font-size:12.5px;color:#b2c4de;margin:8px 0 0}
+.credits-note a{color:#b7f7e7}
 </style>
 </head>
 <body>
@@ -663,6 +667,12 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   </div>
   <div id="grooves" role="group" aria-label="Backing track"></div>
   <div id="tracks" role="group" aria-label="Edit backing loops" hidden></div>
+  <div id="recordedRow">
+   <select id="recordedLoop" aria-label="Recorded backing loop">
+    <option value="" disabled selected>Recorded loops · 20 tracks</option>
+   </select>
+   <button id="matchSource" type="button" hidden title="Use the recording’s original tempo, key and mood">Match source</button>
+  </div>
   <div id="tempoControls">
    <div class="tempo-row">
     <span class="tempo-label">Tempo</span>
@@ -676,7 +686,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
      <button id="bpmReset" type="button" hidden>Reset</button>
     </div>
    </div>
-   <input id="bpmSlider" type="range" min="60" max="180" step="1" value="100" aria-label="Tempo in BPM">
+   <input id="bpmSlider" type="range" min="60" max="180" step="0.5" value="100" aria-label="Tempo in BPM">
    <div class="tempo-row swing-row">
     <span class="tempo-label">Swing</span>
     <input id="swingSlider" type="range" min="0" max="100" step="5" value="20" aria-label="Groove swing">
@@ -769,8 +779,10 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 <dialog id="creditsModal" aria-labelledby="creditsTitle">
  <button class="close" id="creditsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  <h2 id="creditsTitle">Audio &amp; Sample Credits</h2>
- <p class="credits-note">All acoustic and percussion recordings bundled in Starwhale Stereo are <strong>CC0 1.0 Universal (Public Domain)</strong>. All synthetic voices are generated in real time via Web Audio API.</p>
+ <p class="credits-note">The sources for the 219 instrument samples and 20 backing loops list <strong>CC0 1.0 Universal</strong>. Starwhale Stereo generates its synthetic voices in real time with the Web Audio API.</p>
  <ul class="credits-list">
+  <li><strong>Electric guitars</strong> — FreePats FSBS Clean #1, bridge pickup · CC0 1.0</li>
+  <li><strong>Recorded loops</strong> — John Bartmann, HoliznaCC0, JMHBM, sdacfn, WSOS Team, bertsz and Komiku · CC0 1.0</li>
   <li><strong>Versilian Community Sample Library (VCSL)</strong> — Versilian Studios &amp; contributors (Grand Piano, Vibraphone, Harp, Marimba, Strings, Flute, Horn, Organ, Rhodes, Celesta, Clavinet, Koto, Saxophone, Ocarina, Wine Glasses, Hand Chimes, Acoustic &amp; World Kits) · CC0 1.0</li>
   <li><strong>VSCO-2 Community Edition</strong> — Sam Gossner / Versilian Studios (Cello section, String Pizzicato, Harmon Trumpet) · CC0 1.0</li>
   <li><strong>Hang D minor</strong> — FreePats Project contributors (Steelpan / Handpan) · CC0 1.0</li>
@@ -778,7 +790,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <li><strong>TR-808 Sound Sample Set</strong> — Michael Fischer via TidalCycles (808 Kit) · CC0 1.0</li>
   <li><strong>Soulful Vintage</strong> — Boochi44 Free Drum Samples (Lo-Fi Kit) · CC0 1.0</li>
  </ul>
- <p class="credits-note">Full per-file provenance is documented in <code>LICENSES.txt</code>.</p>
+ <p class="credits-note"><a href="./LICENSES.txt" download="LICENSES.txt">Download full audio credits and sources (LICENSES.txt)</a></p>
 </dialog>
 <div id="startGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="gate-card">
@@ -798,13 +810,14 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <button class="close" id="proClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  <h2 id="proTitle">Starwhale Pro</h2>
  <p id="proContext" class="pro-context" hidden></p>
- <p>Expand your ocean with 45 categorized instruments, 12 painted worlds, 60 grooves, and larger pods.</p>
+ <p>Expand your ocean with 49 categorized instruments, 12 painted worlds, 60 grooves, 20 recorded loops, and larger pods.</p>
  <div class="pro-grid">
   <div class="pro-col">
    <h3>Free</h3>
    <ul>
-    <li>24 instruments &amp; 3 drum kits</li>
+    <li>28 instruments including 3 drum kits</li>
     <li>7 painted worlds · 21 grooves + My track</li>
+    <li>20 recorded loops · 4 electric guitar tones</li>
     <li>Live Tempo (BPM) &amp; Swing controls</li>
     <li>6 active calves · 12 pen · 40 saved pods</li>
     <li>WAV, Video Clip, PNG &amp; pod link export</li>
@@ -813,7 +826,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <div class="pro-col pro-hi">
    <h3>Starwhale Pro ✦</h3>
    <ul>
-    <li>45 instruments (+21 Pro voices &amp; 3 Pro kits: 808, Lo-Fi, Taiko)</li>
+    <li>49 instruments (+21 Pro voices &amp; 3 Pro kits: 808, Lo-Fi, Taiko)</li>
     <li>12 painted worlds (+5 Pro worlds: 78–170 BPM)</li>
     <li>60 backing grooves (+2 Pro arrangements per world)</li>
     <li>10 active calves · 24 holding pen · 200 saved pods</li>
@@ -1128,6 +1141,9 @@ function syncWorld(){
   if(label)label.textContent=g.name
   if(tag)tag.hidden=!g.pro
  })
+ const clip=engine.recordings[groove-6]
+ el('recordedLoop').value=clip?String(groove):''
+ el('matchSource').hidden=!clip
  el('tracks').hidden=!own
  if(own)engine.tracks.forEach((t,i)=>{
   const b=el('tracks').children[i]
@@ -1135,15 +1151,17 @@ function syncWorld(){
   b.lastElementChild.textContent=t.hushed?'Hushed':t.notes?'Edit · '+t.notes+(t.notes===1?' note':' notes'):'+ Write'
  })
  const tInfo=engine.tempo,swPct=Math.round(tInfo.swing*100)
+ const tempoEdited=clip?tInfo.bpm!==clip.bpm:tInfo.custom
  if(!bpmInputLock){
   el('bpmSlider').value=String(tInfo.bpm)
-  el('bpmVal').textContent=tInfo.bpm+' BPM'+(tInfo.custom?' (custom)':'')
+  el('bpmVal').textContent=tInfo.bpm+' BPM'+(tempoEdited?' (custom)':'')
  }
- el('bpmReset').hidden=!tInfo.custom
+ el('bpmReset').hidden=!tempoEdited
  el('swingSlider').value=String(swPct)
  el('swingVal').textContent=swPct+'%'
  el('swingReset').hidden=!tInfo.customSwing
- const note=!backing?'Only your pod and soloist play. Your backing is saved.':own?'Choose a loop to write. All three play alongside your calves.':'Choose a groove to hear it with your pod.'
+ const note=!backing?'Only your pod and soloist play. Your backing is saved.':clip?
+  `${clip.artist} · ${clip.bars} bars · Source ≈ ${clip.key}, ${clip.bpm} BPM. Now ${names[root]} ${engine.moods[clip.mood].toLowerCase()}. Mood and swing affect your notes only.`:own?'Choose a loop to write. All three play alongside your calves.':'Choose a groove to hear it with your pod.'
  if(el('backNote').textContent!==note)el('backNote').textContent=note
  const text=engine.painting?'Painting the new place…':name+' · '+pm.bpm+' BPM · '+notes.join('  ')
  if(el('scaleNotes').textContent!==text)el('scaleNotes').textContent=text
@@ -1382,7 +1400,7 @@ function syncProModal(){
  const t=engine.tier
  el('proPreviewBtn').hidden=t.unlocked
  el('proPreviewBtn').textContent=t.preview?'Return to Free Tier':'Enable Pro Preview (Free Test)'
- el('proStatus').textContent=t.unlocked?'Starwhale Pro is active.':t.preview?'Pro Preview is active — all 45 instruments, 12 painted worlds, 60 grooves, and expanded pods are unlocked for testing.':'Currently on Free tier. Toggle Pro Preview to test everything at no cost.'
+ el('proStatus').textContent=t.unlocked?'Starwhale Pro is active.':t.preview?'Pro Preview is active — all 49 instruments, 12 painted worlds, 60 grooves, 20 recorded loops, and expanded pods are unlocked for testing.':'Currently on Free tier. Toggle Pro Preview to test everything at no cost.'
 }
 function openProModal(contextText=''){
  el('proContext').hidden=!contextText
@@ -1609,6 +1627,29 @@ document.querySelectorAll('[data-bars]').forEach(b=>b.onclick=()=>engine.setBars
 const choice=(box,label,run)=>{const b=document.createElement('button');b.append(label);b.onclick=run;el(box).append(b);return b}
 el('hearGroove').onclick=()=>engine.transport()
 el('backToggle').onclick=()=>engine.selectBacking(engine.world.groove,!engine.world.backing)
+for(const [label,clips] of [
+ ['First picks',engine.recordings.slice(0,5)],['Slow',engine.recordings.slice(5,10)],
+ ['Midtempo',engine.recordings.slice(10,15)],['Fast',engine.recordings.slice(15)]
+]){
+ const group=document.createElement('optgroup');group.label=label
+ for(const clip of clips)group.append(new Option(clip.title+' · '+clip.bpm+' BPM',clip.choice))
+ el('recordedLoop').append(group)
+}
+function clearTempoInput(){
+ clearTimeout(bpmTimer);bpmInputLock=false;tapStamps=[]
+}
+el('recordedLoop').onchange=e=>{
+ clearTempoInput()
+ engine.selectBacking(+e.target.value,true)
+ if(!engine.started||engine.paused)engine.transport()
+}
+el('matchSource').onclick=()=>{
+ const clip=engine.recordings[engine.world.groove-6]
+ if(!clip)return
+ clearTempoInput()
+ engine.setKey(clip.root,clip.mood)
+ engine.setTempo(clip.bpm)
+}
 engine.grooveOrder.forEach(choiceIdx=>{
  const b=document.createElement('button')
  const nameSpan=document.createElement('span');nameSpan.className='g-name'
@@ -1649,7 +1690,10 @@ el('bpmDown').onclick=()=>engine.setTempo(engine.tempo.bpm-2)
 el('bpmUp').onclick=()=>engine.setTempo(engine.tempo.bpm+2)
 el('bpmHalf').onclick=()=>engine.setTempo(Math.round(engine.tempo.bpm/2))
 el('bpmDouble').onclick=()=>engine.setTempo(Math.round(engine.tempo.bpm*2))
-el('bpmReset').onclick=()=>engine.setTempo(null)
+el('bpmReset').onclick=()=>{
+ clearTempoInput()
+ engine.setTempo(engine.recordings[engine.world.groove-6]?.bpm??null)
+}
 let tapStamps=[]
 el('bpmTap').onclick=()=>{
  const nowMs=performance.now()

@@ -2,7 +2,7 @@
 // What would be lost if the page closed now. Empty when there is nothing worth keeping.
 function podCode(){
  const calves=staying()
- return calves.length||pen.length||song||tracks.length?writeCode({calves,pen,song,tracks,loop:loopOn,world:world()}):''
+ return calves.length||pen.length||song||tracks.length||grooveChoice>=6?writeCode({calves,pen,song,tracks,loop:loopOn,world:world()}):''
 }
 const world=()=>({root:tuning.root,mood:tuning.mood,place:wanted,groove:grooveChoice,backing:backingOn,...(customBpm!=null?{bpm:customBpm}:{}),...(customSwing!=null?{swing:customSwing}:{})})
 // The last phrase is kept beside the code, so its calf still knows it after a reload.
@@ -30,7 +30,7 @@ function setWorld(w,opts={}){
  if(Number.isInteger(w.root)&&moods[w.mood])setKey(w.root,w.mood)
  if(!opts.keepPlace&&places[w.place]){
   configureBacking(w.groove,w.backing)
-  customBpm=w.bpm!=null?clamp(Math.round(w.bpm),60,180):null
+  customBpm=w.bpm!=null?clamp(Math.round(w.bpm*2)/2,60,180):null
   customSwing=w.swing!=null?clamp(w.swing):null
   if(w.place===wanted)applyWorldGroove(wanted,true,{...opts,silent:true})
   else setPlace(w.place,{...opts,keepTempo:true})

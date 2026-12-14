@@ -74,12 +74,15 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  get code(){return podCode()},get extras(){return podExtras()},load:loadPod,findCode,
  clear(){clearPod();render(now());change()},say(text,seconds){announce(text,seconds);change()},
  // Where the pod is.
+ recordings:recordedLoops.map(({title,artist,bpm,root,mood,bars},i)=>({
+  title,artist,bpm,root,mood,bars,choice:i+6,key:rootNames[root][0]+' '+moods[mood].name.toLowerCase()
+ })),
  places:places.map(p=>p.name),get placeMeta(){return places.map((p,i)=>{
   const v=variants[p.style]
   const byChoice={0:p.grooveName,1:v[0].name,2:v[1].name,4:v[2].name,5:v[3].name,3:'My track'}
   const grooveItems=grooveOrder.map(choice=>({choice,name:byChoice[choice],pro:isGroovePro(i,choice)}))
   const grooves=grooveItems.map(g=>g.name)
-  const activeName=i===wanted?(backingOn?byChoice[grooveChoice]:'Backing off'):p.grooveName
+  const activeName=i===wanted?(backingOn?byChoice[grooveChoice]??recordedLoops[grooveChoice-6]?.title:'Backing off'):p.grooveName
   return {name:p.name,pro:!!p.pro,defaultBpm:p.bpm,bpm:i===wanted?activeBpm():p.bpm,grooves,grooveItems,groove:activeName}
  })},grooveOrder,placeThumb:drawPlaceThumb,
  get tempo(){return {bpm:activeBpm(),defaultBpm:defaultBpm(),custom:customBpm!=null,swing:customSwing!=null?customSwing:defaultSwingPct(),defaultSwing:defaultSwingPct(),customSwing:customSwing!=null}},

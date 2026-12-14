@@ -39,7 +39,7 @@ const isVoicePro=i=>!!podVoices[i]?.pro
 const canUseVoice=i=>!isVoicePro(i)||isPro()
 const isPlacePro=i=>!!places[i]?.pro
 const canUsePlace=i=>!isPlacePro(i)||isPro()
-const isGroovePro=(placeIdx,choice)=>choice!==ownMix&&(isPlacePro(placeIdx)||choice>=4)
+const isGroovePro=(placeIdx,choice)=>choice<6&&choice!==ownMix&&(isPlacePro(placeIdx)||choice>=4)
 const canUseGroove=(placeIdx,choice)=>!isGroovePro(placeIdx,choice)||isPro()
 
 function notifyTierChange(){

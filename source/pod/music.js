@@ -34,6 +34,7 @@ function groove(n,show){
  const patterns=worldKicks[style]??worldKicks.lake
  let kicks=light?(n===0?[0,10]:[0]):patterns[(b+floor(b/4))%patterns.length]
  if(variant)kicks=variant.kick
+ if(grooveChoice>=6)kicks=[0,4,8,12]
  if(!backingOn||grooveChoice===ownMix)kicks=[]
  return {b,light,kicks,force:show?pulse[n]:1,style,variant}
 }
@@ -57,9 +58,9 @@ function applyWorldGroove(placeIdx,liveSwitch=false,opts={}){
  if(liveSwitch&&!opts.silent)announce(p.name+' · '+bpm+' BPM '+p.grooveName,4)
 }
 function setTempo(bpm,opts={}){
- const raw=bpm==null?null:clamp(Math.round(bpm),60,180)
+ const raw=bpm==null?null:clamp(Math.round(bpm*2)/2,60,180)
  const next=raw===defaultBpm()?null:raw
- if(next===customBpm)return
+ if(next===customBpm&&!opts.restart)return
  customBpm=next
  applyWorldGroove(wanted,false,opts)
  reclockAudio()
@@ -75,6 +76,7 @@ function setSwing(pct,opts={}){
  if(!opts.silent)change()
 }
 function studio(ac,bounce=false){
+ const prepareLoop=loopPlayer(ac)
  const rand=seed(3918),sr=ac.sampleRate
  const acoustic=instruments(ac),bank={},master=ac.createGain(),dcCut=ac.createBiquadFilter(),lim=ac.createDynamicsCompressor()
  const output=ac.createGain(),verb=ac.createConvolver(),verbIn=ac.createBiquadFilter(),verbDamp=ac.createBiquadFilter(),wet=ac.createGain()
@@ -715,7 +717,7 @@ function studio(ac,bounce=false){
     const {buf,base}=recording(V.sample,m,V.zones),src=ac.createBufferSource()
     const drift=sin(n.j*9.7+n.p*31.3+c.id*17.1)*1.8
     src.buffer=buf;src.playbackRate.value=2**((m-base)/12);src.detune.value=drift
-    src.connect(env);src.start(t);src.stop(end+.02)
+    connectInstrument(ac,src,env,V.amp,t,end+.02);src.start(t);src.stop(end+.02)
    }
    if(V.breath){
     const bSrc=ac.createBufferSource(),bp=ac.createBiquadFilter(),bg=ac.createGain()
@@ -885,6 +887,7 @@ function studio(ac,bounce=false){
   function soloVoiceNote(voiceIdx,midi,x,vel,sustained,atTime=null){
    const V=podVoices[voiceIdx],t=max(atTime!==null?zero+atTime:ac.currentTime+.003,ac.currentTime+.002)
    if(V.electric&&V.center<50)midi-=24
+   if(V.amp==='heavy')midi-=12
    const f=hz(midi),plucked=V.filter==='pluck',cap=sr*.42
    const env=ac.createGain(),e=env.gain,pan=ac.createStereoPanner(),flt=ac.createBiquadFilter()
    pan.pan.value=clamp((x-.5)*.72,-.65,.65);flt.type='lowpass'
@@ -914,8 +917,8 @@ function studio(ac,bounce=false){
     }
     const lfo=ac.createOscillator(),vib=ac.createGain()
     lfo.frequency.value=4.9;vib.gain.value=0;lfo.connect(vib);vib.connect(src.detune);lfo.start(t)
-    src.connect(flt);src.start(t)
     const stopAt=t+(sustained&&!plucked?2.75:sustained?2.4:1.35)
+    connectInstrument(ac,src,flt,V.amp,t,stopAt+.02);src.start(t)
     e.setValueAtTime(gVal,t+att)
     if(V.sample&&takes[V.sample]&&plucked){
      // Let the recorded decay breathe before damping the strings, bars or chimes.
@@ -1106,8 +1109,30 @@ function studio(ac,bounce=false){
     }
    }
    if(grooveChoice===ownMix||(!backingOn&&bounce))return
+   if(grooveChoice>=6){
+    if(!show||n<19)arrangeRecording(idx,base)
+    return
+   }
    outlet=bed
    try{arrangeBacking(idx,n,show,base)}finally{outlet=null}
+  }
+  // Each bar gets an exact source offset. A short overlap covers key changes
+  // and lets a newly selected take join the playing bar at the right beat.
+  function arrangeRecording(idx,base){
+   const clip=recordedLoops[grooveChoice-6]
+   const {buffer,rate}=prepareLoop(clip,keyed(idx).root,bar)
+   const start=max(base,cutIn,ac.currentTime-zero),end=base+bar
+   if(start>=end)return
+   const src=ac.createBufferSource(),gain=ac.createGain(),g=gain.gain
+   src.buffer=buffer;src.loop=true;src.playbackRate.value=rate
+   src.connect(gain);gain.connect(bed[0])
+   const volume=.74
+   g.setValueAtTime(0,zero+start)
+   g.linearRampToValueAtTime(volume,zero+min(start+.008,end))
+   g.setValueAtTime(volume,zero+end)
+   g.linearRampToValueAtTime(0,zero+end+.008)
+   src.start(zero+start,((idx%clip.bars)*bar+start-base)*rate)
+   src.stop(zero+end+.008)
   }
   function arrangeBacking(idx,n,show,base){
    const {scale:S,chords}=keyed(idx)
@@ -1326,7 +1351,7 @@ function studio(ac,bounce=false){
     let e=events.shift()
     if(e.at>=time-.17||bounce)e.fn(max(e.at,time))
    }
-   if(backingOn&&grooveChoice!==ownMix&&!show&&!landed&&limit>=until-.001){
+   if(backingOn&&grooveChoice<6&&grooveChoice!==ownMix&&!show&&!landed&&limit>=until-.001){
     landed=true
     const q=until,{scale:S,chords}=keyed(0)
     sound('kick',q,.262,1)
@@ -1421,7 +1446,7 @@ function studio(ac,bounce=false){
    }else if(V.sample){
     const {buf,base}=recording(V.sample,m,V.zones),src=ac.createBufferSource()
     src.buffer=buf;src.playbackRate.value=2**((m-base)/12)
-    src.connect(g);src.start(t);src.stop(end+.02);nodes.push(src)
+    connectInstrument(ac,src,g,V.amp,t,end+.02);src.start(t);src.stop(end+.02);nodes.push(src)
    }else{
     for(const [ratio,w] of V.partials){
      const o=ac.createOscillator(),og=ac.createGain()

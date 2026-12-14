@@ -10,6 +10,7 @@ const drumRows=['Kick','Snare','Tom','Conga','Rim','Clap','Hat','Shaker']
 const voiceCategories=[
  {id:'keys',name:'Keys & Mallets',short:'Keys'},
  {id:'strings',name:'Strings & Plucked',short:'Strings'},
+ {id:'guitars',name:'Electric Guitars',short:'Guitars'},
  {id:'winds',name:'Winds & Voices',short:'Winds'},
  {id:'synth',name:'Synths & Leads',short:'Synths'},
  {id:'bass',name:'Bass & Sub',short:'Bass'},
@@ -91,7 +92,12 @@ const podVoices=[
   ['odaiko','odaiko',.68,.88,1.04,0],['shime','shime',.54,.94,1.12,-.06],
   ['ka','ka',.4,.94,1.1,-.24],['tsuzumi','tsuzumi',.44,.9,1.16,.24],
   ['hyoshigi','hyoshigi',.34,.95,1.08,-.18],['rin','rin',.28,.96,1.05,.22],
-  ['chappa','chappa',.28,.92,1.06,.28],['windPerc','windPerc',.26,.94,1.08,-.28]]}
+  ['chappa','chappa',.28,.92,1.06,.28],['windPerc','windPerc',.26,.94,1.08,-.28]]},
+ // Append only. Voice numbers are part of shared pod links.
+ {name:'Clean Electric',cat:'guitars',sample:'bridge',amp:'clean',detail:'Bright bridge pickup · clean rhythm',tint:'113,235,225',center:59,level:.23,rise:.002,fall:.39,space:.37,echo:.12,filter:'pluck',partials:[]},
+ {name:'Blues Crunch',cat:'guitars',sample:'bridge',amp:'blues',detail:'Warm mids · soft breakup',tint:'255,184,94',center:57,level:.162,rise:.003,fall:.32,space:.29,echo:.09,partials:[]},
+ {name:'Heavy Rhythm',cat:'guitars',sample:'bridge',amp:'heavy',detail:'Tight high gain · palm mute',tint:'255,113,105',center:47,level:.265,rise:.002,fall:.105,space:.1,echo:0,partials:[]},
+ {name:'Singing Lead',cat:'guitars',sample:'bridge',amp:'lead',detail:'Long sustain · delayed vibrato',tint:'205,157,255',center:67,level:.133,rise:.009,fall:.54,space:.46,echo:.24,partials:[]}
 ]
 // How a calf with nothing on it starts out.
 const plain={fx:0,amount:.5}
@@ -103,7 +109,7 @@ const podPlaces={
 }
 let pod=[],pen=[],calfSerial=0,lastTurn=null,lastPhrase=null,notice=null,hovered=null
 // The whale can loop a shared melody, and the sky holds glowing Constellation Hooks.
-const soloVoiceIds=[0,14,9,10,11,1,7,16,17,20,21,22,23,2,3,4,5,6,8,12,13,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41]
+const soloVoiceIds=[0,14,9,10,11,1,7,16,17,20,21,22,23,2,3,4,5,6,8,12,13,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,45,46,47,48]
 const rhythmFeels=[{name:'1/16',label:'1/16 Pocket'},{name:'1/8',label:'1/8 Flow'},{name:'Trip',label:'Triplet Cascade'},{name:'1/32',label:'1/32 Runs'}]
 const pinTint='236,158,255'
 const hookSets=[

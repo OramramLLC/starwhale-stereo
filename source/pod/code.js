@@ -1,7 +1,7 @@
 // THE POD CODE
 // A whole pod fits in a short string of letters and digits, so a link can carry the song itself.
 // Codes may come from anyone. Reading one either gives a pod that is valid in every detail, or null.
-const codeDigits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',codeVersion=6
+const codeDigits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',codeVersion=7
 // The first links held only the calves and the song. They open in the key and place they were made in.
 const firstWorld={root:2,mood:0,place:0}
 const barSizes=[1,2,4]
@@ -26,7 +26,8 @@ function writeCode({calves,pen=[],song,loop,world,tracks=[]}){
   calves.length>6||pen.length>12||all.some(c=>c.voice>=24||c.place>=6)
  const expanded=world.groove||world.backing===false||tracks.length||fractional(song?.notes)||
   all.some(c=>c.fx>255||c.phrase.length>255||(!c.custom&&(fractional(c.phrase)||fractional(c.answer))))
- const ver=needsV6?codeVersion:expanded?5:all.some(needsFine)?4:pen.length?3:2,hasFine=ver>=4
+ const needsV7=world.groove>=6||all.some(c=>c.voice>=45)||world.bpm%1
+ const ver=needsV7?7:needsV6?6:expanded?5:all.some(needsFine)?4:pen.length?3:2,hasFine=ver>=4
  const unit=ver>=5?2:1
  const tune=(list,lengths)=>{
   put(list.length,7)
@@ -68,7 +69,7 @@ function writeCode({calves,pen=[],song,loop,world,tracks=[]}){
   for(const c of pen)putCalf({...c,hushed:false},0)
  }
  if(ver>=5){
-  put(world.groove??0,ver>=6?3:2);put(world.backing===false?0:1,1)
+  put(world.groove??0,ver>=7?5:ver>=6?3:2);put(world.backing===false?0:1,1)
   for(let i=0;i<3;i++){
    const track=tracks.find(c=>c.slot===i)
    put(track?1:0,1);if(track)putCalf(track,track.place)
@@ -77,7 +78,7 @@ function writeCode({calves,pen=[],song,loop,world,tracks=[]}){
  if(ver>=6){
   const hasBpm=world.bpm!=null
   put(hasBpm?1:0,1)
-  if(hasBpm)put(clamp(Math.round(world.bpm),60,200)-40,8)
+  if(hasBpm)put(ver>=7?clamp(Math.round(world.bpm*2),120,360)-120:clamp(Math.round(world.bpm),60,200)-40,8)
   const hasSwing=world.swing!=null
   put(hasSwing?1:0,1)
   if(hasSwing)put(Math.round(clamp(world.swing)*20),5)
@@ -115,7 +116,7 @@ function readCode(code){
  }
  const readCalf=(first,ver)=>{
   const custom=get(1)===1,fine=ver>=4&&get(1)===1
-  const bars=barSizes[under(get(2),3)],voice=under(get(first?4:ver>=6?6:5),podVoices.length)
+  const bars=barSizes[under(get(2),3)],voice=under(get(first?4:ver>=6?6:5),ver>=7?podVoices.length:Math.min(45,podVoices.length))
   const shift=12*(get(3)-4),octave=under(get(2),3)-1,tone=under(get(6),51)/50
   const hushed=get(1)===1,place=under(get(ver>=6?4:3),ver>=6?10:6),home=get(3)
   const fx=first?0:under(get(ver>=5?10:8),2**fxNames.length),amount=first?.5:under(get(5),21)/20
@@ -144,7 +145,7 @@ function readCode(code){
   }
   const tracks=[]
   if(version>=5){
-   world.groove=under(get(version>=6?3:2),version>=6?6:4);world.backing=!!get(1)
+   world.groove=under(get(version>=7?5:version>=6?3:2),version>=7?26:version>=6?6:4);world.backing=!!get(1)
    for(let slot=0;slot<3;slot++)if(get(1)){
     const track=readCalf(false,version)
     if(!track.custom)fail()
@@ -152,7 +153,7 @@ function readCode(code){
    }
   }
   if(version>=6){
-   if(get(1)){const bpm=get(8)+40;if(bpm<60||bpm>200)fail();world.bpm=bpm}
+   if(get(1)){const bpm=version>=7?get(8)/2+60:get(8)+40;if(bpm<60||bpm>(version>=7?180:200))fail();world.bpm=bpm}
    if(get(1))world.swing=under(get(5),21)/20
   }
   return at===bits.length?{loop,world,calves,pen,song,...(version>=5?{tracks}:{})}:null

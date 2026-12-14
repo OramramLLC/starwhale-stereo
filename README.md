@@ -10,9 +10,21 @@ Open the mountain icon and pick a groove under **Backing**. Free players have se
 * **My track** gives you three editable loops outside the six calf slots. Start with Drums, Bass and Keys, or change any of them. Select a loop to write, then choose **Back to track**. Switching to a preset leaves your loops in place.
 * Pod links, saved files and WAV exports follow the selected backing. A shared pod includes the custom loops even when another groove is selected. Older pods open with their world's original groove.
 
+### Recorded loops
+
+Open **Place → Backing → Recorded loops** to try 20 stereo recordings in any world. Selecting a recording starts it at its source tempo and estimated key, including major or minor. Use **Tempo** for 60–180 BPM in half-beat increments and **Key** for transposition. Live key changes take effect on a bar boundary. Tempo changes restart the clock just as they do for the other grooves.
+
+**Reset** beside Tempo restores just the loop's BPM. **Match source** restores both tempo and key. Muting the backing or reopening a saved pod keeps your edits.
+
+These are four- or eight-bar excerpts. Their internal harmony and rhythmic feel are fixed. Mood and swing change the parts you play over a recording. Keys are estimates, particularly for percussion-heavy or chromatic music. Large speed or pitch changes can introduce audible artifacts. Use Match source as a starting point.
+
+Recorded loops and the four electric guitars are available on Free. Pods with these features or fractional BPM use version 7 links and need an updated player. Previous links still open.
+
 ## Instruments
 
-All 45 categorized voices (24 Free + 21 Pro, including 6 drum kits) support 1/8, 1/16 and 1/32 grids. Browse voices by family (**Keys**, **Strings**, **Winds**, **Synths**, **Bass**, **Drums**) or jump straight from the category sub-dropdown in Studio or the soloist picker. On phones, open **Grid** for melody or **Drums** for kits. On longer patterns use the bar buttons to switch pages. For live drawing, cycle the rhythm feel with **T** until it reads **1/32**.
+All 49 categorized voices (28 Free + 21 Pro, including 6 drum kits) support 1/8, 1/16 and 1/32 grids. Browse voices by family (**Keys**, **Strings**, **Guitars**, **Winds**, **Synths**, **Bass**, **Drums**) or jump straight from the category sub-dropdown in Studio or the soloist picker. On phones, open **Grid** for melody or **Drums** for kits. On longer patterns use the bar buttons to switch pages. For live drawing, cycle the rhythm feel with **T** until it reads **1/32**.
+
+Choose **Guitars** in Studio or the soloist picker for Clean Electric, Blues Crunch, Heavy Rhythm or Singing Lead. Heavy Rhythm adds a muted fifth. Hold a Singing Lead note to hear its vibrato develop. The original acoustic Guitar remains under **Strings**.
 
 Try **Bass rift** at 140 BPM. Play **Wobble** with **0**, then use **E** to move through Growl, Laser and Surge. Try **Riptide** on a calf for distortion and a tempo-synced filter, or adjust **Grind** and **Wah** individually.
 
@@ -42,6 +54,7 @@ node source/test/code.test.cjs
 node source/test/answer.test.cjs
 node source/test/instruments.test.cjs
 node source/test/expansion.test.cjs
+node source/test/recordings.test.cjs
 ```
 
 ## Install on Phone (PWA)

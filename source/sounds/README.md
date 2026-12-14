@@ -1,6 +1,6 @@
 # Whalesong sound bank
 
-The Free 92 source recordings come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e) by Versilian Studios and contributors, released under [CC0 1.0](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE).
+The original 92 Free recordings come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e) by Versilian Studios and contributors, released under [CC0 1.0](https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE).
 
 * The acoustic kit uses recorded bass drum, modern snare, toms, conga and quinto, cross-stick and rimshot, claps, open and closed hats, and shakers. A synthesized low drum resonance reinforces the recorded kick.
 * Reef combines frame drum, cajón, slit drum, bongos, claves, claps, tambourine and shakers.
@@ -20,6 +20,14 @@ The Pro tier adds 114 recordings across 13 melodic voices and 3 drum kits (26 pe
 ## Offline build
 
 `index.json` + `instruments.pcm` (Free) and `pro-index.json` + `pro.pcm` (Pro) store original filenames, sample rates, lengths and verified sounding MIDI pitches in the order mono 16-bit little-endian takes appear. Keep each index paired with its PCM file. `pack.cjs` merges both banks cleanly for the standalone HTML game, trailer and PWA build.
+
+## Electric guitars and recorded loops
+
+`guitars.json` and `guitars.pcm` hold 13 mono, 24 kHz notes from [FreePats FSBS Clean #1](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) (bridge, small FLAC, 2026-08-07). The four tones share these samples and use different processing in Web Audio.
+
+`loops.json` lists original links, SHA-256 hashes, musical estimates and cut points. Preserve the order because saved pod IDs start at 6. Each entry in `loops.adpcm` is 32 kHz stereo, left then right, independent IMA ADPCM predictors starting at zero, high nibble first. The browser decodes the selected loop, time-stretches it with waveform similarity overlap-add and resamples for pitch. It schedules each bar against the same clock used by the sequencer. See [LICENSES.txt](../../LICENSES.txt) for sources.
+
+To regenerate both banks, put the 20 original recordings and the unpacked FreePats bank in one directory. Run `python source/sounds/prepare_recordings.py /path/to/directory` with Python 3.12, NumPy and imageio-ffmpeg. The regular build uses the packed files and needs none of those tools.
 
 ## Optional regeneration
 

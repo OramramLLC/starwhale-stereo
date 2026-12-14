@@ -107,7 +107,7 @@ function openFirst(){
  const first=(options.first??[]).map(w=>typeof w==='string'?readCode(findCode(w)??w)?.world:w).find(w=>places[w?.place])
  if(first){
   wanted=first.place;configureBacking(first.groove,first.backing)
-  if(first.bpm!=null)customBpm=clamp(Math.round(first.bpm),60,180)
+  if(first.bpm!=null)customBpm=clamp(Math.round(first.bpm*2)/2,60,180)
   if(first.swing!=null)customSwing=clamp(first.swing)
   if(moods[first.mood])setKey(first.root,first.mood)
  }

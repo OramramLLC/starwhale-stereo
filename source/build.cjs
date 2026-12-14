@@ -4,10 +4,12 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {writeIcons}=require('./icons.cjs')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
-const engine=[...['world','whale','ocean'].map(k=>'shared/'+k),...['tier','painters','rift','worlds_pro','places','tuning','effects','instruments','current','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'pod/'+k)]
+const engine=[...['world','whale','ocean'].map(k=>'shared/'+k),...['tier','painters','rift','worlds_pro','places','tuning','effects','instruments','current','recordings','backing','grooves','music','answer','pod','studio','code','keep','opening','scene','gestures','bounce','end'].map(k=>'pod/'+k)]
  .map(k=>read(k+'.js')).join('\n')
  .replace('/* VCSL */{}',()=>JSON.stringify(require('./sounds/pack.cjs')()))
+ .replace('/* RECORDINGS */[]',()=>JSON.stringify(require('./sounds/pack.cjs').loops()))
 const page=read('pod/player.html')
+const licenses=fs.readFileSync(path.resolve(__dirname,'../LICENSES.txt'))
 if(page.split('/* ENGINE */').length!==2)throw new Error('player.html needs exactly one engine insertion point')
 if(page.split('<!-- PWA_HEAD -->').length!==2)throw new Error('player.html needs exactly one PWA_HEAD insertion point')
 if(page.split('/* PWA_SW */').length!==2)throw new Error('player.html needs exactly one PWA_SW insertion point')
@@ -27,7 +29,8 @@ function assemble({homeUrl='',pwaHead='',pwaSw=''}){
 
 // 1) Standalone single-file offline HTML
 const target=path.resolve(__dirname,'../Starwhale-Stereo.html')
-fs.writeFileSync(target,assemble({homeUrl:home}))
+fs.writeFileSync(target,assemble({homeUrl:home})
+ .replace('href="./LICENSES.txt"', 'href="data:text/plain;charset=utf-8;base64,'+licenses.toString('base64')+'"'))
 
 // 1b) Choreographed Feature Showcase Trailer Recorder
 const trailerSrc=path.join(__dirname,'trailer/trailer.html')
@@ -79,9 +82,10 @@ const pwaSw=`if('serviceWorker' in navigator&&window.self===window.top&&!window.
 const distIndex=assemble({homeUrl:home,pwaHead,pwaSw})
 fs.writeFileSync(path.join(distDir,'index.html'),distIndex)
 fs.writeFileSync(path.join(distDir,'manifest.webmanifest'),manifest)
+fs.writeFileSync(path.join(distDir,'LICENSES.txt'),licenses)
 
-const cacheHash=crypto.createHash('sha256').update(distIndex).update(manifest).digest('hex').slice(0,8)
-const assets=['./','./index.html','./manifest.webmanifest',...iconFiles.map(f=>'./icons/'+f)]
+const cacheHash=crypto.createHash('sha256').update(distIndex).update(manifest).update(licenses).digest('hex').slice(0,8)
+const assets=['./','./index.html','./manifest.webmanifest','./LICENSES.txt',...iconFiles.map(f=>'./icons/'+f)]
 const swSource=`'use strict'
 const CACHE='starwhale-${cacheHash}'
 const ASSETS=${JSON.stringify(assets)}
@@ -95,7 +99,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return
  const url=new URL(e.request.url)
  if(url.origin!==self.location.origin)return
- if(e.request.mode==='navigate'){
+ if(e.request.mode==='navigate'&&!url.pathname.endsWith('/LICENSES.txt')){
   e.respondWith(fetch(e.request).then(res=>{
    if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',copy))}
    return res

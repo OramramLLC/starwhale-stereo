@@ -1,7 +1,7 @@
 // node source/test/code.test.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
 const {writeCode,readCode,findCode,codeCheck,codeDigits}=new Function(`
-const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(45),moods=Array(4),places=Array(12),fxNames=Array(10)
+const {abs,min,max,floor}=Math,clamp=(n,a=0,b=1)=>min(b,max(a,n)),podVoices=Array(49),moods=Array(4),places=Array(12),fxNames=Array(10)
 ${fs.readFileSync(path.join(__dirname,'../pod/code.js'),'utf8')}
 return {writeCode,readCode,findCode,codeCheck,codeDigits}`)()
 let x=11;const R=()=>(x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296,I=n=>Math.floor(R()*n)
@@ -161,3 +161,13 @@ for(const c of v6Codes){
  assert.equal(readCode(c.slice(0,-1-I(5))),null)
 }
 console.log('ok',v6Codes.length,'v6 pro pods. Longest',v6MaxLen+'. Typos caught',v6Caught+'/'+v6Codes.length)
+
+for(let groove=6;groove<26;groove++)for(const backing of [true,false]){
+ const world={root:groove%12,mood:groove%4,place:groove%12,groove,backing,bpm:[60,60.5,65.5,172,180][groove%5]}
+ const calves=backing?[45,46,47,48].map((id,i)=>part(id,run,i)):[]
+ const code=writeCode({calves,world})
+ assert.deepStrictEqual(readCode(code).world,world)
+ assert.deepStrictEqual(readCode(code).calves,calves)
+}
+assert.equal(readCode(writeCode({world:{root:0,mood:1,place:1,groove:26},calves:[]})),null)
+console.log('ok v7 recorded loops, electric guitars and half-BPM tempos')

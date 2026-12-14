@@ -2,17 +2,19 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync(path.join(__dirname,'../pod',file),'utf8')
 const {voiceCategories,podVoices:voices}=new Function('ice','seafoam',read('pod.js').split('// How a calf')[0]+'\nreturn {voiceCategories,podVoices}')()
-assert.equal(voices.length,45,'expected 45 total voices')
+assert.equal(voices.length,49,'expected 49 total voices')
 assert.deepEqual(voices.slice(15,24).map(v=>v.name),['Drums','Piano','Vibes','Reef','Electro','Wobble','Growl','Laser','Surge'])
-assert.deepEqual(voices.slice(24).map(v=>v.name),['Rhodes','Celesta','Steelpan','Clavinet','Cello','Pizzicato','Koto','Sitar','Trumpet','Sax','Panflute','Chiptune','DreamPad','Pluck','GlassBell','Sub 808','Acid 303','Reese','808 Kit','Lo-Fi Kit','Taiko'])
+assert.deepEqual(voices.slice(24,45).map(v=>v.name),['Rhodes','Celesta','Steelpan','Clavinet','Cello','Pizzicato','Koto','Sitar','Trumpet','Sax','Panflute','Chiptune','DreamPad','Pluck','GlassBell','Sub 808','Acid 303','Reese','808 Kit','Lo-Fi Kit','Taiko'])
+assert.deepEqual(voices.slice(45).map(v=>v.amp),['clean','blues','heavy','lead'])
+assert(voices.slice(45).every(v=>v.sample==='bridge'&&v.cat==='guitars'))
 const catIds=new Set(voiceCategories.map(c=>c.id))
 voices.forEach((v,i)=>{
  assert(catIds.has(v.cat),`voice ${v.name} has valid category ${v.cat}`)
- assert.equal(!!v.pro,i>=24,`voice ${v.name} pro flag`)
+ assert.equal(!!v.pro,i>=24&&i<45,`voice ${v.name} pro flag`)
  if(v.kit)assert.equal(v.kit.length,8,`kit ${v.name} has 8 rows`)
 })
 const packed=require('../sounds/pack.cjs')()
-const index={...require('../sounds/index.json'),...require('../sounds/pro-index.json')}
+const index={...require('../sounds/index.json'),...require('../sounds/pro-index.json'),...require('../sounds/guitars.json')}
 const {instruments,hatPedal}=new Function('packed',`
 const {abs}=Math
 ${read('instruments.js').replace('/* VCSL */{}','packed')}
