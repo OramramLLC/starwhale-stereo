@@ -1,0 +1,27 @@
+{
+  "name": "starwhale-stereo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Draw a melody in the sky. A starwhale answers, and a calf stays to keep singing it.",
+  "scripts": {
+    "build": "node source/build.cjs",
+    "test": "node source/test/code.test.cjs && node source/test/answer.test.cjs && node source/test/instruments.test.cjs && node source/test/expansion.test.cjs",
+    "assets:prepare": "node source/mobile-assets.cjs",
+    "assets:generate": "node source/mobile-assets.cjs && npx capacitor-assets generate --assetPath resources --android --ios --iconBackgroundColor #02091b --iconBackgroundColorDark #02091b --splashBackgroundColor #02091b --splashBackgroundColorDark #02091b",
+    "cap:sync": "npm run build && npx cap sync",
+    "cap:android": "npx cap open android",
+    "cap:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  }
+}

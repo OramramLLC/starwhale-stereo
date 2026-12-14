@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Starwhale Stereo</string>
+    <string name="title_activity_main">Starwhale Stereo</string>
+    <string name="package_name">com.oramram.starwhalestereo</string>
+    <string name="custom_url_scheme">com.oramram.starwhalestereo</string>
+</resources>

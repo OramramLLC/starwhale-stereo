@@ -74,9 +74,9 @@ const pwaHead=[
  '<meta property="og:image" content="./icons/icon-512.png">'
 ].join('\n')
 
-const pwaSw=`if('serviceWorker' in navigator&&(/^https?:$/.test(location.protocol))&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}`
+const pwaSw=`if('serviceWorker' in navigator&&!window.Capacitor?.isNativePlatform?.()&&(/^https?:$/.test(location.protocol))&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}`
 
-const distIndex=assemble({homeUrl:'',pwaHead,pwaSw})
+const distIndex=assemble({homeUrl:home,pwaHead,pwaSw})
 fs.writeFileSync(path.join(distDir,'index.html'),distIndex)
 fs.writeFileSync(path.join(distDir,'manifest.webmanifest'),manifest)
 

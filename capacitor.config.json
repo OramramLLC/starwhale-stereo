@@ -1,0 +1,34 @@
+{
+  "appId": "com.oramram.starwhalestereo",
+  "appName": "Starwhale Stereo",
+  "webDir": "dist",
+  "backgroundColor": "#02091b",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false,
+    "backgroundColor": "#02091b"
+  },
+  "android": {
+    "backgroundColor": "#02091b",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2500,
+      "launchAutoHide": false,
+      "backgroundColor": "#02091b",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#02091b"
+    }
+  }
+}

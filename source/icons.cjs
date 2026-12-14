@@ -42,9 +42,10 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v
 const mix=(a,b,t)=>a+(b-a)*t
 const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0));return t*t*(3-2*t)}
 
-function renderIconRGBA(size,maskable=false){
+function renderIconRGBA(size,maskable=false,layer='full'){
  const data=Buffer.alloc(size*size*4)
- const scale=maskable?0.74:1
+ const isFg=layer==='foreground',isBg=layer==='background'
+ const scale=isFg?0.62:maskable?0.74:1
  const ang=-31*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang)
  const pxWidth=1/size
  const aa=Math.max(1.2*pxWidth,0.0022)/scale
@@ -54,7 +55,7 @@ function renderIconRGBA(size,maskable=false){
  const bgStars=[[-0.36,-0.33,0.011,0.55],[0.35,-0.31,0.012,0.65],[0.34,0.33,0.010,0.5],[ -0.35,0.29,0.009,0.45]]
  for(let py=0;py<size;py++){
   for(let px=0;px<size;px++){
-   let rSum=0,gSum=0,bSum=0
+   let rSum=0,gSum=0,bSum=0,aSum=0
    for(let sy=0;sy<2;sy++){
     for(let sx=0;sx<2;sx++){
      const x=((px+(sx+0.5)*0.5)/size-0.5)/scale
@@ -62,64 +63,148 @@ function renderIconRGBA(size,maskable=false){
      const x0=(px+(sx+0.5)*0.5)/size-0.5,y0=(py+(sy+0.5)*0.5)/size-0.5
      const rad0=Math.hypot(x0,y0)
      const rad=Math.hypot(x,y)
-     // Deep night sky radial backdrop with soft seafoam/cobalt nebula glow
-     const skyT=smooth(0.05,0.72,rad0)
-     let r=mix(14,2,skyT),g=mix(44,9,skyT),b=mix(88,27,skyT)
-     const aurora=Math.exp(-rad*rad*7.2)*0.45
-     r+=aurora*46;g+=aurora*118;b+=aurora*175
+     let r=0,g=0,b=0,a=1
+     if(!isFg){
+      // Deep night sky radial backdrop with soft seafoam/cobalt nebula glow
+      const skyT=smooth(0.05,0.72,rad0)
+      r=mix(14,2,skyT);g=mix(44,9,skyT);b=mix(88,27,skyT)
+      const aurora=Math.exp(-rad*rad*7.2)*0.45
+      r+=aurora*46;g+=aurora*118;b+=aurora*175
+     }
+     if(!isBg){
+      // Background pinprick stars
+      if(!isFg&&(!maskable||rad0<0.43)){
+       for(const [bx,by,br,ba] of bgStars){
+        const d=Math.hypot(x-bx,y-by)
+        const sGlow=Math.exp(-d*d/(br*br*9))*ba*0.4
+        const sCore=1-smooth(br*0.5,br*1.2,d)
+        r+=sGlow*255+sCore*255*ba;g+=sGlow*240+sCore*244*ba;b+=sGlow*195+sCore*220*ba
+       }
+      }
 
-     // Background pinprick stars
-     if(!maskable||rad0<0.43){
-      for(const [bx,by,br,ba] of bgStars){
-       const d=Math.hypot(x-bx,y-by)
-       const sGlow=Math.exp(-d*d/(br*br*9))*ba*0.4
-       const sCore=1-smooth(br*0.5,br*1.2,d)
-       r+=sGlow*255+sCore*255*ba;g+=sGlow*240+sCore*244*ba;b+=sGlow*195+sCore*220*ba
+      // Subtle warm celestial glow behind emblem
+      const halo=Math.exp(-rad*rad*14)*0.32
+      if(!isFg){r+=halo*255;g+=halo*208;b+=halo*128}
+
+      // 1) Central golden ring (SVG r=15/48 = 0.3125)
+      const dRing=Math.abs(rad-0.3125)-0.014
+      const ringA=1-smooth(-aa,aa,dRing)
+
+      // 2) Tilted orbit ellipse (SVG rx=23/48 = 0.479, ry=7/48 = 0.1458, rotated -31 deg)
+      const ex=ca*x+sa*y,ey=-sa*x+ca*y
+      const rx=0.4792*0.92,ry=0.1458*0.92
+      const eNorm=Math.hypot(ex/rx,ey/ry)
+      const eGrad=Math.hypot(ex/(rx*rx),ey/(ry*ry))||1
+      const dEllipse=Math.abs(eNorm-1)/eGrad-0.013
+      const ellA=1-smooth(-aa,aa,dEllipse)
+
+      // 3) Four-point star crest (matches M24 1 Q25 21 35 24 Q25 25 24 47 Q23 26 13 24 Q23 21 24 1)
+      const ux=Math.abs(x)/0.229,uy=Math.abs(y)/0.455
+      const starField=Math.pow(ux+1e-4,0.52)+Math.pow(uy+1e-4,0.52)-1
+      const starA=1-smooth(-aa*2.4,aa*2.4,starField*0.18)
+
+      // 4) Orbiting moon/star dot
+      const dOrb=Math.hypot(x-orbX,y-orbY)-0.036
+      const orbA=1-smooth(-aa,aa,dOrb)
+
+      if(isFg){
+       const glowA=Math.exp(-rad*rad*14)*0.28
+       a=clamp(Math.max(ringA*0.95,ellA*0.95,orbA,starA,glowA),0,1)
+       if(a>0){
+        r=255;g=218;b=144
+        const strokeA=Math.max(ringA,ellA)
+        if(strokeA>0){r=mix(r,255,strokeA);g=mix(g,220,strokeA);b=mix(b,149,strokeA)}
+        if(orbA>0){r=mix(r,255,orbA);g=mix(g,232,orbA);b=mix(b,174,orbA)}
+        if(starA>0){
+         const core=Math.exp(-rad*rad*34)
+         r=mix(r,255,starA);g=mix(g,mix(226,252,core),starA);b=mix(b,mix(160,235,core),starA)
+        }
+       }
+      }else{
+       // Composite gold (#ffdc95) & warm ivory (#fff5db) emblem
+       const strokeA=Math.max(ringA,ellA)
+       if(strokeA>0){
+        r=mix(r,255,strokeA*0.94);g=mix(g,220,strokeA*0.94);b=mix(b,149,strokeA*0.94)
+       }
+       if(orbA>0){
+        r=mix(r,255,orbA);g=mix(g,232,orbA);b=mix(b,174,orbA)
+       }
+       if(starA>0){
+        const core=Math.exp(-rad*rad*34)
+        r=mix(r,255,starA);g=mix(g,mix(226,252,core),starA);b=mix(b,mix(160,235,core),starA)
+       }
       }
      }
 
-     // Subtle warm celestial glow behind emblem
-     const halo=Math.exp(-rad*rad*14)*0.32
-     r+=halo*255;g+=halo*208;b+=halo*128
+     rSum+=r;gSum+=g;bSum+=b;aSum+=a
+    }
+   }
+   const i=(py*size+px)*4
+   data[i]=clamp(Math.round(rSum*0.25),0,255)
+   data[i+1]=clamp(Math.round(gSum*0.25),0,255)
+   data[i+2]=clamp(Math.round(bSum*0.25),0,255)
+   data[i+3]=isFg?clamp(Math.round(aSum*0.25*255),0,255):255
+  }
+ }
+ return data
+}
 
-     // 1) Central golden ring (SVG r=15/48 = 0.3125)
+function renderSplashRGBA(size){
+ const data=Buffer.alloc(size*size*4)
+ const scale=0.22
+ const ang=-31*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang)
+ const aa=Math.max(1.2/size,0.0018)/scale
+ const orbX=-14/48,orbY=-9/48
+ for(let py=0;py<size;py++){
+  const y0=(py+0.5)/size-0.5
+  const nearY=Math.abs(y0)<=0.16
+  for(let px=0;px<size;px++){
+   const x0=(px+0.5)/size-0.5
+   const rad0=Math.hypot(x0,y0)
+   const i=(py*size+px)*4
+   if(!nearY||Math.abs(x0)>0.16){
+    const skyT=smooth(0.04,0.68,rad0)
+    data[i]=clamp(Math.round(mix(12,2,skyT)),0,255)
+    data[i+1]=clamp(Math.round(mix(38,9,skyT)),0,255)
+    data[i+2]=clamp(Math.round(mix(78,27,skyT)),0,255)
+    data[i+3]=255
+    continue
+   }
+   let rSum=0,gSum=0,bSum=0
+   for(let sy=0;sy<2;sy++){
+    for(let sx=0;sx<2;sx++){
+     const sx0=(px+(sx+0.5)*0.5)/size-0.5,sy0=(py+(sy+0.5)*0.5)/size-0.5
+     const srad0=Math.hypot(sx0,sy0)
+     const skyT=smooth(0.04,0.68,srad0)
+     let r=mix(12,2,skyT),g=mix(38,9,skyT),b=mix(78,27,skyT)
+     const x=sx0/scale,y=sy0/scale,rad=Math.hypot(x,y)
+     const aurora=Math.exp(-rad*rad*4.8)*0.22
+     r+=aurora*46;g+=aurora*118;b+=aurora*175
+     const halo=Math.exp(-rad*rad*14)*0.30
+     r+=halo*255;g+=halo*208;b+=halo*128
      const dRing=Math.abs(rad-0.3125)-0.014
      const ringA=1-smooth(-aa,aa,dRing)
-
-     // 2) Tilted orbit ellipse (SVG rx=23/48 = 0.479, ry=7/48 = 0.1458, rotated -31 deg)
      const ex=ca*x+sa*y,ey=-sa*x+ca*y
      const rx=0.4792*0.92,ry=0.1458*0.92
      const eNorm=Math.hypot(ex/rx,ey/ry)
      const eGrad=Math.hypot(ex/(rx*rx),ey/(ry*ry))||1
      const dEllipse=Math.abs(eNorm-1)/eGrad-0.013
      const ellA=1-smooth(-aa,aa,dEllipse)
-
-     // 3) Four-point star crest (matches M24 1 Q25 21 35 24 Q25 25 24 47 Q23 26 13 24 Q23 21 24 1)
      const ux=Math.abs(x)/0.229,uy=Math.abs(y)/0.455
      const starField=Math.pow(ux+1e-4,0.52)+Math.pow(uy+1e-4,0.52)-1
      const starA=1-smooth(-aa*2.4,aa*2.4,starField*0.18)
-
-     // 4) Orbiting moon/star dot
      const dOrb=Math.hypot(x-orbX,y-orbY)-0.036
      const orbA=1-smooth(-aa,aa,dOrb)
-
-     // Composite gold (#ffdc95) & warm ivory (#fff5db) emblem
      const strokeA=Math.max(ringA,ellA)
-     if(strokeA>0){
-      r=mix(r,255,strokeA*0.94);g=mix(g,220,strokeA*0.94);b=mix(b,149,strokeA*0.94)
-     }
-     if(orbA>0){
-      r=mix(r,255,orbA);g=mix(g,232,orbA);b=mix(b,174,orbA)
-     }
+     if(strokeA>0){r=mix(r,255,strokeA*0.94);g=mix(g,220,strokeA*0.94);b=mix(b,149,strokeA*0.94)}
+     if(orbA>0){r=mix(r,255,orbA);g=mix(g,232,orbA);b=mix(b,174,orbA)}
      if(starA>0){
       const core=Math.exp(-rad*rad*34)
       r=mix(r,255,starA);g=mix(g,mix(226,252,core),starA);b=mix(b,mix(160,235,core),starA)
      }
-
      rSum+=r;gSum+=g;bSum+=b
     }
    }
-   const i=(py*size+px)*4
    data[i]=clamp(Math.round(rSum*0.25),0,255)
    data[i+1]=clamp(Math.round(gSum*0.25),0,255)
    data[i+2]=clamp(Math.round(bSum*0.25),0,255)
@@ -168,4 +253,4 @@ function writeIcons(iconsDir){
  return targets.map(([name])=>name)
 }
 
-module.exports={writeIcons}
+module.exports={writeIcons,encodePNG,renderIconRGBA,renderSplashRGBA}

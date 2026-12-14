@@ -799,6 +799,7 @@ function toggle(id,enabled,title,shortcut=''){
 }
 let audioError=false
 const isTouch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
+const isNative=!!window.Capacitor?.isNativePlatform?.()
 function message(s){el('hint').textContent=s}
 function sync(){
  if(!engine)return
@@ -865,7 +866,7 @@ function syncPod(){
 }
 // Saving and sharing. Your own pod is saved as you play. A pod from someone else is only
 // visited until you choose to keep it, so opening a link can never cost you your own.
-const shelf='whalesong-pod-1',metaHome=document.querySelector('[name=whalesong-home]').content,home=(!window.claude?.use&&/^https?:$/.test(location.protocol))?location.href.split('#')[0]:(metaHome||'')
+const shelf='whalesong-pod-1',metaHome=document.querySelector('[name=whalesong-home]').content,home=(!window.claude?.use&&!isNative&&/^https?:$/.test(location.protocol))?location.href.split('#')[0]:(metaHome||'')
 let visiting=null,saving=0,canSave=true,ready=false,lastSaved=''
 function readShelf(){
  try{const v=JSON.parse(localStorage.getItem(shelf));return v&&typeof v.code==='string'?v:null}catch{return null}
@@ -1670,7 +1671,7 @@ el('beat').onclick=()=>engine.transport()
 el('sound').onclick=()=>{
  engine.mute(!engine.muted);toggle('sound',engine.muted,engine.muted?'Enable sound':'Mute',' · M')
 }
-el('full').hidden=!document.fullscreenEnabled
+el('full').hidden=!document.fullscreenEnabled||isNative
 el('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Full screen unavailable.')}
 }
@@ -1839,7 +1840,8 @@ function dismissBeta(){
 }
 el('betaDismiss').onclick=dismissBeta
 el('betaJoin').onclick=dismissBeta
-if(!betaDismissed&&!hosted){
+if(isNative){const bb=document.querySelector('.beta-bar');if(bb)bb.hidden=true}
+if(!betaDismissed&&!hosted&&!isNative){
  betaTimer=setInterval(()=>{
   if(betaDismissed){clearInterval(betaTimer);betaTimer=0;return}
   if(engine&&engine.started&&!engine.paused&&!document.hidden)playSec+=3
@@ -1848,6 +1850,29 @@ if(!betaDismissed&&!hosted){
    clearInterval(betaTimer);betaTimer=0
   }
  },3000)
+}
+if(isNative){
+ const cap=window.Capacitor?.Plugins||{}
+ try{cap.StatusBar?.setBackgroundColor?.({color:'#02091b'})}catch{}
+ try{cap.StatusBar?.setStyle?.({style:'DARK'})}catch{}
+ try{cap.StatusBar?.hide?.()}catch{}
+ const hideSplash=()=>{try{cap.SplashScreen?.hide?.()}catch{}}
+ requestAnimationFrame(()=>requestAnimationFrame(hideSplash))
+ setTimeout(hideSplash,2500)
+ try{
+  cap.App?.addListener?.('backButton',({canGoBack})=>{
+   if(el('proModal').open){showPro(false);return}
+   if(el('sharing').open){el('sharing').close();return}
+   if(engine.studio){leaveStudio();return}
+   if(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden||!el('soloVoiceMenu').hidden||body.classList.contains('solo-open')){
+    showSoloDrawer(false);showSoloVoiceMenu(false);showWorld(false);showPen(false);showLib(false);return
+   }
+   if(canGoBack)history.back()
+   else if(cap.App?.minimizeApp)cap.App.minimizeApp().catch(()=>cap.App?.exitApp?.())
+   else cap.App?.exitApp?.()
+  })
+  cap.App?.addListener?.('appStateChange',({isActive})=>{if(!isActive)save()})
+ }catch{}
 }
 /* PWA_SW */
 </script>

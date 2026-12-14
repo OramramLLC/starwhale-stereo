@@ -49,3 +49,33 @@ node source/test/expansion.test.cjs
 Open the hosted HTTPS URL on mobile:
 - **iOS Safari:** Tap **Share -> Add to Home Screen**
 - **Android Chrome:** Tap **Install app** (or **Add to Home screen**)
+
+## Native Mobile App (Android & iOS)
+
+Starwhale Stereo ships with a Capacitor native wrapper (`com.oramram.starwhalestereo`) for **Android** (`android/`) and **iOS** (`ios/`), bundling `dist/` cleanly with fullscreen immersive visuals, awake screen lock, and iOS `.playback` audio session support (plays even with the hardware mute switch on).
+
+### Quickest Android Install (No Android Studio Needed)
+
+1. Open the repository's **Actions** tab on GitHub and click the latest **Build Native Mobile Apps** run.
+2. Download the **Starwhale-Stereo-Android-APK** artifact (`app-debug.apk`).
+3. Transfer or download it onto your Android phone and tap to install (enable *Install unknown apps* if prompted).
+
+### Local Native Development
+
+```sh
+npm install
+npm run cap:sync     # rebuilds dist/ and syncs android/ and ios/
+npm run cap:android  # opens android/ in Android Studio
+npm run cap:ios      # opens ios/App/App.xcodeproj in Xcode (macOS)
+```
+
+To regenerate native app icons and splash screens after editing `source/icons.cjs`:
+
+```sh
+npm run assets:generate
+```
+
+### App Store & Google Play Release
+
+- **Google Play Store (`.aab`):** Generate an upload keystore (`keytool -genkey -v -keystore starwhale.jks ...`) and add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` to GitHub repository Secrets. The mobile workflow automatically builds and uploads a signed `Starwhale-Stereo-Android-PlayStore-AAB` artifact.
+- **Apple App Store & TestFlight:** Open `ios/App/App.xcodeproj` in Xcode on macOS, set your Apple Developer **Team** under *Signing & Capabilities*, then select **Product -> Archive** to upload to App Store Connect / TestFlight.
