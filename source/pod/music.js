@@ -105,9 +105,9 @@ function studio(ac,bounce=false){
   const x=(i/1024-2)*.94
   return abs(x)<=.73?x:Math.sign(x)*(.73+.22*Math.tanh((abs(x)-.73)/.22))
  })
- master.gain.value=1.12;master.connect(dcCut);dcCut.connect(lim);lim.connect(headroom)
+ master.gain.value=1.06;master.connect(dcCut);dcCut.connect(lim);lim.connect(headroom)
  headroom.connect(ceiling);ceiling.connect(output);output.connect(ac.destination)
- lim.threshold.value=-8.5;lim.knee.value=10;lim.ratio.value=3.8;lim.attack.value=.004;lim.release.value=.16
+ lim.threshold.value=-7.0;lim.knee.value=10;lim.ratio.value=3.8;lim.attack.value=.004;lim.release.value=.16
  let pass=null,timer=null,accompanying=false,suspendTimer=0
  const sampleSpec={
   kick:{dur:.55,norm:.94},snare:{dur:.34,stereo:1,norm:.94},rim:{dur:.26,norm:.94},clap:{dur:.39,stereo:1,norm:.94},hat:{dur:.16,norm:.94},
@@ -553,7 +553,8 @@ function studio(ac,bounce=false){
   const keyed=n=>bounce?tuning:tuningAt(n),scaleAt=at=>keyed(floor(at/bar+1e-4)).scale
   if(!bounce)tuned=[{from:-Infinity,...tuning}]
   // The calves have their own bus, so they can step back together while someone else leads.
-  const podBus=ac.createGain(),podRoom=ac.createGain(),podTaps=ac.createGain(),seats=new Map()
+  const podTrim=1.1,podBus=ac.createGain(),podRoom=ac.createGain(),podTaps=ac.createGain(),seats=new Map()
+  podBus.gain.value=podRoom.gain.value=podTaps.gain.value=podTrim
   podBus.connect(bus);podRoom.connect(room);podTaps.connect(taps)
   // The calf being written to is heard a little above the others.
   const halls=new Map()
@@ -572,9 +573,10 @@ function studio(ac,bounce=false){
    return warm
   }
   const soloBus=ac.createGain(),soloRoom=ac.createGain(),soloTaps=ac.createGain()
+  soloBus.gain.value=soloRoom.gain.value=soloTaps.gain.value=podTrim
   soloBus.connect(bus);soloRoom.connect(room);soloTaps.connect(taps)
   const soloLead=ac.createGain(),soloLeadRoom=ac.createGain(),soloLeadTaps=ac.createGain()
-  soloLead.connect(bus);soloLeadRoom.gain.value=.68;soloLeadTaps.gain.value=.22
+  soloLead.connect(bus);soloLeadRoom.gain.value=.52;soloLeadTaps.gain.value=.18
   soloLead.connect(soloLeadRoom);soloLeadRoom.connect(room)
   soloLead.connect(soloLeadTaps);soloLeadTaps.connect(taps)
   let outlet=null
@@ -766,7 +768,7 @@ function studio(ac,bounce=false){
    }
   }
   function channel(src,t,v,pan,space=0,repeat=0,attack=.002,hold=0,rel=.06){
-   if(accompanying)v*=.81
+   if(accompanying)v*=.92
    let g=ac.createGain(),p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1)
    src.connect(g);g.connect(p);p.connect(outlet?.[0]??bus)
    if(space>0){let w=ac.createGain();w.gain.value=space;p.connect(w);w.connect(outlet?.[1]??room)}
@@ -891,7 +893,7 @@ function studio(ac,bounce=false){
    const f=hz(midi),plucked=V.filter==='pluck',cap=sr*.42
    const env=ac.createGain(),e=env.gain,pan=ac.createStereoPanner(),flt=ac.createBiquadFilter()
    pan.pan.value=clamp((x-.5)*.72,-.65,.65);flt.type='lowpass'
-   const gVal=clamp(V.level*(voiceIdx===0?1.35:1.55)*vel*clamp(1.06-(midi-64)*.0055,.82,1.12),.02,.45)
+   const gVal=clamp(V.level*(voiceIdx===0?1.18:1.30)*vel*clamp(1.06-(midi-64)*.0055,.82,1.12),.02,.38)
    if(V.filter==='synth'){
     flt.Q.value=3.2;flt.frequency.setValueAtTime(clamp(f*(5+4*vel)+800*x,200,cap),t)
     flt.frequency.exponentialRampToValueAtTime(clamp(f*2.1,160,cap),t+.36)
@@ -998,7 +1000,7 @@ function studio(ac,bounce=false){
    const atAbs=opts.at!=null?zero+opts.at:ac.currentTime
    if(opts.hold)heldSolos.get(key)?.handle.release(podVoices[voiceIdx].filter!=='pluck',atAbs)
    const h1=soloVoiceNote(voiceIdx,m,x,vel,!!opts.hold,opts.at??null)
-   const h2=opts.harm?soloVoiceNote(voiceIdx,S[harmonyDegree(deg,barIdx)]+octShift,clamp(x+(x>.5?-.18:.18),.04,.96),vel*.58,!!opts.hold,opts.at??null):null
+   const h2=opts.harm?soloVoiceNote(voiceIdx,S[harmonyDegree(deg,barIdx)]+octShift,clamp(x+(x>.5?-.18:.18),.04,.96),vel*.46,!!opts.hold,opts.at??null):null
    const h={
     bend(c,v,xNow){h1.bend(0,v,xNow);h2?.bend(0,v,xNow)},
     release(q,atT){h1.release(q,atT);h2?.release(q,atT)}
@@ -1042,15 +1044,15 @@ function studio(ac,bounce=false){
    const main=soloNote(voiceIdx,deg,x,vel,opts),extras=[]
    if(kind==='anchor'){
     const lowDeg=deg>=5?deg-5:harmonyDegree(deg,barIdx)
-    if(lowDeg!==deg)extras.push(soloVoiceNote(voiceIdx,S[lowDeg]+octShift,clamp(x-.08,.04,.96),vel*.62,!!opts.hold,opts.at??null))
+    if(lowDeg!==deg)extras.push(soloVoiceNote(voiceIdx,S[lowDeg]+octShift,clamp(x-.08,.04,.96),vel*.50,!!opts.hold,opts.at??null))
    }else if(kind==='bloom'){
     chordNeighbors(deg,barIdx,2,deg>=12).forEach((d,i)=>{
-     extras.push(soloVoiceNote(voiceIdx,S[d]+octShift,clamp(x+(i?-.14:.14),.04,.96),vel*(i?.46:.55),false,nowOff+(i+1)*.026))
+     extras.push(soloVoiceNote(voiceIdx,S[d]+octShift,clamp(x+(i?-.14:.14),.04,.96),vel*(i?.36:.44),false,nowOff+(i+1)*.026))
     })
    }else if(kind==='comet'){
     const tailStep=soloFeel===1?beat/4:feelStep()
     chordNeighbors(deg,barIdx,2,deg>=11).forEach((d,i)=>{
-     extras.push(soloVoiceNote(voiceIdx,S[d]+octShift,clamp(x+(i?.12:.06),.04,.96),vel*(i?.46:.64),false,nowOff+tailStep*(i+1)))
+     extras.push(soloVoiceNote(voiceIdx,S[d]+octShift,clamp(x+(i?.12:.06),.04,.96),vel*(i?.36:.50),false,nowOff+tailStep*(i+1)))
     })
     sound('glass',nowOff+.01,.035*vel,tune(S[deg]+12+octShift,76),clamp((x-.5)*.7,-.65,.65),.48,.18,.24,0,.003)
    }
@@ -1126,7 +1128,7 @@ function studio(ac,bounce=false){
    const src=ac.createBufferSource(),gain=ac.createGain(),g=gain.gain
    src.buffer=buffer;src.loop=true;src.playbackRate.value=rate
    src.connect(gain);gain.connect(bed[0])
-   const volume=.74
+   const volume=.92
    g.setValueAtTime(0,zero+start)
    g.linearRampToValueAtTime(volume,zero+min(start+.008,end))
    g.setValueAtTime(volume,zero+end)
@@ -1363,10 +1365,10 @@ function studio(ac,bounce=false){
   pass={add,pump,fade,origin,show,mixBacking,
    cancelLead(){events.length=0},
    duck(level){
-    const t=ac.currentTime,tau=level<1?.12:.5
-    podBus.gain.setTargetAtTime(level,t,tau)
-    podRoom.gain.setTargetAtTime(level,t,tau)
-    podTaps.gain.setTargetAtTime(level,t,tau)
+    const t=ac.currentTime,tau=level<1?.12:.5,g=level*podTrim
+    podBus.gain.setTargetAtTime(g,t,tau)
+    podRoom.gain.setTargetAtTime(g,t,tau)
+    podTaps.gain.setTargetAtTime(g,t,tau)
    },
    seatLevel(c){seat(c).gain.setTargetAtTime(c.hushed?0:1,ac.currentTime,c.hushed?.09:.04)},
    chirp(c,n){croonNote(c,[{...n,j:0,d:3}],0,ac.currentTime-zero+.01,.8)},
@@ -1438,7 +1440,7 @@ function studio(ac,bounce=false){
     flt.connect(master);flt.connect(verbIn);dest=flt;nodes.push(flt)
    }else{g.connect(verbIn)}
    g.connect(dest);nodes.push(g)
-   e.setValueAtTime(0,t);e.linearRampToValueAtTime(V.level*1.25,t+max(.004,V.rise))
+   e.setValueAtTime(0,t);e.linearRampToValueAtTime(V.level*1.15,t+max(.004,V.rise))
    e.linearRampToValueAtTime(V.level*.88,t+d);e.exponentialRampToValueAtTime(.00004,end)
    if(V.electric){
     const src=electric(ac,V.electric,m,t,V.electric==='growl'?3:2)

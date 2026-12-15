@@ -680,7 +680,7 @@ function tendLevels(t){
  // Make room gently while playing the whale live, and leave the stage during the composed duet.
  const show=demoBar!==null&&t>=downbeat+demoBar*bar-.1&&t<downbeat+(demoBar+18)*bar
  const lead=trails.some(s=>s!==draft&&(s.preview??s.born)<=t&&s.stop>t)
- const level=show?0:draft?.82:lead?.78:edit?.55:1
+ const level=show?0:draft?.92:lead?.90:edit?.55:1
  if(level!==podDuck){podDuck=level;music?.part?.duck(level)}
  // The loop rests while the whale plays a preview.
  const own=!looping()||show||lead?0:draft?.82:edit?.45:1
