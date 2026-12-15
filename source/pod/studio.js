@@ -30,17 +30,32 @@ function cellAt(c,x,y){
 }
 const roundToInt=x=>Math.max(1,Math.round(x))
 // Stars are held until the next one, up to a dotted quarter, with the loop's end wrapping round.
-function phrased(list,total,poly=false){
+function hasChords(list){
+ const seen=new Set()
+ for(const n of list){const k=Math.round(n.j*2);if(seen.has(k))return true;seen.add(k)}
+ return false
+}
+function phrased(list,total,poly=false,sustain=!poly){
  if(poly){
   const seen=new Set(),out=[]
   for(const n of list){
    const j=Math.round(n.j*2)/2,p=clamp(Math.round(n.p),0,15),k=j+':'+p
    if(j>=0&&j<total&&!seen.has(k)){seen.add(k);out.push({j,p,d:1})}
   }
-  return out.sort((u,v)=>u.j-v.j||u.p-v.p)
+  out.sort((u,v)=>u.j-v.j||u.p-v.p)
+  if(sustain&&out.length){
+   const times=[],tIdx=new Map()
+   for(const n of out)if(!tIdx.has(n.j)){tIdx.set(n.j,times.length);times.push(n.j)}
+   for(const n of out){
+    const ti=tIdx.get(n.j)
+    n.d=clamp((times[ti+1]??times[0]+total)-n.j,.5,6)
+   }
+  }
+  return out
  }
  // A drum chord switched to a melodic voice becomes one pitch at that instant.
- const a=[...new Map(list.map(({j,p})=>[j,{j,p}])).values()].sort((u,v)=>u.j-v.j)
+ const norm=list.map(({j,p})=>({j:Math.round(j*2)/2,p:clamp(Math.round(p),0,15)})).filter(n=>n.j>=0&&n.j<total)
+ const a=[...new Map(norm.map(n=>[n.j,n])).values()].sort((u,v)=>u.j-v.j)
  a.forEach((n,i)=>{n.d=clamp((a[i+1]?.j??a[0].j+total)-n.j,.5,6)})
  return a
 }
@@ -66,7 +81,7 @@ function openCalf(c){
  hovered=null;surface.style.cursor=''
  notice=null
  const fine=c.phrase.some(n=>n.j%1)
- edit={calf:c,history:[],cursor:null,hover:null,act:null,skip:null,grid:fine?.5:isKit(c)||c.bars===1||c.phrase.some(n=>n.j%2)?1:2,page:0}
+ edit={calf:c,history:[],cursor:null,hover:null,act:null,grid:fine?.5:isKit(c)||c.bars===1||c.phrase.some(n=>n.j%2)?1:2,page:0}
  if(c.hushed)hush(c,false,true)
  c.heard.length=0
  music?.part?.refocus(c)
@@ -87,8 +102,8 @@ function remember(){
 }
 // The first change makes the song the calf's own. It then repeats exactly as written.
 function write(notes,bars=edit.calf.bars){
- const c=edit.calf
- c.bars=bars;c.phrase=phrased(notes,bars*16,isKit(c));c.answer=c.phrase
+ const c=edit.calf,kit=isKit(c)
+ c.bars=bars;c.phrase=phrased(notes,bars*16,kit||hasChords(notes),!kit);c.answer=c.phrase
  edit.page=min(edit.page,pageCount(c)-1)
  if(!c.custom){c.custom=true;c.key='own '+c.id;c.home=0}
  refresh();change()
@@ -123,7 +138,6 @@ function applyDrumPreset(idx){
  for(let b=0;b<c.bars;b++)for(const [j,p] of pr.notes)list.push({j:j+b*16,p})
  if(pr.notes.some(([j])=>j%1))edit.grid=.5
  write(list,c.bars)
- if(!paused&&c.phrase.length)preview(pr.notes[0][1])
 }
 function undoSong(){
  if(!edit?.history.length)return
@@ -144,11 +158,12 @@ function setBars(bars){
 function setVoice(i){
  const c=edit?.calf
  if(!c||!podVoices[i]||c.voice===i)return
+ const wasKit=isKit(c)
  tuneVoice(c,i)
- if(isKit(c)&&edit.grid>1)edit.grid=1
- c.phrase=phrased(c.phrase,c.bars*16,isKit(c));c.answer=c.phrase
+ const kit=isKit(c)
+ if(kit&&edit.grid>1)edit.grid=1
+ c.phrase=phrased(c.phrase,c.bars*16,kit||(!wasKit&&hasChords(c.phrase)),!kit);c.answer=c.phrase
  music?.part?.revoice?.(c)
- if(paused||!c.phrase.length)preview(c.phrase[0]?.p??7)
  refresh();change()
 }
 function setOctave(v){if(edit){edit.calf.octave=clamp(v,-1,1);change()}}
@@ -159,7 +174,6 @@ function setFx(i){
  c.fx^=1<<i;music?.part?.refit(c);change()
 }
 function setAmount(v){if(edit){edit.calf.amount=clamp(v);music?.part?.fxAmount(edit.calf);change()}}
-function preview(p){if(!paused)music?.part?.chirp(edit.calf,{p})}
 // Where the groove is within this calf's loop, in sixteenths.
 function playhead(c,t){
  const local=max(0,t-downbeat),n=floor(local/bar)
@@ -189,12 +203,13 @@ function studioPress(ev){
  if(y>stage[1]+.04||y<stage[0]-.05)return
  try{surface.setPointerCapture(ev.pointerId)}catch{}
  remember();edit.cursor=null
- edit.act={id:ev.pointerId,x:ev.clientX,y:ev.clientY,hit,base:hit?c.phrase.filter(n=>n!==hit):null,moved:false,last:[x,y],p:hit?.p??null}
- if(!hit){const at=cellAt(c,x,y);edit.act.p=at.p;place([at]);preview(at.p)}
+ const poly=isKit(c)||hasChords(c.phrase)
+ edit.act={id:ev.pointerId,x:ev.clientX,y:ev.clientY,hit,poly,base:hit?c.phrase.filter(n=>n!==hit):null,moved:false,last:[x,y]}
+ if(!hit)place([cellAt(c,x,y)],poly)
 }
-function place(cells){
- const c=edit.calf,s=snap(c),kit=isKit(c)
- const list=c.phrase.filter(n=>!cells.some(q=>kit?(n.p===q.p&&abs(n.j-q.j)<s*.9):(n.j>=q.j&&n.j<q.j+s)))
+function place(cells,poly=isKit(edit.calf)||hasChords(edit.calf.phrase)){
+ const c=edit.calf,s=snap(c)
+ const list=c.phrase.filter(n=>!cells.some(q=>poly?(n.p===q.p&&abs(n.j-q.j)<s*.9):(n.j>=q.j&&n.j<q.j+s)))
  write(list.concat(cells))
 }
 function studioMove(ev){
@@ -209,11 +224,11 @@ function studioMove(ev){
  if(a.id!==ev.pointerId)return
  if(!a.moved&&hypot(ev.clientX-a.x,ev.clientY-a.y)<(ev.pointerType==='touch'?10:5))return
  a.moved=true;edit.hover=null
- const at=cellAt(c,x,y),s=snap(c),kit=isKit(c)
+ const at=cellAt(c,x,y),s=snap(c)
  if(a.hit){
   if(at.j===a.at?.j&&at.p===a.at?.p)return
   a.at=at
-  write(a.base.filter(n=>kit?!(n.p===at.p&&abs(n.j-at.j)<s*.9):(n.j<at.j||n.j>=at.j+s)).concat(at))
+  write(a.base.filter(n=>a.poly?!(n.p===at.p&&abs(n.j-at.j)<s*.9):(n.j<at.j||n.j>=at.j+s)).concat(at))
  }else{
   // Fill any columns a quick stroke jumped over.
   const from=cellAt(c,...a.last),cells=[],dir=Math.sign(at.j-from.j)||1,count=Math.round(abs(at.j-from.j)/s)
@@ -222,9 +237,8 @@ function studioMove(ev){
    const j=from.j+idx*s*dir,u=count?idx/count:1
    if(idx>0||count===0)cells.push({j,p:Math.round(mix(from.p,at.p,u))})
   }
-  place(cells);a.last=[x,y]
+  place(cells,a.poly);a.last=[x,y]
  }
- if(at.p!==a.p){a.p=at.p;preview(at.p)}
 }
 function studioRelease(e){
  const a=edit.act
@@ -240,26 +254,23 @@ function studioCursor(dj,dp){
  if(!edit)return
  const c=edit.calf,s=snap(c),k=edit.cursor,[v0,span]=viewRange(c)
  edit.cursor=k?{j:v0+((Math.round((k.j-v0)/s)+dj+roundToInt(span/s))%roundToInt(span/s))*s,p:clamp(k.p+dp,0,15)}:{j:v0,p:c.phrase[0]?.p??7}
- if(dp||!k)preview(edit.cursor.p)
  refresh();change()
 }
 function studioToggle(){
  if(!edit)return
  if(!edit.cursor){studioCursor(0,0);return}
- const c=edit.calf,{j,p}=edit.cursor,s=snap(c),kit=isKit(c)
- const there=c.phrase.find(n=>kit?(abs(n.j-j)<s*.9&&n.p===p):(n.j>=j&&n.j<j+s&&n.p===p))
+ const c=edit.calf,{j,p}=edit.cursor,s=snap(c),poly=isKit(c)||hasChords(c.phrase)
+ const there=c.phrase.find(n=>poly?(abs(n.j-j)<s*.9&&n.p===p):(n.j>=j&&n.j<j+s&&n.p===p))
  remember()
  if(there)write(c.phrase.filter(n=>n!==there))
- else{place([{j,p}]);preview(p)}
+ else place([{j,p}],poly)
 }
 function record(k){
  const c=edit.calf,s=snap(c),p=k+4
  if(paused)return
  const j=Math.round(playhead(c,now())/s)*s%steps(c)
  remember()
- // This note is sounding already, so the scheduler lets it pass once.
- edit.skip={j,p,until:music.part.time+.3}
- place([{j,p}]);preview(p)
+ place([{j,p}])
 }
 
 // PICTURE

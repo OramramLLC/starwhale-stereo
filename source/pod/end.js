@@ -64,11 +64,11 @@ return {play,key,keyUp,setShift,setOctKey,render,mute,pause,restore,offline,sile
  stage(top,bottom){stage[0]=top;stage[1]=bottom;if(edit)refresh()},
  get studio(){
   if(!edit)return null
-  const c=edit.calf,k=edit.cursor,kit=isKit(c),s=snap(c)
+  const c=edit.calf,k=edit.cursor,kit=isKit(c),poly=kit||hasChords(c.phrase),s=snap(c)
   const subName=k?(['',', thirty-second',', sixteenth',', dotted sixteenth',' and a half',', half + thirty-second',', last sixteenth',', last thirty-second'][Math.round((k.j%4)*2)]??''):''
   return {id:c.id,slot:c.slot,index:staying().indexOf(c)+1,voice:c.voice,isKit:kit,grid:edit.grid,page:min(edit.page,pageCount(c)-1),pages:pageCount(c),octave:c.octave,tone:c.tone,fx:c.fx,amount:c.amount,bars:c.bars,hushed:c.hushed,
    notes:c.phrase.length,undo:edit.history.length>0&&!edit.act,
-   cursor:k?`${strokeName(c,k.p)}, beat ${floor(k.j%16/4)+1}${subName}${c.bars>1?', bar '+(floor(k.j/16)+1):''}${c.phrase.some(n=>kit?(abs(n.j-k.j)<s*.9&&n.p===k.p):(n.j>=k.j&&n.j<k.j+s&&n.p===k.p))?', star':''}`:''}
+   cursor:k?`${strokeName(c,k.p)}, beat ${floor(k.j%16/4)+1}${subName}${c.bars>1?', bar '+(floor(k.j/16)+1):''}${c.phrase.some(n=>poly?(abs(n.j-k.j)<s*.9&&n.p===k.p):(n.j>=k.j&&n.j<k.j+s&&n.p===k.p))?', star':''}`:''}
  },
  // Saving and sharing.
  get code(){return podCode()},get extras(){return podExtras()},load:loadPod,findCode,

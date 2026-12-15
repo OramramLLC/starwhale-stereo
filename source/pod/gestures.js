@@ -65,7 +65,7 @@ function triggerSoloStar({x,y,slot=null,deg=null,vel=.92,starUid=null,tint=null,
  if(snapOff===null)return null
  const at=downbeat!==null?downbeat+snapOff:tNow,barIdx=currentBarIdx(at)
  const resolvedDeg=slot!=null?resolveSlotDegree(slot,barIdx):deg!=null?clamp(Math.round(deg),0,15):nearestChordDegree(y,barIdx)
- const harm=effectiveHarm(),oct=effectiveOct()
+ const harm=effectiveHarm(),oct=effectiveOct(),extras=soloStarExtras(resolvedDeg,barIdx,at,x,harm,kind)
  ;(music?.part?.soloStar??music?.part?.soloNote)?.(soloVoiceIds[soloVoice],resolvedDeg,x,vel,{hold,harm,oct,at:music?.part?snapOff:undefined,kind,key:pointerKey})
  if(touchHaptic)haptic(kind)
  if(starUid)pulseHookStar(starUid,tNow,at,vel,tint??podVoices[soloVoiceIds[soloVoice]].tint,kind)
@@ -73,8 +73,11 @@ function triggerSoloStar({x,y,slot=null,deg=null,vel=.92,starUid=null,tint=null,
  const boost=kind==='bloom'?.28:kind==='anchor'?.24:.18
  livePlay.energy=min(1,livePlay.energy+boost*vel)
  echoAt=at;echoNote=resolvedDeg;songForce=clamp(.68+.28*vel,0,1)
- const pt=trail&&trail.points.length<maxNotes?addNote(x,y,at,true,vel,resolvedDeg,tNow,{slot:slot??clamp(resolvedDeg/15,0,1),kind,uid:starUid,tint},trail):null
- if(pt&&sessionPoints.length<maxNotes)sessionPoints.push(pt)
+ const meta={slot:slot??clamp(resolvedDeg/15,0,1),kind,uid:starUid,tint,sid:pointerKey,...(extras.length?{extras}:{})}
+ const pt=trail&&trail.points.length<maxNotes?addNote(x,y,at,true,vel,resolvedDeg,tNow,meta,trail):null
+ if(trail&&sessionPoints.length<128){
+  sessionPoints.push(pt??{x,y,born:tNow,time:at,pitch:resolvedDeg,v:vel,...meta})
+ }
  return {deg:resolvedDeg,at,snapOff}
 }
 function startStroke(ev){
@@ -228,7 +231,7 @@ function release(e){
  if(e.type!=='pointerup'){
   if(g.trail){
    const dropped=new Set(g.trail.points.slice(g.first))
-   sessionPoints=sessionPoints.filter(pt=>!dropped.has(pt))
+   sessionPoints=sessionPoints.filter(pt=>pt.sid!==e.pointerId&&!dropped.has(pt))
    g.trail.points.length=g.first
    if(!g.trail.points.length){
     trails=trails.filter(s=>s!==g.trail)
@@ -288,12 +291,14 @@ function key(k){
  activeKey=k
  startBeat()
  const t=now(),x=.14+.09*k,y=.86-(k+3)/16,pitch=degree(y),harm=effectiveHarm(),oct=effectiveOct()
- const p={x,y,born:t,time:t,pitch,v:1}
+ const extras=harm?soloStarExtras(pitch,currentBarIdx(t),t,x,true,'normal'):[]
+ const p={x,y,born:t,time:t,pitch,v:1,...(extras.length?{extras}:{})}
  music?.part?.soloNote(soloVoiceIds[soloVoice],pitch,x,.92,{hold:true,harm,oct,key:'key'})
  livePlay.active=true;livePlay.x=x;livePlay.y=y;livePlay.pitch=pitch;livePlay.speed=.45;livePlay.wiggle=0;livePlay.harm=harm;livePlay.ringAt=t;livePlay.energy=min(1,livePlay.energy+.16)
  echoAt=t;echoNote=pitch;songForce=.72
  if(tapChain.length&&t-tapChain.at(-1).time<2.2&&tapChain.length<maxNotes)tapChain.push(p)
  else tapChain=[p]
+ while(tapChain.length>1&&t-tapChain[0].time>=bar*4)tapChain.shift()
  capturePhrase(tapChain,tapChain[0].time)
  if(trails.length>=8)trails.shift()
  trails.push({id:index++,born:t,points:[p],answer:t,stop:t+.45})

@@ -249,6 +249,27 @@ function chordNeighbors(deg,barIdx=currentBarIdx(),count=2,preferDown=false){
  }
  return out
 }
+function soloStarExtras(deg,barIdx,at,x,harm,kind){
+ const extras=[]
+ if(harm){
+  const hDeg=harmonyDegree(deg,barIdx)
+  if(hDeg!==deg)extras.push({pitch:hDeg,time:at,x:clamp(x+(x>.5?-.18:.18),.04,.96),y:rowY(hDeg)})
+ }
+ if(kind==='anchor'){
+  const lowDeg=deg>=5?deg-5:harmonyDegree(deg,barIdx)
+  if(lowDeg!==deg)extras.push({pitch:lowDeg,time:at,x:clamp(x-.08,.04,.96),y:rowY(lowDeg)})
+ }else if(kind==='bloom'){
+  chordNeighbors(deg,barIdx,2,deg>=12).forEach((d,i)=>{
+   extras.push({pitch:d,time:at,x:clamp(x+(i?-.14:.14),.04,.96),y:rowY(d)})
+  })
+ }else if(kind==='comet'){
+  const tailStep=soloFeel===1?beat/4:feelStep()
+  chordNeighbors(deg,barIdx,2,deg>=11).forEach((d,i)=>{
+   extras.push({pitch:d,time:at+tailStep*(i+1),x:clamp(x+(i?.12:.06),.04,.96),y:rowY(d)})
+  })
+ }
+ return extras
+}
 function hookStarPos(setIdx,hIdx,sIdx,t=current){
  const stars=hookSets[setIdx].hooks[hIdx].stars,raw=stars[sIdx],kind=raw[3]??'normal'
  const wideU=smooth(.72,1.05,W/max(1,H))
@@ -461,6 +482,14 @@ function podBar(idx,cycleBar,live,sing,lead){
  }
 }
 function tally(){return staying().length}
+function liveVoiceShift(voiceIdx){
+ const V=podVoices[voiceIdx]
+ if(!V||V.kit)return 0
+ if(V.electric&&V.center<50)return -24
+ if(V.amp==='heavy')return -12
+ if(!V.sample&&!V.electric)return -12
+ return 0
+}
 function tuneVoice(c,voice){
  const mean=c.phrase.length?c.phrase.reduce((a,n)=>a+tuning.scale[n.p],0)/c.phrase.length:67
  c.voice=voice;c.shift=12*clamp(Math.round((podVoices[voice].center-mean)/12),-4,3)
@@ -519,27 +548,28 @@ function addDrumCalf(){
 function keepPhraseCalf(){
  const src=lastPhrase??(song?{key:song.key,memory:song.notes,keepsake:song.notes,spots:song.spots,bars:song.bars,cx:.5,cy:.4}:null)
  if(!src||!src.memory?.length)return
- const voice=soloVoiceIds[soloVoice]??pickVoice(67),bars=src.bars??barsFor(src.memory)
- const phrase=src.memory.map(n=>({...n})),answer=(src.keepsake??src.memory).map(n=>({...n}))
+ const voice=src.voice!=null&&podVoices[src.voice]&&!podVoices[src.voice].kit&&(typeof canUseVoice!=='function'||canUseVoice(src.voice))?src.voice:(soloVoiceIds[soloVoice]??pickVoice(67))
+ const lastJ=src.memory.reduce((m,n)=>max(m,n.j),0)
+ const bars=src.bars??(lastJ<16?1:lastJ<32?2:4)
+ const phrase=phrased(src.memory,bars*16,hasChords(src.memory),true)
+ if(!phrase.length)return
+ const answer=phrase.map(n=>({...n}))
+ const shift=liveVoiceShift(voice),octave=clamp(src.octave??effectiveOct(),-1,1)
  const id=++calfSerial,pMax=podLimit(),hMax=penLimit()
  if(tally()<pMax){
   if(downbeat===null)startBeat()
-  let next=Math.max(music?.part?.nextBar??0,downbeat===null?0:Math.ceil((now()-downbeat+.2)/bar))
-  const home=findHome(bars,barAt(next)[0]%8)
-  while((barAt(next)[0]%8-home+16)%(2*bars))next++
   const c={
-   id,key:'calf '+id,phrase,answer,bars,home,voice,shift:0,
-   octave:0,tone:.5,...plain,custom:false,focus:0,ex:0,ey:0,cursor:0,
-   place:nextFreePlace(),born:now(),from:[src.cx??.5,src.cy??.4],hushed:false,quiet:0,leaving:null,heard:[],debut:next,busy:0,x:0,y:0,size:.2
+   id,key:'own '+id,phrase,answer,bars,home:0,voice,shift,
+   octave,tone:.5,...plain,custom:true,focus:0,ex:0,ey:0,cursor:music?.part?.time??0,
+   place:nextFreePlace(),born:now(),from:[src.cx??.5,src.cy??.4],hushed:false,quiet:0,leaving:null,heard:[],debut:-1,busy:0,x:0,y:0,size:.2
   }
-  tuneVoice(c,voice)
   pod.push(c)
+  if(!paused)music?.part?.pump()
   if(loopOn&&song&&lastPhrase&&song.key===lastPhrase.key)setLoop(false)
   announce('Calf added. Hold it or choose Edit in your pod.')
   refresh();change()
  }else if(pen.length<hMax){
-  const p={id,key:'calf '+id,phrase,answer,bars,home:0,voice,shift:0,octave:0,tone:.5,...plain,custom:false,hushed:false}
-  tuneVoice(p,voice)
+  const p={id,key:'own '+id,phrase,answer,bars,home:0,voice,shift,octave,tone:.5,...plain,custom:true,hushed:false}
   pen.push(p)
   if(loopOn&&song&&lastPhrase&&song.key===lastPhrase.key)setLoop(false)
   announce(`Active pod is full (${pMax}/${pMax}). Melody saved to your holding pen.`,6)
@@ -646,7 +676,7 @@ function hush(c,value=!c.hushed,silently=false){
  if(c.leaving!==null)return
  c.hushed=value
  music?.part?.seatLevel(c)
- if(!value&&!silently&&!paused){
+ if(!value&&!silently&&!paused&&edit?.calf!==c){
   const t=now()
   if(c.phrase.length){music?.part?.chirp(c,c.phrase[0]);c.heard.push({t,p:c.phrase[0].p})}
  }

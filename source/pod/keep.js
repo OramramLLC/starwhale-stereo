@@ -51,19 +51,19 @@ function loadPod(code,extras={},opts={}){
  const t=now(),key=typeof extras.key==='string'?extras.key:'shared '+code
  cache=good(extras.last)?extras.last:[]
  data.calves.forEach((c,i)=>{
-  const id=++calfSerial
+  const id=++calfSerial,kit=!!podVoices[c.voice]?.kit
   // Written songs travel without note lengths, which follow from the spacing.
-  const phrase=c.custom?phrased(c.phrase,c.bars*16,!!podVoices[c.voice]?.kit):c.phrase
+  const phrase=c.custom?phrased(c.phrase,c.bars*16,kit||hasChords(c.phrase),!kit):c.phrase
   pod.push({...c,id,phrase,answer:c.answer??phrase,key:c.custom?'own '+id:data.song?.twin===i?key:'kept '+id,
    focus:0,ex:0,ey:0,cursor:music?.part?.time??0,born:t-100,from:[.5,.4],quiet:c.hushed?1:0,leaving:null,
    heard:[],debut:-1,busy:0,x:0,y:0,size:.2})
  })
  pen=(data.pen??[]).map(c=>{
-  const id=++calfSerial,phrase=c.custom?phrased(c.phrase,c.bars*16,!!podVoices[c.voice]?.kit):c.phrase
+  const id=++calfSerial,kit=!!podVoices[c.voice]?.kit,phrase=c.custom?phrased(c.phrase,c.bars*16,kit||hasChords(c.phrase),!kit):c.phrase
   return {...c,id,hushed:false,phrase,answer:c.answer??phrase,key:c.custom?'own '+id:'kept '+id}
  })
  for(const c of data.tracks??[]){
-  const id=++calfSerial,phrase=phrased(c.phrase,c.bars*16,isKit(c))
+  const id=++calfSerial,kit=isKit(c),phrase=phrased(c.phrase,c.bars*16,kit||hasChords(c.phrase),!kit)
   tracks.push({...c,id,phrase,answer:phrase,key:'track '+id,focus:0,ex:0,ey:0,quiet:c.hushed?1:0,
    born:t-100,from:[.5,.8],cursor:music?.part?.time??0,leaving:null,heard:[],debut:-1,busy:0,x:0,y:0,size:.2})
  }

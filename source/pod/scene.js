@@ -286,7 +286,8 @@ function singingMarks(c,bend,phase,voice){
  const call=trails.findLast(s=>s.born<=current&&current<s.stop+1.4)
  const echo=call?.reply&&current>=call.answer
  const notes=echo?call.reply:call?.points??lastPhrase?.memory??song?.notes??
-  pod.findLast(q=>!q.custom&&q.leaving===null&&q.phrase.length)?.phrase??firstSong
+  pod.findLast(q=>!q.custom&&q.leaving===null&&q.phrase.length)?.phrase??
+  pod.findLast(q=>q.leaving===null&&!isKit(q)&&q.phrase.length)?.phrase??firstSong
  if(!notes.length)return
  const age=current-echoAt
  const crest=reduced?-1:age*1.06

@@ -280,5 +280,139 @@ billing.registerProvider({
   }
  }
 
- console.log('ok tier gating, billing hooks, 49 voices, 12 worlds, 60 grooves, multi-touch canvas safety, and itch launch readiness')
+ // 7. Keep-as-calf fidelity & Studio grid silence checks
+ const testHook="if(!options.testing){"
+ assert(fullSrc.includes(testHook),'found testing hook in engine source')
+ const injectedSrc=fullSrc.replace(testHook,`options.expose?.({
+  podVoices,soloVoiceIds,setTempo,stepTime,timeToStep,capturePhrase,soloStarExtras,keepPhraseCalf,liveVoiceShift,
+  setSoloVoice,setSoloFeel,setSoloSnap,setSoloOct,openCalf,closeCalf,addBlankCalf,addDrumCalf,
+  studioPress,studioMove,studioRelease,studioCursor,studioToggle,record,applyDrumPreset,setVoice,hush,
+  phrased,hasChords,writeCode,readCode,loadPod,world,
+  getClock:()=>({beat,step,bar,swing,downbeat}),setDownbeat:v=>{downbeat=v},
+  setMusic:v=>{music=v},getPod:()=>pod,getLastPhrase:()=>lastPhrase,getEdit:()=>edit
+ });`+testHook)
+ let api=null
+ const nightSea7=new Function('env',`with(env){${injectedSrc}\nreturn nightSea}`)(winEnv)
+ nightSea7(mockSurface,{testing:true,expose:x=>{api=x}})
+ assert(api,'captured internal test API')
+
+ let chirpCount=0
+ const mockPart={
+  get time(){return 0},get nextBar(){return 0},
+  clock:0,pump(){},chirp(){chirpCount++},seatLevel(){},refocus(){},rejoin(){},revoice(){},tint(){},refit(){},refitAll(){},fxAmount(){},soloRelease(){},songLevel(){},duck(){},unseat(){},cancelLead(){},mixBacking(){},farewell(){}
+ }
+ api.setMusic({part:mockPart,syncTempo(){},launch(){return mockPart}})
+ api.setTempo(75,{silent:true})
+ api.setDownbeat(10)
+ const clk=api.getClock()
+ assert(Math.abs(clk.step-.2)<1e-6,'75 BPM step is 0.2s')
+
+ // Swung 1/16 steps at 75 BPM map back to exact 0..7 in 1 bar
+ api.setSoloFeel(0);api.setSoloSnap(true)
+ const sitarIdx=api.podVoices.findIndex(v=>v.name==='Sitar')
+ const pianoIdx=api.podVoices.findIndex(v=>v.name==='Piano')
+ const sub808Idx=api.podVoices.findIndex(v=>v.name==='Sub 808')
+ const wobbleIdx=api.podVoices.findIndex(v=>v.name==='Wobble')
+ const heavyIdx=api.podVoices.findIndex(v=>v.name==='Heavy Rhythm')
+ const sitarSoloIdx=api.soloVoiceIds.indexOf(sitarIdx)
+ assert(sitarIdx>0&&sitarSoloIdx>=0&&pianoIdx>0&&sub808Idx>0&&wobbleIdx>0&&heavyIdx>0,'resolved test voice indices')
+ api.setSoloVoice(sitarSoloIdx);api.setSoloOct(1)
+ const pts8=Array.from({length:8},(_,i)=>({x:.1+i*.08,y:.5,time:10+api.stepTime(i),pitch:5+i%5}))
+ const cap8=api.capturePhrase(pts8,pts8[0].time)
+ assert.deepStrictEqual(cap8.memory.map(n=>n.j),[0,1,2,3,4,5,6,7])
+ assert.equal(cap8.bars,1,'8 1/16 notes fit in 1 bar')
+
+ // Beat-4 phrase stays 1 bar; mid-bar phrase keeps beat offset
+ const capBeat4=api.capturePhrase([12,13,14,15].map(j=>({x:.4,y:.5,time:10+api.stepTime(j),pitch:7})),10+api.stepTime(12))
+ assert.deepStrictEqual(capBeat4.memory.map(n=>n.j),[12,13,14,15])
+ assert.equal(capBeat4.bars,1,'beat-4 phrase stays 1 bar instead of expanding to 2')
+ const capMid=api.capturePhrase([8,9,10,11,12,13].map(j=>({x:.4,y:.5,time:10+api.stepTime(j),pitch:8})),10+api.stepTime(8))
+ assert.deepStrictEqual(capMid.memory.map(n=>n.j),[8,9,10,11,12,13],'mid-bar offset preserved')
+
+ // 1/32 feel preserves .5 steps; Triplet feel maps cleanly to distinct .5 steps
+ api.setSoloFeel(3)
+ const cap32=api.capturePhrase([0,.5,1,1.5,2].map(j=>({x:.3,y:.5,time:10+api.stepTime(j),pitch:6})),10)
+ assert.deepStrictEqual(cap32.memory.map(n=>n.j),[0,.5,1,1.5,2],'1/32 preserves half-steps')
+ api.setSoloFeel(2)
+ const capTrip=api.capturePhrase([0,1,2,3].map(k=>({x:.3,y:.5,time:10+k*(clk.beat/3),pitch:6+k})),10)
+ assert.deepStrictEqual(capTrip.memory.map(n=>n.j),[0,1.5,2.5,4],'triplet maps to distinct steps')
+
+ // Notes up to j=63.5 are retained (not truncated at 54) and >=64 dropped
+ api.setSoloFeel(3)
+ const capLong=api.capturePhrase([0,55,63.5,64,65].map(j=>({x:.3,y:.5,time:10+api.stepTime(j),pitch:7})),10)
+ assert.deepStrictEqual(capLong.memory.map(n=>n.j),[0,55,63.5],'keeps notes up to 63.5 and drops >=64')
+ assert.equal(capLong.bars,4)
+
+ // soloStarExtras captures harm, anchor, bloom (chord), and comet tail
+ api.setSoloFeel(0)
+ const exHarm=api.soloStarExtras(5,0,12,.5,true,'normal')
+ assert.equal(exHarm.length,1,'harm adds harmony voice')
+ assert.equal(exHarm[0].time,12)
+ const exAnchor=api.soloStarExtras(8,0,12,.5,false,'anchor')
+ assert.equal(exAnchor.length,1,'anchor adds lower fifth')
+ assert.equal(exAnchor[0].pitch,3)
+ const exBloom=api.soloStarExtras(5,0,12,.5,false,'bloom')
+ assert.equal(exBloom.length,2,'bloom adds 2 chord neighbors')
+ assert(exBloom.every(e=>e.time===12),'bloom notes share onset step')
+ const exComet=api.soloStarExtras(5,0,12,.5,false,'comet')
+ assert.equal(exComet.length,2,'comet adds 2 tail notes')
+ assert(Math.abs(exComet[0].time-(12+clk.step))<1e-6&&Math.abs(exComet[1].time-(12+2*clk.step))<1e-6,'comet spaces tail by step')
+
+ // keepPhraseCalf preserves voice, octave, shift, custom:true, and polyphonic chords across save/load & Studio edits
+ assert.equal(api.liveVoiceShift(sitarIdx),0)
+ assert.equal(api.liveVoiceShift(pianoIdx),0)
+ assert.equal(api.liveVoiceShift(sub808Idx),-24)
+ assert.equal(api.liveVoiceShift(wobbleIdx),-24)
+ assert.equal(api.liveVoiceShift(heavyIdx),-12)
+ assert.equal(api.liveVoiceShift(0),-12)
+ api.setSoloVoice(sitarSoloIdx);api.setSoloOct(1)
+ const exBloom0=api.soloStarExtras(5,0,10+api.stepTime(0),.4,false,'bloom')
+ const bloomCap=api.capturePhrase([{x:.4,y:.5,time:10+api.stepTime(0),pitch:5,extras:exBloom0},{x:.6,y:.4,time:10+api.stepTime(4),pitch:8}],10)
+ assert(api.hasChords(bloomCap.memory),'captured bloom phrase retains simultaneous notes')
+ api.setSoloVoice(0);api.setSoloOct(0) // switch away before pressing Keep as calf
+ api.keepPhraseCalf()
+ const kept=api.getPod().at(-1)
+ assert(kept&&kept.custom===true&&kept.home===0,'kept calf is custom with home 0')
+ assert.equal(kept.voice,sitarIdx,'preserves captured voice rather than later soloVoice')
+ assert.equal(kept.octave,1,'preserves captured octave')
+ assert.equal(kept.shift,0,'uses liveVoiceShift instead of tuneVoice octave-folding')
+ assert(api.hasChords(kept.phrase),'kept calf retains chords')
+ const t0Notes=kept.phrase.filter(n=>n.j===0)
+ assert(t0Notes.length>=2&&t0Notes.every(n=>n.d===4),'melodic chord notes share duration to next onset')
+
+ const codeStr=api.writeCode({calves:api.getPod(),world:api.world()})
+ assert(api.loadPod(codeStr),'polyphonic custom kept calf round-trips through pod code')
+ const reloaded=api.getPod().at(-1)
+ assert.deepStrictEqual(reloaded.phrase,kept.phrase,'reloaded pod preserves exact chord notes & durations')
+
+ // Studio preserves chords on melodic voice change, collapses when switching from kit back to melodic, and stays silent
+ api.setMusic({part:mockPart,syncTempo(){},launch(){return mockPart}})
+ chirpCount=0
+ api.openCalf(reloaded)
+ api.setVoice(pianoIdx)
+ assert(api.hasChords(api.getEdit().calf.phrase),'melodic voice change preserves chords')
+ api.studioPress({clientX:200,clientY:350,pointerId:9,button:0,pointerType:'mouse'})
+ api.studioMove({clientX:240,clientY:280,pointerId:9,pointerType:'mouse'})
+ api.studioRelease({pointerId:9,type:'pointerup'})
+ api.studioCursor(1,0);api.studioCursor(0,1);api.studioToggle()
+ api.record(2)
+ assert.equal(api.getEdit().skip,undefined,'record no longer sets edit.skip')
+ api.hush(api.getEdit().calf,true,false);api.hush(api.getEdit().calf,false,false)
+ api.closeCalf()
+
+ api.addDrumCalf()
+ const drumCalf=api.getPod().at(-1)
+ assert(api.getEdit()?.calf===drumCalf,'opened new drum calf')
+ api.applyDrumPreset(0)
+ api.setVoice(pianoIdx)
+ assert.equal(api.hasChords(drumCalf.phrase),false,'switching drum kit to melodic collapses drum chords')
+ api.closeCalf()
+
+ api.addBlankCalf()
+ const blank=api.getPod().at(-1)
+ api.setVoice(sitarIdx)
+ assert.equal(chirpCount,0,'Studio grid edits, preset load, cursor, record, voice switch, and unhush fire zero chirp previews')
+ api.closeCalf()
+
+ console.log('ok tier gating, billing hooks, 49 voices, 12 worlds, 60 grooves, multi-touch canvas safety, itch launch readiness, keep-as-calf fidelity, and studio silence')
 })

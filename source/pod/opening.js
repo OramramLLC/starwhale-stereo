@@ -3,7 +3,7 @@ let trails=[],draft=null,held=null,keyboard=false,cache=[],autoEnd=0
 let index=0,previous=performance.now(),start=previous,paused=false,frozen=0,raf=0,current=0
 let px=0,py=0,aimX=0,aimY=0,respond=0,echoAt=-1e3,echoNote=0
 let downbeat=null,demoBar=null,gesture=null,tapChain=[]
-const maxNotes=32
+const maxNotes=64
 const now=()=>paused?frozen:music?.part?.clock??(performance.now()-start)/1000
 // The backing never restarts on a new call. The duet borrows whole bars from it.
 function barAt(n){
@@ -64,21 +64,41 @@ function addNote(x,y,t,force=false,vel=1,pitchOverride=null,bornAt=t,meta=null,t
 let salt=floor(performance.now()*7)%9973,lastVoice=null,fixedVoice=null
 function capturePhrase(points,born=points[0]?.time??0){
  if(!points?.length)return null
- const notes=[]
- let at=0
- // Spacing in time becomes a musical subdivision.
- points.forEach((p,i)=>{
-  const space=i<points.length-1?points[i+1].time-p.time:null
-  const d=space===null?6:soloFeel===3?clamp(Math.round(space/(step/2))*.5,.5,6):space<.17?(i%3===2?3:1):space<.315?2:space<.5?3:space<.7?4:6
-  notes.push({j:at,d,p:p.pitch});at+=d
- })
- const memory=remembered(notes)
+ const primary=[...points].sort((a,b)=>a.time-b.time)
+ const raw=[]
+ for(const pt of primary){
+  raw.push({time:pt.time,pitch:pt.pitch,x:pt.x,y:pt.y})
+  if(pt.extras?.length)for(const ex of pt.extras)raw.push({time:ex.time,pitch:ex.pitch,x:ex.x,y:ex.y})
+ }
+ raw.sort((a,b)=>a.time-b.time)
+ const unit=(soloFeel===0||soloFeel===1)&&soloSnap?1:.5
+ const quant=raw.map(n=>({...n,q:Math.round(timeToStep(n.time)/unit)*unit}))
+ const firstQ=quant[0].q,barBase=downbeat!==null?floor(firstQ/16)*16:firstQ
+ const shifted=[],spotMap=new Map()
+ for(const n of quant){
+  const j=Math.round((n.q-barBase)*2)/2
+  if(j<0||j>=64)continue
+  const p=clamp(Math.round(n.pitch),0,15),k=j+':'+p
+  shifted.push({j,p})
+  if(!spotMap.has(k))spotMap.set(k,[clamp(n.x,.04,.96),clamp(n.y,0,1)])
+ }
+ if(!shifted.length)return null
+ const lastJ=shifted.reduce((m,n)=>max(m,n.j),0)
+ const bars=lastJ<16?1:lastJ<32?2:4
+ const memory=phrased(shifted,bars*16,hasChords(shifted),true)
+ if(!memory.length)return null
  const keepsake=memory.map(({j,d,p})=>({j,d:min(d,6),p}))
- const spots=memory.map((_,i)=>{const from=points[min(i,points.length-1)];return [clamp(from.x,.04,.96),from.y]})
- const cx=points.reduce((m,p)=>m+p.x,0)/points.length,cy=points.reduce((m,p)=>m+p.y,0)/points.length
- const key=signature({points})
- lastPhrase={key,memory,keepsake,spots,bars:barsFor(memory),cx,cy}
- cache=points.map(p=>[+p.x.toFixed(4),+p.y.toFixed(4),+min(20,max(0,p.time-born)).toFixed(3)])
+ const spots=memory.map((n,i)=>{
+  const hit=spotMap.get(n.j+':'+n.p)
+  if(hit)return hit
+  const from=primary[min(i,primary.length-1)]
+  return [clamp(from.x,.04,.96),clamp(from.y,0,1)]
+ })
+ const cx=primary.reduce((m,p)=>m+p.x,0)/primary.length,cy=primary.reduce((m,p)=>m+p.y,0)/primary.length
+ const key=signature({points:primary})
+ lastPhrase={key,memory,keepsake,spots,bars,cx,cy,voice:soloVoiceIds[soloVoice],octave:effectiveOct()}
+ const born0=min(born,primary[0].time)
+ cache=primary.slice(0,maxNotes).map(p=>[+p.x.toFixed(4),+p.y.toFixed(4),+min(20,max(0,p.time-born0)).toFixed(3)])
  return lastPhrase
 }
 function serial(s){return s.points.map(p=>[+p.x.toFixed(4),+p.y.toFixed(4),+min(20,p.time-s.born).toFixed(3)])}
@@ -97,6 +117,7 @@ function close(t,shortTap=false,allPoints=null){
   const p=pts[0]
   if(tapChain.length&&t-tapChain.at(-1).time<2.2&&tapChain.length<maxNotes)tapChain.push(p)
   else tapChain=[p]
+  while(tapChain.length>1&&p.time-tapChain[0].time>=bar*4)tapChain.shift()
   srcPts=tapChain
   capturePhrase(tapChain,tapChain[0].time)
  }else{

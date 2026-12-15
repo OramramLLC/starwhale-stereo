@@ -12,6 +12,13 @@ function stepTime(j){
  if(!r)return t0
  return mix(t0,(f+1)*step+((f+1)%2?swing:0),r)
 }
+function timeToStep(t){
+ const local=downbeat!==null?t-downbeat:t
+ const n=floor(local/bar),withinBar=local-n*bar
+ const pair=floor(withinBar/(2*step)),within=withinBar-pair*2*step
+ const j=within<step+swing?within/(step+swing):1+(within-step-swing)/(step-swing)
+ return n*16+pair*2+j
+}
 const changes='DABGDABGFAEGBAGFECDR'
 const pulse=[.75,.84,.93,1,.94,1,1,1,1,1,.75,.89,1.07,1.11,1.11,1.12,1.03,1.03,.76,.48]
 const worldKicks={
@@ -653,8 +660,12 @@ function studio(ac,bounce=false){
   // In a loop the last note leads into the first, and the calf only breathes where there is room.
   function croon(c,list,base,level=1,loop=0){list.forEach((n,i)=>when(base+stepTime(n.j),c,at=>croonNote(c,list,i,at,level,loop)))}
   function croonNote(c,list,i,at,level=1,loop=0){
-   const V=podVoices[c.voice],S=scaleAt(at),n=list[i],end0=list.at(-1),before=list[i-1]??(loop?end0:n),after=list[i+1]
-   const first=loop?n.j+(i?0:loop)-before.j-before.d>=3:i===0
+   const V=podVoices[c.voice],S=scaleAt(at),n=list[i],end0=list.at(-1)
+   let cStart=i,cEnd=i
+   while(cStart>0&&list[cStart-1].j===n.j)cStart--
+   while(cEnd+1<list.length&&list[cEnd+1].j===n.j)cEnd++
+   const chord=cEnd-cStart+1,before=list[cStart-1]??(loop?end0:n),after=list[cEnd+1]
+   const first=loop?n.j+(cStart?0:loop)-before.j-before.d>=3:cStart===0
    const last=loop?(after?after.j:list[0].j+loop)-n.j-n.d>=3:!after
    const lift=c.shift+12*c.octave,m=S[n.p]+lift,prev=S[before.p]+lift,f=hz(m)
    const t=max(zero+at,ac.currentTime+.004)
@@ -685,7 +696,7 @@ function studio(ac,bounce=false){
    const d=max(.024,span*(last?.86:.94)),end=t+d+(rapid?min(V.fall,span*2.25):V.fall*(last?1.5:1))
    const accent=first?1:n.j%4===0?.94:n.j%4===2?.84:.74
    const reg=clamp(1.06-(m-64)*.0055,.82,1.12)
-   const env=ac.createGain(),e=env.gain,v=V.level*level*accent*reg
+   const env=ac.createGain(),e=env.gain,v=V.level*level*accent*reg*(chord>1?1/sqrt(chord):1)
    const dest=seat(c)
    if(V.filter){
     const flt=ac.createBiquadFilter(),fq=flt.frequency,cap=sr*.42
@@ -753,7 +764,7 @@ function studio(ac,bounce=false){
      c.phrase.forEach((p,i)=>{
       if(p.j<offset||p.j>=offset+16)return
       const at=n*bar+stepTime(p.j-offset)
-      if(at<from||at>=horizon||(edit?.calf===c&&edit.skip?.j===p.j&&(edit.skip.p==null||edit.skip.p===p.p)&&time<edit.skip.until))return
+      if(at<from||at>=horizon)return
       croonNote(c,c.phrase,i,at,1,c.bars*16)
       c.heard.push({t:origin+at,p:p.p});if(c.slot!=null&&c.heard.length>48)c.heard.shift()
      })
