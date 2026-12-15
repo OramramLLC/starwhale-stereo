@@ -3,7 +3,7 @@ let trails=[],draft=null,held=null,keyboard=false,cache=[],autoEnd=0
 let index=0,previous=performance.now(),start=previous,paused=false,frozen=0,raf=0,current=0
 let px=0,py=0,aimX=0,aimY=0,respond=0,echoAt=-1e3,echoNote=0
 let downbeat=null,demoBar=null,gesture=null,tapChain=[]
-const maxNotes=64
+const maxNotes=64,maxTrailPoints=isMobile?24:36
 const now=()=>paused?frozen:music?.part?.clock??(performance.now()-start)/1000
 // The backing never restarts on a new call. The duet borrows whole bars from it.
 function barAt(n){
@@ -31,7 +31,7 @@ const degree=y=>clamp(Math.round((.86-y)*16)+1,0,15)
 const rowY=p=>.86-(p-1)/16
 function createTrail(t){
  if(demoBar!==null&&autoEnd)silenceShow()
- const s={id:index++,born:t,points:[],answer:Infinity,stop:Infinity,stepped:false},maxTrails=isMobile?6:8
+ const s={id:index++,born:t,points:[],seq:0,answer:Infinity,stop:Infinity,stepped:false},maxTrails=isMobile?6:8
  if(trails.length>=maxTrails){
   const live=new Set(draft?[draft]:[])
   if(typeof strokes!=='undefined')for(const g of strokes.values())if(g.trail)live.add(g.trail)
@@ -49,14 +49,22 @@ function begin(t){
 function addNote(x,y,t,force=false,vel=1,pitchOverride=null,bornAt=t,meta=null,targetTrail=draft){
  if(!targetTrail)return null
  let a=targetTrail.points,last=a.at(-1)
- if(a.length>=maxNotes)return null
+ if(targetTrail.stepped&&a.length>=maxNotes)return null
  let pitch=pitchOverride!=null?clamp(Math.round(pitchOverride),0,15):degree(y),dist=last?hypot((x-last.x)*W,(y-last.y)*H):0
  if(last&&!force){
   let elapsed=t-last.time
   if(elapsed<.089||dist<22||(dist<75&&pitch===last.pitch&&elapsed<.45)||(dist<51&&elapsed<.22))return null
  }
- let v=last?(a.length%3===0?.94:.78)*vel:vel
- const pt={x,y,born:bornAt,time:t,pitch,v,...(meta??{})}
+ if(!targetTrail.stepped){
+  while(a.length>=maxTrailPoints){
+   a.shift()
+   if(typeof strokes!=='undefined')for(const g of strokes.values())if(g.trail===targetTrail&&g.first>0)g.first--
+  }
+ }
+ const seq=targetTrail.seq??a.length
+ targetTrail.seq=seq+1
+ let v=last?(seq%3===0?.94:.78)*vel:vel
+ const pt={x,y,born:bornAt,time:t,pitch,v,seq,...(meta??{})}
  a.push(pt)
  return pt
 }

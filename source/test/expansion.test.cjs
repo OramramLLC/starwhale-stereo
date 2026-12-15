@@ -289,17 +289,18 @@ billing.registerProvider({
   studioPress,studioMove,studioRelease,studioCursor,studioToggle,record,applyDrumPreset,setVoice,hush,
   phrased,hasChords,writeCode,readCode,loadPod,world,
   getClock:()=>({beat,step,bar,swing,downbeat}),setDownbeat:v=>{downbeat=v},
-  setMusic:v=>{music=v},getPod:()=>pod,getLastPhrase:()=>lastPhrase,getEdit:()=>edit
+  setMusic:v=>{music=v},getPod:()=>pod,getLastPhrase:()=>lastPhrase,getEdit:()=>edit,
+  begin,addNote,close,triggerSoloStar,maxNotes,maxTrailPoints,getDraft:()=>draft,getTrails:()=>trails,getSessionPoints:()=>sessionPoints,getStrokes:()=>strokes,openFirst,render
  });`+testHook)
  let api=null
  const nightSea7=new Function('env',`with(env){${injectedSrc}\nreturn nightSea}`)(winEnv)
  nightSea7(mockSurface,{testing:true,expose:x=>{api=x}})
  assert(api,'captured internal test API')
 
- let chirpCount=0
+ let chirpCount=0,mockClock=0
  const mockPart={
   get time(){return 0},get nextBar(){return 0},
-  clock:0,pump(){},chirp(){chirpCount++},seatLevel(){},refocus(){},rejoin(){},revoice(){},tint(){},refit(){},refitAll(){},fxAmount(){},soloRelease(){},songLevel(){},duck(){},unseat(){},cancelLead(){},mixBacking(){},farewell(){}
+  clock:0,pump(){},chirp(){chirpCount++},softSnap:()=>{mockClock+=.12;return mockClock},soloStar(){},soloNote(){},seatLevel(){},refocus(){},rejoin(){},revoice(){},tint(){},refit(){},refitAll(){},fxAmount(){},soloRelease(){},songLevel(){},duck(){},unseat(){},cancelLead(){},mixBacking(){},farewell(){}
  }
  api.setMusic({part:mockPart,syncTempo(){},launch(){return mockPart}})
  api.setTempo(75,{silent:true})
@@ -414,5 +415,47 @@ billing.registerProvider({
  assert.equal(chirpCount,0,'Studio grid edits, preset load, cursor, record, voice switch, and unhush fire zero chirp previews')
  api.closeCalf()
 
- console.log('ok tier gating, billing hooks, 49 voices, 12 worlds, 60 grooves, multi-touch canvas safety, itch launch readiness, keep-as-calf fidelity, and studio silence')
+ // 8. Rolling live star trail buffer (FIFO eviction) & preserved stepped placement cap
+ api.setMusic(null)
+ api.openFirst()
+ api.setMusic({part:mockPart,syncTempo(){},launch(){return mockPart}})
+ api.setDownbeat(20)
+ api.begin(20)
+ const liveDraft=api.getDraft()
+ assert(liveDraft&&liveDraft.seq===0,'new live trail initializes seq=0')
+ const sessionLog=api.getSessionPoints()
+ sessionLog.length=0
+ for(let i=0;i<100;i++){
+  const x=.1+((i*17)%80)/100,y=.2+((i*11)%60)/100,tNow=20+i*.12
+  const res=api.triggerSoloStar({x,y,vel:.9,tNow,trail:liveDraft})
+  assert(res,'triggerSoloStar emits note '+i)
+ }
+ assert.equal(liveDraft.points.length,api.maxTrailPoints,'live trail caps visually at maxTrailPoints instead of halting emission')
+ assert.equal(liveDraft.seq,100,'live trail monotonically tracks emitted sequence count')
+ const expectedLastX=.1+((99*17)%80)/100,expectedLastY=.2+((99*11)%60)/100
+ assert(Math.abs(liveDraft.points.at(-1).x-expectedLastX)<1e-6&&Math.abs(liveDraft.points.at(-1).y-expectedLastY)<1e-6,'newest visual star tracks current cursor coordinates')
+ assert.equal(liveDraft.points.at(-1).seq,99,'newest star has seq 99')
+ assert.equal(liveDraft.points[0].seq,100-api.maxTrailPoints,'oldest visual star was evicted FIFO')
+ for(let i=1;i<liveDraft.points.length;i++){
+  assert.equal(liveDraft.points[i].seq,liveDraft.points[i-1].seq+1,'trail seq stays strictly consecutive after eviction')
+ }
+ assert.equal(sessionLog.length,100,'phrase capture log retains full session points independently of visual ring cap')
+ saveDepth=0;api.render(45);assert.equal(saveDepth,0,'balanced ctx.save/restore rendering rolled-over live trail')
+ api.close(46)
+ saveDepth=0;api.render(46.5);assert.equal(saveDepth,0,'balanced ctx.save/restore rendering closed rolled-over trail')
+
+ api.begin(50)
+ const stepDraft=api.getDraft()
+ stepDraft.stepped=true
+ for(let i=0;i<api.maxNotes;i++){
+  const pt=api.addNote(.15+i*.01,.5,50+i*.1,true,1,6,50+i*.1,null,stepDraft)
+  assert(pt,'stepped draft accepts note '+i)
+ }
+ assert.equal(stepDraft.points.length,api.maxNotes,'stepped draft fills to maxNotes')
+ assert.equal(api.addNote(.9,.5,60,true,1,6,60,null,stepDraft),null,'stepped draft preserves hard maxNotes cap')
+ assert.equal(stepDraft.points[0].seq,0,'stepped draft does not evict earliest star')
+ stepDraft.points.length=0
+ api.close(61)
+
+ console.log('ok tier gating, billing hooks, 49 voices, 12 worlds, 60 grooves, multi-touch canvas safety, itch launch readiness, keep-as-calf fidelity, studio silence, and rolling star trail buffer')
 })

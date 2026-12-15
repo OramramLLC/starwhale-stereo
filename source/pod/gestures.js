@@ -74,7 +74,7 @@ function triggerSoloStar({x,y,slot=null,deg=null,vel=.92,starUid=null,tint=null,
  livePlay.energy=min(1,livePlay.energy+boost*vel)
  echoAt=at;echoNote=resolvedDeg;songForce=clamp(.68+.28*vel,0,1)
  const meta={slot:slot??clamp(resolvedDeg/15,0,1),kind,uid:starUid,tint,sid:pointerKey,...(extras.length?{extras}:{})}
- const pt=trail&&trail.points.length<maxNotes?addNote(x,y,at,true,vel,resolvedDeg,tNow,meta,trail):null
+ const pt=trail&&(!trail.stepped||trail.points.length<maxNotes)?addNote(x,y,at,true,vel,resolvedDeg,tNow,meta,trail):null
  if(trail&&sessionPoints.length<128){
   sessionPoints.push(pt??{x,y,born:tNow,time:at,pitch:resolvedDeg,v:vel,...meta})
  }
@@ -97,7 +97,7 @@ function startStroke(ev){
  const isFirst=!strokes.size
  if(isFirst){sessionPoints=[];if(!draft)begin(t)}
  const trail=isFirst?draft:createTrail(t)
- if(!trail||trail.points.length>=maxNotes)return
+ if(!trail||(trail.stepped&&trail.points.length>=maxNotes))return
  capPointer(ev.pointerId,ev.pointerType)
  const sx=star?star.x:x,sy=star?star.y:y,nowMs=performance.now()
  const firstIdx=trail.points.length

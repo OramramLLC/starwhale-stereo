@@ -51,19 +51,21 @@ function route(c,s,t){
  let u=isLive||!Number.isFinite(s.stop)?1:1-smooth(s.stop+(s.reply?.29:0),s.stop+(s.reply?3.88:1.15),t)
  // Your line stays as a faint guide while the whale sings its own version over it.
  if(s.reply)u*=1-.62*smooth(s.answer-.3,s.answer+.5,t)
+ const fadeTail=!s.stepped&&!s.reply&&s.preview==null
  let previous=null
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
  for(let i=0;i<a.length;i++){
-  let p=a[i],seenAt=isLive?(p.born??p.time):p.time
+  let p=a[i],si=p.seq??i,seenAt=isLive?(p.born??p.time):p.time
   if(t<seenAt)break
   let age=t-p.time,fired=age>=0
   let [x,y]=screen(p.x,p.y),dt=t-(p.begin??1e8),sing=dt>=0
   let pulse=sing?exp(-dt*2.68):fired?exp(-age*4.3):0
   let tint=sing?ice:gold,k=sing?1:2
-  c.globalAlpha=u
+  const tail=fadeTail?clamp((maxTrailPoints-(a.length-1-i))/7):1
+  c.globalAlpha=u*tail
   if(previous){
    let [bx,by]=previous
-   phraseStroke(c,previous,x,y,tint,i,t,pulse)
+   phraseStroke(c,previous,x,y,tint,si,t,pulse)
    if(sing&&dt<.57){
     let f=clamp(dt/.3);sparkle(c,mix(bx,x,f),mix(by,y,f),12,1)
    }
@@ -77,18 +79,18 @@ function route(c,s,t){
    let r=16+64*(1-pulse),stepA=isMobile?7.46:3.73,rays=isMobile?8:16
    ring(c,x,y,r,rgb(tint,.8*pulse),1.6)
    for(let j=0;j<rays;j++){
-    let f=j*stepA+i,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
+    let f=j*stepA+si,w=r*(.09+(j*7%19)*.087),l=w*pulse*.5
     line(c,x+w*cos(f),y+w*sin(f),x+(w+l)*cos(f),y+(w+l)*sin(f),rgb(tint,pulse),1.8)
    }
   }
   const multi=typeof strokes!=='undefined'&&strokes.size>1?1/sqrt(strokes.size):1
-  c.globalAlpha=u*.92
+  c.globalAlpha=u*.92*tail
   halo(c,x,y,42+pulse*65,tint,.57*multi)
   sparkle(c,x,y,10+13*pulse,k);dot(c,x,y,3.8,'#fff9de')
   if(sing&&s.stop-t<1.87){
    let v=smooth(s.stop-1.87,s.stop+.55,t),[cx,cy]=screen(s.cx,s.cy)
    for(let j=0;j<7;j++){
-    let q=clamp(v-.022*j),k=sin(q*PI)*sin(i*5.3+j*.08)*86
+    let q=clamp(v-.022*j),k=sin(q*PI)*sin(si*5.3+j*.08)*86
     sparkle(c,mix(x,cx,q)+k,mix(y,cy,q)-92*sin(PI*q),5-j*.54,j%2===0?0:1)
    }
   }
