@@ -128,7 +128,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
 @media(max-width:488px){
  .brand>svg{display:none}
  :root{--pad:9px}
- nav button{min-width:33px;height:34px}
+ nav button:not(.hollow){min-width:33px;height:34px;padding:0}
  nav button svg{width:18px;height:18px}
  h1{letter-spacing:.06em;font-size:11px}
  .hollow{padding-inline:11px}
@@ -137,7 +137,7 @@ footer .left button[data-tip]::after{left:0;right:auto}
 }
 @media(max-width:409px){
  :root{--pad:8px}
- nav button{min-width:30px;height:32px}
+ nav button:not(.hollow){min-width:28px;height:30px;padding:0}
  #proBtn{padding:0 7px;height:28px;font-size:11px}
  #beat svg,.glint{display:none}
  .hollow{padding-inline:9px;font-size:12px}
@@ -457,7 +457,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 .pro-inline{margin:8px 0 0;font-size:12.5px;color:#ffdca0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid #ffdc9540;background:#ffdc9510}
 .pro-inline button{min-width:0;height:28px;padding:0 10px;font-size:12px;border-color:#ffdc9566;color:var(--gold)}
 @media(max-width:520px){.pro-grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}#recPill .rec-dot{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#recPill .rec-dot{animation:none}.tour-spot{animation:none;box-shadow:0 0 0 2px #ffdc95cc,0 0 14px #ffdc9555}}
 #startGate{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:20px;background:#02091b99;backdrop-filter:blur(7px);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .35s}
 #startGate[hidden]{display:none}
 .gate-card{width:min(380px,100%);padding:26px 24px 20px;border-radius:22px;border:1px solid #ffdc954a;background:linear-gradient(155deg,#0d2544eb,#040e24f5 68%);box-shadow:0 24px 72px #000b;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -468,17 +468,79 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
 #startBtn:hover,#startBtn:focus-visible{background:#fff3cf;color:#08162a}
 .ios-hint{margin:2px 0 0;font-size:12px;color:#b8c8df;opacity:.88}
 .gate-links{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
-#creditsBtn,#shareCreditsBtn{min-width:0;height:30px;padding:0 11px;font-size:12px;color:#9fb4cf;border-color:#ffefc52b}
-#creditsBtn:hover,#shareCreditsBtn:hover{color:var(--gold);border-color:#ffdc9566}
+#gateGuideBtn,#creditsBtn,#shareCreditsBtn{min-width:0;height:30px;padding:0 11px;font-size:12px;color:#9fb4cf;border-color:#ffefc52b}
+#gateGuideBtn{color:var(--gold);border-color:#ffdc954a}
+#gateGuideBtn:hover,#creditsBtn:hover,#shareCreditsBtn:hover{color:var(--gold);border-color:#ffdc9566}
 #creditsModal{width:min(500px,calc(100vw - 24px))}
 .credits-list{margin:10px 0 6px;padding-left:18px;font-size:13px;line-height:1.55;color:#dbe5f4}
 .credits-list li+li{margin-top:5px}
 .credits-note{font-size:12.5px;color:#b2c4de;margin:8px 0 0}
 .credits-note a{color:#b7f7e7}
+@keyframes tourPulse{0%,100%{box-shadow:0 0 0 2px #ffdc95cc,0 0 18px #ffdc9566}50%{box-shadow:0 0 0 4px #ffdc9555,0 0 26px #ffdc9599}}
+.tour-spot{animation:tourPulse 1.8s ease-in-out infinite;border-color:var(--gold)!important;color:#fff6d6!important}
+#tourCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 56px);z-index:4;width:min(440px,calc(100vw - 24px));padding:13px 16px 12px;border:1px solid #eac98b66;border-radius:18px;background:linear-gradient(145deg,#0f2b43f2,#06142df5 60%,#0a1228f7);backdrop-filter:blur(12px);box-shadow:0 18px 56px #010616b8,inset 0 0 0 3px #020c1e44;transition:opacity .25s}
+#tourCard[hidden]{display:none}
+body.active #tourCard,body.rest #tourCard{opacity:0;pointer-events:none}
+body.writing #tourCard,body.solo-open #tourCard{display:none}
+body.touring .legend{opacity:0;pointer-events:none}
+.tour-top{display:flex;align-items:center;gap:8px}
+#tourStepLabel{font-size:11.5px;color:#9fb4cf;letter-spacing:.04em;text-transform:uppercase}
+.tour-dots{display:flex;align-items:center;gap:5px}
+.tour-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#ffefc533}
+.tour-dots i.done{background:#ffdc9580}
+.tour-dots i.on{background:var(--gold);box-shadow:0 0 6px #ffdc95aa}
+#tourClose{min-width:28px;width:28px;height:28px;padding:0;margin-left:auto;font-size:16px;color:#a9bed8}
+#tourCard h3{margin:4px 0 3px;font:400 16.5px/1.2 Georgia,"Times New Roman",serif;color:var(--gold)}
+#tourCard p{margin:0;font-size:13px;line-height:1.4;color:#dbe6f5}
+.tour-jewels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tour-jewels[hidden]{display:none}
+.jewel-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:12px;background:#030d20b3;border:1px solid #ffefc529;font-size:11.5px;color:#dbe6f5}
+.jewel-chip svg{width:15px;height:15px;flex:none}
+.jewel-anchor{color:var(--gold)}
+.jewel-bloom{color:#8fe9ff}
+.jewel-comet{color:#8ff7dc}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.tour-meta{font-size:12px;color:#9fb4cf;font-style:italic}
+.tour-meta.ok{color:#8ff7dc;font-style:normal;font-weight:600}
+.tour-btns{display:flex;gap:6px}
+#tourCard .tour-btns button{min-width:0;height:32px;padding:0 13px;font-size:12.5px;border-color:#ffefc545}
+#tourCard .tour-btns .main{background:var(--gold);border-color:var(--gold);color:#092139;font-weight:600}
+#tourCard .tour-btns .main:hover,#tourCard .tour-btns .main:focus-visible{background:var(--ivory);color:#092139}
+@media(max-width:480px){
+ #tourCard{padding:11px 13px 10px;bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 52px)}
+ #tourCard p{font-size:12.5px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #tourCard{width:min(490px,calc(100vw - 24px));padding:9px 13px 8px;bottom:calc(max(var(--vpad),env(safe-area-inset-bottom)) + 48px)}
+ #tourCard p{font-size:12px}
+}
+#guideModal{width:min(560px,calc(100vw - 24px))}
+.guide-sub{margin:0 0 12px;font-size:13.5px;color:#c9d8ec}
+.guide-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide-step{padding:10px 11px;border-radius:13px;border:1px solid #ffefc529;background:#030e2299;display:flex;gap:9px;align-items:flex-start}
+.guide-num{flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#092139;font:700 12px/20px "Segoe UI",Arial,sans-serif;text-align:center}
+.guide-step strong{display:block;font-size:13px;color:var(--ivory);margin-bottom:2px}
+.guide-step span{display:block;font-size:12px;line-height:1.4;color:#c5d4e8}
+.guide-jewels{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.guide-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.guide-col{padding:10px 12px;border-radius:13px;border:1px solid #ffefc526;background:#030e2285}
+.guide-col h3{margin:0 0 6px;font:600 13px/1.25 "Segoe UI",Arial,sans-serif;color:var(--gold)}
+.guide-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.38;color:#cddbeb}
+.guide-col li{display:flex;gap:6px;align-items:flex-start}
+.guide-ico{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;color:var(--gold);flex:none;margin-top:1px}
+.guide-keys{margin-top:10px;border:1px solid #ffefc524;border-radius:12px;background:#030d2080;padding:8px 11px;font-size:12px;color:#c5d4e8}
+.guide-keys summary{cursor:pointer;font-weight:600;color:var(--gold);list-style:none}
+.guide-keys summary::-webkit-details-marker{display:none}
+.guide-keys summary::before{content:"▸ ";display:inline-block}
+.guide-keys[open] summary::before{content:"▾ "}
+.guide-key-grid{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px 10px;line-height:1.45}
+.guide-keys kbd{display:inline-block;padding:1px 5px;border-radius:5px;border:1px solid #ffefc53d;background:#020b1d;color:var(--ivory);font:600 11px/1.25 "Segoe UI",Arial,sans-serif;margin-right:2px}
+.guide-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+@media(max-width:520px){.guide-steps,.guide-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<canvas id="water" role="img" aria-label="A celestial humpback swims over a sailboat. Click to place notes, then choose Play phrase. Drag to draw and hear the whale echo your melody. Higher stars sound higher notes. Add calves to your pod or park them in your holding pen."></canvas>
+<canvas id="water" role="img" aria-label="A celestial humpback swims over a sailboat beneath glowing star constellations. Tap or drag the stars to play chord-locked melodies; higher stars sound higher notes. Choose Keep as calf to loop a phrase, or hold a calf to edit it in Studio."></canvas>
 <div id="pod" role="group" aria-label="Your pod"></div>
 <header>
  <div class="brand">
@@ -510,6 +572,9 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <button id="sound" aria-label="Mute" data-tip="Mute · M">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="normal" d="M15.6 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="alt" d="m16 9 6 6m0-6-6 6"/></svg>
   </button>
+  <button id="helpBtn" aria-label="How to play" data-tip="How to play · ?">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.1 1c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>
+  </button>
   <button id="full" aria-label="Full screen" data-tip="Full screen · Shift+F">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="normal" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/><path class="alt" d="M4 9h5V4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
   </button>
@@ -532,7 +597,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   </button>
  </div>
  <div class="legend">
-  <span class="glint"></span><span id="idleHint" role="status"><span id="hint">Click to add notes or drag to draw.</span></span>
+  <span class="glint"></span><span id="idleHint" role="status"><span id="hint">Draw a melody through the stars</span></span>
   <div id="editing" hidden>
    <span id="count" class="note-count" role="status"></span>
    <button id="undo" aria-label="Undo last note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M4 10h11a5 5 0 0 1 0 10h-5"/></svg> Undo</button>
@@ -759,6 +824,27 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  <a id="betaJoin" class="beta-cta" href="https://docs.google.com/forms/d/1nmvfr-mK_xFILt5ZkYCL3_MKlrTK8xdzAvBuhkT6rJg/viewform" target="_blank" rel="noopener">Join beta</a>
  <button id="betaDismiss" type="button" aria-label="Dismiss beta invite">×</button>
 </div>
+<aside id="tourCard" role="region" aria-label="Quick tour" aria-live="polite" hidden>
+ <div class="tour-top">
+  <span id="tourStepLabel"></span>
+  <div id="tourDots" class="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button id="tourClose" type="button" aria-label="Close tour">×</button>
+ </div>
+ <h3 id="tourTitle"></h3>
+ <p id="tourBody"></p>
+ <div id="tourJewels" class="tour-jewels" hidden>
+  <span class="jewel-chip jewel-anchor"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0 -11 L10 0 L0 11 L-10 0 Z" fill="#03102c" stroke="currentColor" stroke-width="2"/><circle r="2.2" fill="#fffbe2"/></svg><strong>Anchor</strong> bass note</span>
+  <span class="jewel-chip jewel-bloom"><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="8.5" fill="#03102c" stroke="currentColor" stroke-width="1.8"/><circle cx="0" cy="-13" r="1.7" fill="currentColor"/><circle cx="13" cy="0" r="1.7" fill="currentColor"/><circle cx="0" cy="13" r="1.7" fill="currentColor"/><circle cx="-13" cy="0" r="1.7" fill="currentColor"/><circle r="2.2" fill="#fffbe2"/></svg><strong>Bloom</strong> chord</span>
+  <span class="jewel-chip jewel-comet"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M1 -10 Q-11 -2 -4 6 Q1 11 10 4 Q3 14 -7 9 Q-17 0 1 -10 Z" fill="currentColor"/><circle cx="7" cy="-6" r="1.8" fill="currentColor"/><circle cx="11" cy="-10" r="1.2" fill="currentColor"/></svg><strong>Comet</strong> arp tail</span>
+ </div>
+ <div class="tour-foot">
+  <span id="tourMeta" class="tour-meta"></span>
+  <div class="tour-btns">
+   <button id="tourSkip" type="button">Skip</button>
+   <button id="tourNext" type="button" class="main">Next</button>
+  </div>
+ </div>
+</aside>
 <dialog id="sharing" aria-labelledby="shareTitle">
  <button class="close" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  <h2 id="shareTitle">Share your pod</h2>
@@ -792,6 +878,71 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
  </ul>
  <p class="credits-note"><a href="./LICENSES.txt" download="LICENSES.txt">Download full audio credits and sources (LICENSES.txt)</a></p>
 </dialog>
+<dialog id="guideModal" aria-labelledby="guideTitle">
+ <button class="close" id="guideClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ <h2 id="guideTitle">How to play</h2>
+ <p class="guide-sub">Every note stays locked to the current key and chord — no wrong notes.</p>
+ <div class="guide-steps">
+  <div class="guide-step"><span class="guide-num">1</span><div><strong>Play the stars</strong><span>Tap or drag the glowing constellations or open sky. Higher stars sound higher notes.</span></div></div>
+  <div class="guide-step"><span class="guide-num">2</span><div><strong>Loop it as a calf</strong><span>Hit <b>+ Keep as calf</b> (bottom right) after playing to keep your phrase looping.</span></div></div>
+  <div class="guide-step"><span class="guide-num">3</span><div><strong>Edit &amp; add drums</strong><span><b>Hold</b> a calf briefly to open Studio (grid, 28+ voices, effects), or open <b>Pod</b> for <b>+ Drums</b> and the holding pen.</span></div></div>
+  <div class="guide-step"><span class="guide-num">4</span><div><strong>Worlds &amp; grooves</strong><span>Open <b>Place</b> (mountain icon) for painted worlds, grooves, 20 recorded loops, tempo, and key.</span></div></div>
+ </div>
+ <div class="guide-jewels">
+  <span class="jewel-chip jewel-anchor"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0 -11 L10 0 L0 11 L-10 0 Z" fill="#03102c" stroke="currentColor" stroke-width="2"/><circle r="2.2" fill="#fffbe2"/></svg><strong>Anchor</strong> adds a low bass note</span>
+  <span class="jewel-chip jewel-bloom"><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="8.5" fill="#03102c" stroke="currentColor" stroke-width="1.8"/><circle cx="0" cy="-13" r="1.7" fill="currentColor"/><circle cx="13" cy="0" r="1.7" fill="currentColor"/><circle cx="0" cy="13" r="1.7" fill="currentColor"/><circle cx="-13" cy="0" r="1.7" fill="currentColor"/><circle r="2.2" fill="#fffbe2"/></svg><strong>Bloom</strong> plays a chord</span>
+  <span class="jewel-chip jewel-comet"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M1 -10 Q-11 -2 -4 6 Q1 11 10 4 Q3 14 -7 9 Q-17 0 1 -10 Z" fill="currentColor"/><circle cx="7" cy="-6" r="1.8" fill="currentColor"/><circle cx="11" cy="-10" r="1.2" fill="currentColor"/></svg><strong>Comet</strong> cascades an arp tail</span>
+ </div>
+ <div class="guide-cols">
+  <div class="guide-col">
+   <h3>Bottom bar <small style="font-weight:400;color:#9fb4cf">(under Whale ▾ on compact screens)</small></h3>
+   <ul>
+    <li><span><b>Voice</b> swap live solo instrument</span></li>
+    <li><span><b>Hooks</b> switch sky constellations</span></li>
+    <li><span><b>1/16</b> cycle rhythm feel (1/16, 1/8, Trip, 1/32)</span></li>
+    <li><span><b>Orbit</b> 4-bar comet loop on your last trace</span></li>
+    <li><span><b>Pin</b> save last trace as a sky hook</span></li>
+    <li><span><b>+Oct / Harm</b> octave jump or live harmony</span></li>
+   </ul>
+  </div>
+  <div class="guide-col">
+   <h3>Top icons &amp; gestures</h3>
+   <ul>
+    <li><svg class="guide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4Z"/><path d="M8.5 4v5.5h7V4M8.5 15.5h7"/></svg><span><b>Saved pods</b> save &amp; load your library</span></li>
+    <li><svg class="guide-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.3"/><circle cx="16.5" cy="7" r="1.9"/><circle cx="12" cy="16.5" r="2.4"/><path d="M9 9.2 14.7 7.6M8.2 10l2.7 4.4M15.4 8.6l-2.3 5.8"/></svg><span><b>Pod &amp; pen</b> add calves/drums, hush, or park</span></li>
+    <li><svg class="guide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 9 8.5l4.2 6.7L16 11l5.5 8Z"/><circle cx="17.5" cy="5.8" r="2.3"/></svg><span><b>Place &amp; backing</b> worlds, grooves, loops, BPM &amp; key</span></li>
+    <li><svg class="guide-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span><b>Share</b> copy a pod link or offline file</span></li>
+    <li><span><b>Chords &amp; touch</b> right-click strums a chord; multi-touch plays up to 5 notes; <b>Play duet</b> plays the built-in showcase</span></li>
+   </ul>
+  </div>
+ </div>
+ <details class="guide-keys">
+  <summary>Keyboard shortcuts</summary>
+  <div class="guide-key-grid">
+   <span><kbd>Space</kbd> play/pause</span>
+   <span><kbd>A</kbd>–<kbd>L</kbd> play notes</span>
+   <span><kbd>Q</kbd>/<kbd>E</kbd> or <kbd>1</kbd>–<kbd>0</kbd> solo voice</span>
+   <span><kbd>N</kbd> hooks</span>
+   <span><kbd>T</kbd> rhythm feel</span>
+   <span><kbd>C</kbd> or <kbd>Alt+drag</kbd> orbit</span>
+   <span><kbd>B</kbd> pin hook</span>
+   <span><kbd>W</kbd>/<kbd>Shift</kbd> harmony</span>
+   <span><kbd>X</kbd>/<kbd>Z</kbd> octave</span>
+   <span><kbd>P</kbd> pod</span>
+   <span><kbd>O</kbd> saved pods</span>
+   <span><kbd>V</kbd> record clip</span>
+   <span><kbd>M</kbd> mute</span>
+   <span><kbd>Shift+F</kbd> full screen</span>
+   <span><kbd>?</kbd> how to play</span>
+   <span><kbd>Esc</kbd> close / leave Studio</span>
+   <span><b>Studio:</b> <kbd>Arrows</kbd>+<kbd>Enter</kbd>, <kbd>A</kbd>–<kbd>L</kbd> record, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> undo</span>
+  </div>
+ </details>
+ <div class="guide-foot">
+  <button id="guideTourBtn" type="button" class="main">Start 4-step tour</button>
+  <button id="guideDoneBtn" type="button">Got it</button>
+ </div>
+</dialog>
 <div id="startGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="gate-card">
   <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true">
@@ -803,7 +954,7 @@ body.active #world,body.active #penPanel,body.active #libPanel{display:none}
   <p class="gate-sub">Draw a melody through the stars. A whale answers.</p>
   <button id="startBtn" type="button">Tap / Click to Start</button>
   <p class="ios-hint">Sound on — flip off silent mode on iOS</p>
-  <div class="gate-links"><button id="creditsBtn" type="button">Sound Credits</button></div>
+  <div class="gate-links"><button id="gateGuideBtn" type="button">How to Play</button><button id="creditsBtn" type="button">Sound Credits</button></div>
  </div>
 </div>
 <dialog id="proModal" aria-labelledby="proTitle">
@@ -891,7 +1042,7 @@ function sync(){
  el('pinHookBtn').hidden=!!n;el('pinHookBtn').setAttribute('aria-pressed',engine.hasPinnedHook);el('pinHookBtn').textContent=engine.hasPinnedHook?'Unpin':'Pin'
  el('soloOct').hidden=!!n;el('soloOct').setAttribute('aria-pressed',engine.soloOct!==0);el('soloOct').textContent=engine.soloOct<0?'−Oct':'+Oct'
  el('whaleHarm').hidden=!!n;el('whaleHarm').setAttribute('aria-pressed',engine.whaleHarm)
- syncPro();syncSoloMenu();syncPod();syncPen();syncLib();syncStudio();syncWorld();syncKeep()
+ syncPro();syncSoloMenu();syncPod();syncPen();syncLib();syncStudio();syncWorld();syncKeep();syncTour()
  message(busy?'Rendering music…':audioError?'Audio unavailable':engine.hint||({
    Ready:visiting?'Start the beat to hear this pod.':engine.pod.length||engine.song?'Start the beat to hear your pod.':'Draw a melody through the stars',
    Groove:engine.pod.length?'Hold a calf to edit its song':engine.canKeep?'Keep your melody as a calf':isTouch?'Trace the glowing stars':'Trace the stars · Hold Shift for harmony',
@@ -995,6 +1146,7 @@ function showSharing(){
  el('savedNote').textContent=visiting?'Your own pod is still saved.':canSave?'Your pod saves itself in this browser.':"This browser can't save your pod. Copy the link to keep it."
  sure=false;el('fresh').textContent='Start a new pod';el('fresh').hidden=!code||!!visiting
  if(!el('sharing').open)el('sharing').showModal()
+ syncTour()
 }
 el('share').onclick=showSharing
 el('shareClose').onclick=()=>el('sharing').close()
@@ -1185,6 +1337,7 @@ function showSoloDrawer(open){
  else showSoloVoiceMenu(false)
  body.classList.toggle('solo-open',!!open)
  el('soloMenuBtn').setAttribute('aria-expanded',!!open)
+ syncTour()
 }
 el('soloMenuBtn').onclick=()=>showSoloDrawer(!body.classList.contains('solo-open'))
 el('playMobile').onclick=()=>{showSoloDrawer(false);el('play').click()}
@@ -1197,6 +1350,7 @@ function showWorld(open){
  syncWorld()
  if(open)el('places').children[engine.place].focus({preventScroll:true})
  else if(inside)el('scene').focus()
+ syncTour()
 }
 let lastPenSig='',penSoloCat='all',soloMenuCat='all',studioVoiceCat='all'
 function syncPen(){
@@ -1264,6 +1418,7 @@ function showPen(open){
  el('penPanel').hidden=!open;el('podBtn').setAttribute('aria-expanded',open)
  if(open){lastPenSig='';syncPen();el('penNew').focus({preventScroll:true})}
  else if(inside)el('podBtn').focus()
+ syncTour()
 }
 function syncLib(){
  const all=readLibrary(),permCount=all.filter(x=>!x.auto).length,totalCount=all.length,pro=engine.tier.pro
@@ -1332,6 +1487,7 @@ function showLib(open){
  el('libPanel').hidden=!open;el('libBtn').setAttribute('aria-expanded',open)
  if(open){lastLibSig='';syncLib();el('podName').focus({preventScroll:true})}
  else if(inside)el('libBtn').focus()
+ syncTour()
 }
 el('scene').onclick=()=>showWorld(el('world').hidden)
 el('worldClose').onclick=()=>showWorld(false)
@@ -1407,6 +1563,7 @@ function openProModal(contextText=''){
  el('proContext').textContent=contextText
  syncProModal()
  if(!el('proModal').open)el('proModal').showModal()
+ syncTour()
 }
 el('proBtn').onclick=()=>openProModal('')
 el('penProBtn').onclick=()=>openProModal('Expand your active pod to 10 calves and holding pen to 24.')
@@ -1431,6 +1588,7 @@ function showSoloVoiceMenu(open){
  menu.hidden=!open
  el('soloVoiceBtn').setAttribute('aria-expanded',!!open)
  if(open)syncSoloMenu()
+ syncTour()
 }
 function syncSoloMenu(){
  if(el('soloVoiceMenu').hidden)return
@@ -1746,9 +1904,142 @@ function leaveStudio(){
 }
 el('done').onclick=leaveStudio
 el('loop').onclick=()=>engine.loop(!engine.looping)
+const tourDoneKey='starwhale-tour-done'
+let tourDone=false,tourActive=false,tourStep=0,tourHadKeep=false,tourTouchedSky=false,tourPlayedSky=false,tourPodBase=0,tourSawPenOrStudio=false,tourAdvanceTimer=0,tourSpotEls=[],tourCelebrating=false,tourAutoEligible=false
+function markTourDone(){
+ tourDone=true
+ try{localStorage.setItem(tourDoneKey,'1')}catch{}
+}
+function clearTourTimer(){
+ if(tourAdvanceTimer){clearTimeout(tourAdvanceTimer);tourAdvanceTimer=0}
+}
+function clearTourSpots(){
+ for(const x of tourSpotEls)x?.classList.remove('tour-spot')
+ tourSpotEls=[]
+}
+function setTourSpots(els){
+ clearTourSpots()
+ for(const x of els)if(x&&!x.hidden){x.classList.add('tour-spot');tourSpotEls.push(x)}
+}
+function enterTourStep(step){
+ clearTourTimer();tourCelebrating=false
+ if(step>=4){finishTour();return}
+ tourStep=step;tourHadKeep=!!engine?.canKeep;tourTouchedSky=false;tourPlayedSky=false
+ tourPodBase=engine?.pod.length??0;tourSawPenOrStudio=false
+ syncTour()
+}
+function startTour(){
+ showWorld(false);showPen(false);showLib(false);showSoloVoiceMenu(false);showSoloDrawer(false)
+ if(engine?.studio)leaveStudio()
+ tourActive=true
+ enterTourStep(0)
+}
+function finishTour(){
+ clearTourTimer();tourActive=false;tourCelebrating=false;clearTourSpots();markTourDone()
+ el('tourCard').hidden=true;body.classList.remove('touring')
+}
+function scheduleTourNext(fromStep,label,delay=600){
+ if(tourAdvanceTimer||!tourActive||tourStep!==fromStep)return
+ tourCelebrating=true
+ el('tourMeta').textContent=label;el('tourMeta').classList.add('ok')
+ tourAdvanceTimer=setTimeout(()=>{
+  tourAdvanceTimer=0
+  if(tourActive&&tourStep===fromStep)enterTourStep(fromStep+1)
+ },delay)
+}
+function syncTour(){
+ if(!tourActive||!engine){
+  el('tourCard').hidden=true;body.classList.remove('touring');clearTourSpots();return
+ }
+ if(tourStep===2&&(engine.studio||!el('penPanel').hidden))tourSawPenOrStudio=true
+ const panelOpen=!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden||!el('soloVoiceMenu').hidden||body.classList.contains('solo-open')
+ const modalOpen=el('sharing').open||el('proModal').open||el('creditsModal').open||el('guideModal').open
+ const blocked=!el('startGate').hidden||!!engine.studio||panelOpen||modalOpen||!el('recPill').hidden||!!visiting||!!engine.count
+ if(blocked){
+  el('tourCard').hidden=true;body.classList.remove('touring');clearTourSpots();return
+ }
+ if(!tourCelebrating){
+  if(tourStep===0&&engine.canKeep&&!engine.drawing&&(!tourHadKeep||tourPlayedSky))scheduleTourNext(0,'✓ Nice!',600)
+  else if(tourStep===1){
+   if(engine.pod.length<tourPodBase)tourPodBase=engine.pod.length
+   else if(engine.pod.length>tourPodBase)scheduleTourNext(1,'✓ Calf added!',550)
+  }else if(tourStep===2&&tourSawPenOrStudio){enterTourStep(3);return}
+ }
+ let title='',text='',meta='',spots=[]
+ if(tourStep===0){
+  title='Play the stars'
+  text=(isTouch?'Tap or drag':'Click or drag')+' the glowing stars (or open sky). Everything stays in key — higher is higher pitch.'
+  meta=isTouch?'Try tapping or dragging a star':'Try dragging across a few stars'
+ }else if(tourStep===1){
+  title='Loop it as a calf'
+  if(!el('keepMelody').hidden){
+   text='Like that phrase? Choose + Keep as calf to turn it into a looping companion beside the whale.'
+   meta=isTouch?'Try tapping + Keep as calf':'Try clicking + Keep as calf'
+  }else{
+   text='Play a quick phrase in the sky first — then hit + Keep as calf when it appears to loop it.'
+   meta='Waiting for a phrase'
+  }
+  spots=[el('keepMelody')]
+ }else if(tourStep===2){
+  title='Edit & add drums'
+  if(engine.pod.length){
+   text=isTouch?'Hold any calf briefly to open Studio (notes, voices, effects), or tap the glowing Pod icon above to add Drums.':'Hold any calf briefly to open Studio (notes, voices, effects), or click the glowing Pod icon (P) to add Drums.'
+  }else{
+   text=isTouch?'Tap the glowing Pod icon above to add a calf or Drums — then hold any calf to edit it in Studio.':'Click the glowing Pod icon (P) to add a calf or Drums — then hold any calf to edit it in Studio.'
+  }
+  meta='Optional — explore or hit Next'
+  spots=[el('podBtn')]
+ }else{
+  title='Change the vibe & jam'
+  if(innerWidth>1200){
+   text='Open the mountain icon for worlds, grooves, 20 recorded loops, tempo & key. Swap solo voices or try Orbit, Pin, +Oct & Harm below.'
+  }else{
+   text='Tap the mountain icon for worlds, grooves, 20 recorded loops, tempo & key. Tap the glowing voice pill below for instruments & jam effects.'
+  }
+  meta='Tap ? anytime to revisit the guide'
+  spots=[el('scene'),innerWidth>1200?el('soloVoiceBtn'):el('soloMenuBtn')]
+ }
+ el('tourStepLabel').textContent=`Step ${tourStep+1} of 4`
+ ;[...el('tourDots').children].forEach((d,i)=>{d.classList.toggle('on',i===tourStep);d.classList.toggle('done',i<tourStep)})
+ el('tourTitle').textContent=title
+ el('tourBody').textContent=text
+ el('tourJewels').hidden=tourStep!==0
+ if(!tourCelebrating){el('tourMeta').textContent=meta;el('tourMeta').classList.remove('ok')}
+ el('tourSkip').textContent=tourStep===3?'Full guide':'Skip'
+ el('tourNext').textContent=tourStep===3?'Done':'Next'
+ setTourSpots(spots)
+ el('tourCard').hidden=false;body.classList.add('touring')
+}
+function openGuide(e){
+ e?.stopPropagation?.();e?.preventDefault?.()
+ el('guideTourBtn').textContent=tourDone?'Replay 4-step tour':'Start 4-step tour'
+ if(!el('startGate').hidden){tourAutoEligible=false;markTourDone()}
+ if(!el('guideModal').open)el('guideModal').showModal()
+ syncTour()
+}
+el('helpBtn').onclick=openGuide
+el('gateGuideBtn').addEventListener('pointerdown',e=>e.stopPropagation())
+el('gateGuideBtn').addEventListener('touchend',e=>e.stopPropagation())
+el('gateGuideBtn').onclick=openGuide
+el('guideClose').onclick=()=>el('guideModal').close()
+el('guideDoneBtn').onclick=()=>el('guideModal').close()
+el('guideModal').onclick=e=>{if(e.target===el('guideModal')&&e.detail){const r=el('guideModal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el('guideModal').close()}}
+el('guideTourBtn').onclick=()=>{el('guideModal').close();tourAutoEligible=false;if(!el('startGate').hidden)dismissStartGate();startTour()}
+el('tourClose').onclick=finishTour
+el('tourSkip').onclick=()=>{if(tourStep===3){finishTour();openGuide()}else finishTour()}
+el('tourNext').onclick=()=>enterTourStep(tourStep+1)
+el('water').addEventListener('pointerdown',e=>{if(e.button===0&&tourActive&&tourStep===0&&!engine.studio)tourTouchedSky=true})
+window.addEventListener('pointerup',()=>{if(tourTouchedSky){tourTouchedSky=false;if(tourActive&&tourStep===0&&!engine.studio){tourPlayedSky=true;syncTour()}}})
+window.addEventListener('pointercancel',()=>{tourTouchedSky=false})
+for(const id of ['sharing','proModal','creditsModal','guideModal'])el(id).addEventListener('close',syncTour)
+const tourHadPriorLocal=Boolean(readShelf()||readLibrary().length)
+const tourHasIncomingLink=Boolean(engine.findCode(location.hash)||document.querySelector('[name=whalesong-pod]')?.content)
 wakeUp()
+try{tourDone=localStorage.getItem(tourDoneKey)==='1'}catch{}
+if(!tourDone&&tourHadPriorLocal)markTourDone()
+tourAutoEligible=!tourDone&&!tourHadPriorLocal&&!tourHasIncomingLink&&!visiting&&!engine.code&&!engine.pod.length
 new ResizeObserver(()=>{if(engine.studio)setStage()}).observe(el('studio'))
-addEventListener('resize',()=>{if(innerWidth>1200)showSoloDrawer(false);if(!isMobileStudio()&&activePane==='drumBar')showPane('voices',false);else syncStudioChrome();if(engine.studio){syncStudio();setStage();revealVoice()}})
+addEventListener('resize',()=>{if(innerWidth>1200)showSoloDrawer(false);if(!isMobileStudio()&&activePane==='drumBar')showPane('voices',false);else syncStudioChrome();if(engine.studio){syncStudio();setStage();revealVoice()}syncTour()})
 sync()
 el('play').onclick=()=>engine.playing?engine.silenceShow():engine.play()
 el('phrase').onclick=()=>engine.submit()
@@ -1773,9 +2064,9 @@ function studioKey(e){
  return false
 }
 window.addEventListener('keydown',e=>{
- if(e.altKey||el('sharing').open||el('proModal').open||el('creditsModal').open)return
+ if(e.altKey||el('sharing').open||el('proModal').open||el('creditsModal').open||el('guideModal').open)return
  if(!el('startGate').hidden){
-  if(e.key==='Enter'||e.key===' '){if(e.target!==el('creditsBtn')){e.preventDefault();dismissStartGate()}}
+  if(e.key==='Enter'||e.key===' '){if(e.target!==el('creditsBtn')&&e.target!==el('gateGuideBtn')){e.preventDefault();dismissStartGate()}}
   return
  }
  if(e.target instanceof HTMLSelectElement&&e.key!=='Escape')return
@@ -1783,16 +2074,18 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.target.blur();showWorld(false);showPen(false);showLib(false);showSoloVoiceMenu(false)}
   return
  }
+ if(e.key==='?'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openGuide();return}
  if(e.key==='Shift'&&!engine.studio)engine.setShift(true)
  if(e.key==='Escape'&&(!el('world').hidden||!el('penPanel').hidden||!el('libPanel').hidden||!el('soloVoiceMenu').hidden||body.classList.contains('solo-open'))){e.preventDefault();showSoloDrawer(false);showSoloVoiceMenu(false);showWorld(false);showPen(false);showLib(false);return}
  if(engine.studio&&studioKey(e))return
+ if(e.key==='Escape'&&tourActive&&!el('tourCard').hidden&&!document.fullscreenElement){e.preventDefault();finishTour();return}
  if(e.repeat)return
  if(engine.count&&(e.key==='Backspace'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'))){e.preventDefault();engine.undo();return}
  if(e.metaKey||e.ctrlKey)return
  if(e.key==='Enter'&&engine.count&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();engine.submit();return}
  let key=e.key.toLowerCase(),k='asdfghjkl'.indexOf(key)
- if(k>=0&&key!=='f'){engine.key(k);return}
- if(key==='f'&&!e.shiftKey){engine.key(3);return}
+ if(k>=0&&key!=='f'){if(!engine.studio&&tourActive&&tourStep===0)tourPlayedSky=true;engine.key(k);return}
+ if(key==='f'&&!e.shiftKey){if(!engine.studio&&tourActive&&tourStep===0)tourPlayedSky=true;engine.key(3);return}
  if(/^[0-9]$/.test(key)&&!engine.studio){pickSoloVoice((+key+9)%10);return}
  if(key==='q'&&!engine.studio){cycleSoloVoice(-1);return}
  if(key==='e'&&!engine.studio){cycleSoloVoice(1);return}
@@ -1899,12 +2192,14 @@ function startClipRec(){
  }
  clipStream=vStream;clipStart=performance.now()
  el('recTime').textContent='0:00';el('recPill').hidden=false;el('recBtn').classList.add('recording')
+ syncTour()
  engine.setWatermark('STARWHALE STEREO')
  clipRec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)}
  clipRec.onstop=async()=>{
   clearInterval(clipTick);clipTick=0
   if(clipStream)for(const tr of clipStream.getVideoTracks())tr.stop()
   clipStream=null;engine.setWatermark('');el('recPill').hidden=true;el('recBtn').classList.remove('recording')
+  syncTour()
   const usedType=clipRec?.mimeType||mime||'video/webm'
   clipRec=null
   const blob=new Blob(chunks,{type:usedType}),ext=usedType.includes('mp4')?'mp4':'webm'
@@ -1933,7 +2228,7 @@ function dismissBeta(){
 el('betaDismiss').onclick=dismissBeta
 el('betaJoin').onclick=dismissBeta
 const creditsModal=el('creditsModal')
-function openCredits(e){e?.stopPropagation?.();e?.preventDefault?.();if(!creditsModal.open)creditsModal.showModal()}
+function openCredits(e){e?.stopPropagation?.();e?.preventDefault?.();if(!creditsModal.open)creditsModal.showModal();syncTour()}
 el('creditsBtn').addEventListener('pointerdown',e=>e.stopPropagation())
 el('creditsBtn').addEventListener('touchend',e=>e.stopPropagation())
 el('creditsBtn').onclick=openCredits
@@ -1945,7 +2240,7 @@ const startGate=el('startGate')
 let gateOpen=true
 function dismissStartGate(e){
  if(!gateOpen)return
- if(e?.target?.closest?.('#creditsBtn'))return
+ if(e?.target?.closest?.('#creditsBtn,#gateGuideBtn'))return
  if(e?.cancelable)e.preventDefault()
  if(e?.stopPropagation)e.stopPropagation()
  gateOpen=false
@@ -1953,6 +2248,7 @@ function dismissStartGate(e){
  if(!engine.started)engine.transport()
  else if(engine.paused)engine.pause(false)
  startGate.hidden=true
+ if(tourAutoEligible){tourAutoEligible=false;startTour()}else syncTour()
 }
 startGate.addEventListener('pointerdown',dismissStartGate,{passive:false})
 startGate.addEventListener('touchend',dismissStartGate,{passive:false})
@@ -1963,7 +2259,7 @@ if(!betaDismissed&&!hosted&&!isNative){
  betaTimer=setInterval(()=>{
   if(betaDismissed){clearInterval(betaTimer);betaTimer=0;return}
   if(engine&&engine.started&&!engine.paused&&!document.hidden)playSec+=3
-  if(playSec>=90&&engine&&el('startGate').hidden&&!creditsModal.open&&!engine.drawing&&!engine.studio&&!visiting&&el('recPill').hidden&&el('world').hidden&&el('penPanel').hidden&&el('libPanel').hidden&&!body.classList.contains('solo-open')&&!el('sharing').open){
+  if(playSec>=90&&engine&&el('startGate').hidden&&!creditsModal.open&&!engine.drawing&&!engine.studio&&!visiting&&el('recPill').hidden&&el('world').hidden&&el('penPanel').hidden&&el('libPanel').hidden&&!body.classList.contains('solo-open')&&!el('sharing').open&&!tourActive&&!el('guideModal').open){
    el('betaBanner').hidden=false
    clearInterval(betaTimer);betaTimer=0
   }
@@ -1979,6 +2275,7 @@ if(isNative){
  setTimeout(hideSplash,2500)
  try{
   cap.App?.addListener?.('backButton',({canGoBack})=>{
+   if(el('guideModal').open){el('guideModal').close();return}
    if(creditsModal.open){creditsModal.close();return}
    if(el('proModal').open){showPro(false);return}
    if(el('sharing').open){el('sharing').close();return}
