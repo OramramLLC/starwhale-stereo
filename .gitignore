@@ -28,3 +28,4 @@ __pycache__/
 /ios/DerivedData/
 *.jks
 *.keystore
+*.keystore.env

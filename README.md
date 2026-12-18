@@ -70,8 +70,8 @@ Starwhale Stereo ships with a Capacitor native wrapper (`com.oramram.starwhalest
 ### Quickest Android Install (No Android Studio Needed)
 
 1. Open the repository's **Actions** tab on GitHub and click the latest **Build Native Mobile Apps** run.
-2. Download the **Starwhale-Stereo-Android-APK** artifact (`app-debug.apk`).
-3. Transfer or download it onto your Android phone and tap to install (enable *Install unknown apps* if prompted).
+2. Download the **Starwhale-Stereo-Android-APK** artifact (`app-release.apk` when the repository signing secrets are configured, or `app-debug.apk` as an unsigned/ephemeral fallback).
+3. Transfer or download it onto your Android phone and tap to install (enable *Install unknown apps* if prompted). Signed release APKs use a consistent keystore and auto-incrementing CI `versionCode`, so future updates install in place without uninstalling.
 
 ### Local Native Development
 
@@ -90,5 +90,5 @@ npm run assets:generate
 
 ### App Store & Google Play Release
 
-- **Google Play Store (`.aab`):** Generate an upload keystore (`keytool -genkey -v -keystore starwhale.jks ...`) and add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` to GitHub repository Secrets. The mobile workflow automatically builds and uploads a signed `Starwhale-Stereo-Android-PlayStore-AAB` artifact.
+- **Google Play Store (`.aab`):** Generate an upload keystore (`keytool -genkey -v -keystore starwhale.jks ...`) and add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` to GitHub repository Secrets. When all four secrets are set, the mobile workflow builds and uploads both a consistently signed `Starwhale-Stereo-Android-APK` (`app-release.apk`) and `Starwhale-Stereo-Android-PlayStore-AAB` (`app-release.aab`) with an auto-incrementing CI `versionCode`.
 - **Apple App Store & TestFlight:** Open `ios/App/App.xcodeproj` in Xcode on macOS, set your Apple Developer **Team** under *Signing & Capabilities*, then select **Product -> Archive** to upload to App Store Connect / TestFlight.
